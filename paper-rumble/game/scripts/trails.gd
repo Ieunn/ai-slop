@@ -1,0 +1,427 @@
+extends "res://scripts/paint.gd"
+## The simulation owns timing. Every stroke lives in stage space and follows
+## the solved pose. Camera shake, pause and hitstop never add samples.
+var world:=Transform2D.IDENTITY
+var state:Dictionary
+var fx
+const CANDY:=[Color("ff693d"),Color("3eead7"),Color("b787ff"),Color("ffb02d"),
+	Color("ff6551"),Color("48c5fa"),Color("b1ec59"),Color("ffcf40")]
+const RIM:=[Color("ffcf72"),Color("85faff"),Color("ff8ec5"),Color("ffe7a0"),
+	Color("ffde67"),Color("c9ffff"),Color("fff380"),Color("ff7156")]
+
+func _swoop(center:Vector2,r:float,start:float,finish:float,w:float,col:Color):
+	var pts:=PackedVector2Array()
+	for k in 21:
+		var u:=k/20.0
+		pts.append(center+Vector2.from_angle(lerpf(start,finish,u))*r)
+	for k in range(19,0,-1):
+		var u:=k/20.0
+		pts.append(center+Vector2.from_angle(lerpf(start,finish,u))*(r-w*sin(PI*u)))
+	g.draw_colored_polygon(pts,col)
+
+func _art(key:String,tf:Transform2D,shade:Color=Color.WHITE):
+	var piece:Array=rig.parts.atlas[key]
+	set_tf(world*tf)
+	g.draw_texture_rect(piece[0],piece[1],false,shade)
+	set_tf(world)
+
+func _rim(at:Vector2,r:float,hue:Color,strong:float):
+	# Soft pools of light leave the center for the drawn line.
+	if r<1 or strong<0.01: return
+	for j in 4:
+		circle(at.x,at.y,r*(1-j*0.205),Color(hue,0.081*strong*(1+j*0.38)))
+
+func _brush(path:PackedVector2Array,w:float,hue:Color,tip:float=0.14):
+	# Draw the two halves of a pressure-sensitive ribbon separately. Small
+	# quads tolerate reversals and curls that cannot be triangulated as a fan.
+	if w<0.2 or hue.a<0.012 or path.size()<2: return
+	var pair:=PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
+	var colors:=PackedColorArray([hue,hue,hue,hue])
+	var prev:=Vector2.ZERO
+	var fade:=0.0
+	var last:=path.size()-1
+	for j in path.size():
+		var u:=float(j)/last
+		var tangent:=path[mini(last,j+1)]-path[maxi(j-1,0)]
+		if tangent.length_squared()<0.0001: tangent=Vector2.RIGHT
+		var normal:=tangent.normalized().orthogonal()
+		var power:=maxf(0.0,sin(PI*pow(u,1.48)))
+		var radius:float=w*(power*0.82+u*tip+0.019)
+		var side:=radius*normal
+		if j>0 and side.dot(prev)<0: side=-side
+		var opacity:=hue.a*sqrt(u)
+		if j>0:
+			var p:=path[j-1]
+			var q:=path[j]
+			if p.distance_squared_to(q)>0.01:
+				pair[0]=p+prev
+				pair[1]=p-prev
+				pair[2]=q-side
+				pair[3]=q+side
+				colors[0]=Color(hue,fade)
+				colors[1]=Color(hue,fade*0.16)
+				colors[2]=Color(hue,opacity*0.16)
+				colors[3]=Color(hue,opacity)
+				g.draw_primitive(pair,colors,PackedVector2Array())
+		prev=side
+		fade=opacity
+	if w>2:
+		var edge:=PackedColorArray()
+		for j in path.size(): edge.append(Color(hue,hue.a*j/last*0.67))
+		g.draw_polyline_colors(path,edge,minf(3.6,w*0.36),true)
+
+func _bow(start:Vector2,control:Vector2,end:Vector2,w:float,hue:Color):
+	var path:=PackedVector2Array()
+	for i in 15:
+		var u:=i/14.0
+		path.append(start.lerp(control,u).lerp(control.lerp(end,u),u))
+	_brush(path,w,hue,0.02)
+
+func _ink(path:PackedVector2Array,w:float,accent:Color,rim:Color,weight:float):
+	_brush(path,w*1.51,Color(accent,weight*0.32))
+	_brush(path,w,Color(accent,weight))
+	_brush(path,w*0.41,Color(rim,weight))
+	_brush(path,w*0.115,Color(WHITE,weight*0.95))
+
+func _track(p:Dictionary,d:Dictionary) -> PackedVector2Array:
+	var buf:Array=fx.strokes[p.i]
+	var start:int=state.time-p.t
+	if not buf.is_empty() and (buf[-1][0]!=start or buf[-1][1]!=p.a or buf[-1][2]>p.t or buf[-1][4]!=p.face):
+		buf.clear()
+	if buf.is_empty() or buf[-1][2]!=p.t:
+		buf.append([start,p.a,p.t,d.tip,p.face])
+	else:
+		buf[-1][3]=d.tip
+	while not buf.is_empty() and buf[0][2]<p.t-6: buf.pop_front()
+	var curve:=PackedVector2Array()
+	for k in range(1,buf.size()):
+		var a:Vector2=buf[maxi(0,k-2)][3]
+		var b:Vector2=buf[k-1][3]
+		var c:Vector2=buf[k][3]
+		var e:Vector2=buf[mini(k+1,buf.size()-1)][3]
+		if b.distance_squared_to(c)<2.25: continue
+		# Discontinuities like switching hands start a fresh stroke.
+		if b.distance_squared_to(c)>54000:
+			curve.clear()
+			continue
+		if curve.is_empty(): curve.append(b)
+		for n in 3:
+			curve.append(b.cubic_interpolate(c,a,e,(n+1)/3.0))
+	return curve
+
+func _wake(p:Dictionary,d:Dictionary,hue:Color):
+	var dir:int=p.face
+	var speed:float=minf(1,absf(p.dx)/21.0+absf(p.dy)/48.0)
+	if speed<0.18 or p.a not in ["dash","back","drive","dive","rise","rush","impact","super","sa1","sa2","trick"]: return
+	var v:=Vector2(p.dx,-p.dy)
+	if p.a=="drive": hue=Color("57f985")
+	for k in 3:
+		var joint:Vector2=[d.foot,d.torso,d.rear][k]
+		var from:Vector2=joint-v*(5+k*0.83)+Vector2(-dir*14,(k-1)*30)
+		_bow(from,from.lerp(joint,0.57)+Vector2(0,17-17*k),joint,(13+k*6)*speed,Color(hue if k!=2 else PAPER,0.64*speed))
+	if p.y==0:
+		var dust:Vector2=d.marks.get("axle",d.base+Vector2(-56*dir,-3))
+		for j in 8:
+			var u:=fposmod(state.time*0.093+0.63*j,1.0)
+			var x:float=dust.x-dir*u*(90+87*speed)
+			var y:float=R.FLOOR-4-absf(26*sin(u*PI))*absf(cos(4.4*j))
+			circle(x,y,(4+9*sin(u*PI))*speed,Color(PAPER,0.76*(1-u)))
+
+func _under(p:Dictionary,d:Dictionary):
+	set_tf(world)
+	var hue:Color=GOLD if p.od else CANDY[p.c]
+	_wake(p,d,hue)
+	if p.a not in R.ATTACK or state.phase!="fight":
+		fx.strokes[p.i].clear()
+		return
+	var path:=_track(p,d)
+	var special:bool=p.a in R.SPECIALS or p.a=="reply"
+	var m:Array=p.m
+	var age:float=p.t-m[0]
+	var fade:float=(1.0-smoothstep(R.end_active(m)-1.0,R.end_active(m)+7.0,p.t))*smoothstep(-5.0,0.0,age)
+	if fade<0.015: return
+	var wide:float=clampf(9+m[3]*0.089,10,24)
+	if p.a in R.ULTIMATES: wide+=12
+	elif special: wide+=6
+	if p.a=="impact": hue=RED
+	if p.a=="drive" or p.boost: hue=Color("49ef79")
+	if path.size()>1:
+		_ink(path,wide,hue,RIM[p.c],fade*(0.99 if special or p.a in R.HEAVIES else 0.61))
+	if not special: return
+	_signature(p,d,fade,hue,age)
+	set_tf(world)
+
+func _over(p:Dictionary,d:Dictionary):
+	if p.a not in R.ATTACK: return
+	var m:Array=p.m
+	var age:float=p.t-m[0]
+	var active:float=(1-smoothstep(R.end_active(m)-1.0,R.end_active(m)+5.0,p.t))*smoothstep(-3.0,0.0,age)
+	if active<0.025: return
+	var hue:Color=GOLD if p.od else CANDY[p.c]
+	var special:bool=p.a in R.SPECIALS or p.a=="reply"
+	var energy:float=active*d.reach
+	var tip:Vector2=d.tip
+	var v:Vector2=tip-d.root
+	if v.length()>2: v=v.normalized()
+	if p.a=="throw" or m[10] in ["slip","stance","grab"]: return
+	if p.c==6 and R.ranged(p.c,p.a) and age>=0: return
+	if p.c==3 and p.a=="rise": return
+	_rim(tip,40 if special else 21,hue,energy)
+	if special or p.a in R.HEAVIES:
+		var side:=v.orthogonal()
+		var point:=tip+v*5
+		_bow(point-v*57+side*11,point-v*14+side*3,point,4.5,Color(PAPER,energy*0.9))
+		var t:float=maxf(0,1-maxf(age,0)/8.0) if m[12]==1 else 0.38+0.62*absf(cos(d.beat*PI))
+		shine(point.x,point.y,energy*(8+12*t),Color(WHITE,energy*0.98),0.4+age*0.07)
+		for k in 3:
+			var u:=fposmod(k*0.38+age*0.11,1.0)
+			var at:=point-v*u*54+side*(7+u*27)*sin(k*3.9+1)
+			circle(at.x,at.y,1+3*(1-u),Color(RIM[p.c],(1-u)*active))
+	set_tf(world)
+
+func _signature(p:Dictionary,d:Dictionary,f:float,hue:Color,age:float):
+	var a:String=p.a
+	var tip:Vector2=d.tip
+	var home:Vector2=d.base
+	var dir:int=p.face
+	var m:Array=p.m
+	var sa:bool=a in R.ULTIMATES
+	var beat:float=d.beat
+	var k:float=d.reach
+	var shift:=Vector2(dir,0)
+	var near:=tip-shift*86
+	var strike:float=clampf(0.33+0.63*k,0,1)*f
+	var rise:=a=="rise"
+	var accent:Color=RIM[p.c]
+	var end:=home+Vector2(m[4]*dir,-minf(m[6]-24,(m[6]+m[5])*0.48))
+	match p.c:
+		0:
+			if a in ["skill","sa2","rise","reply"]:
+				var span:Vector2=tip-d.root
+				var endcap:=span.normalized()
+				var flip:=endcap.orthogonal()*dir
+				for side in [-1,1]:
+					var side_v:Vector2=flip*side
+					_bow(tip-span*1.55+side_v*32,tip-span*0.75+side_v*11,tip+endcap*11,17*strike,Color(hue,0.86*f))
+					_bow(tip-span*1.08+side_v*25,tip-span*0.3+side_v*14,tip+endcap*7,5*strike,Color(GOLD,f))
+			elif a in ["sa1","super"]:
+				var arc:Vector2=home+Vector2(-26*dir,-308-40*sin(PI*beat*0.5))
+				_bow(home+Vector2(-165*dir,-45),arc,tip,21,Color(hue,0.74*strike))
+				_bow(home+Vector2(-163*dir,-40),arc+Vector2(0,26),tip,10,Color(GOLD,0.94*strike))
+			elif a=="dive": _plunge(tip,dir,hue,f)
+		1:
+			if d.marks.has("radio"):
+				var antenna:Vector2=d.marks.radio
+				for j in 3:
+					var u:=fposmod(0.3*j+p.t*0.067,1.0)
+					g.draw_arc(antenna,9+u*63,-2.59,-0.61,21,Color(hue,(1-u)*f),6,true)
+			if a=="super":
+				var prev:=home+Vector2(-224*dir,-121)
+				for j in 35:
+					var u:=j/34.0
+					var phase:=fposmod(3.0*u-age/6.0,1.0)
+					var amount:=maxf(0.0,1.0-absf(phase-0.6)*9.0)-0.43*maxf(0,1-absf(phase-0.45)*10)
+					var point:=home+Vector2(dir*(-224+u*384),-121-amount*66)
+					g.draw_line(prev,point,Color(PINK,0.76*strike),4,true)
+					prev=point
+			if a=="sa2":
+				var point:=end+Vector2(0,-33*cos(beat*PI))
+				_bow(tip,tip.lerp(point,0.5),point,9,Color(MINT,strike))
+				for j in 4:
+					var arm:=Vector2.from_angle(PI*j*0.5)
+					g.draw_line(point+arm*14,point+arm*28,Color(WHITE,strike),4,true)
+			if a=="dive": _plunge(tip,dir,hue,f)
+			elif a in ["rush","trick","rise","skill","sa1"]:
+				var control:=home+Vector2(94*dir,(19 if a=="rush" else -53))
+				_bow(home+Vector2(-82*dir,-97),control,tip,22,Color(hue,0.73*strike))
+				_bow(home+Vector2(-93*dir,-66),control+Vector2(0,30),tip,8,Color(accent,0.77*strike))
+		2:
+			if a=="rush":
+				for j in 3:
+					var pos:=tip+Vector2(-33*dir,-(j-1)*12)
+					_bow(pos,pos+shift*38,pos+shift*66+Vector2(0,j*7-9),10,Color(GOLD,(1-j*0.19)*strike))
+			elif sa:
+				var n:int=4 if a=="super" else (3 if a=="sa2" else 1)
+				for j in n:
+					var elapsed:float=age-j*m[13]
+					var alpha:float=smoothstep(-4.0,0.0,elapsed)*(1-smoothstep(3,13,elapsed))*f
+					if alpha<=0.02: continue
+					var col:Color=[hue,PINK,MINT,GOLD][j]
+					var dest:Vector2=home+Vector2(m[4]*dir,-74-64*j)
+					var center:=tip.lerp(dest,0.47)+Vector2(0,(-144 if j%2 else 92))
+					var bridge:=PackedVector2Array()
+					for i in 25:
+						var u:=i/24.0*smoothstep(-4.0,0.0,elapsed)
+						bridge.append(tip.lerp(center,u).lerp(center.lerp(dest,u),u))
+					_ink(bridge,48,col,Color("fff4d6"),alpha)
+					for i in 7:
+						var spot:=bridge[3*i+3]+Vector2(cos(i*3.1)*13,sin(i*4.1+j)*44)
+						circle(spot.x,spot.y,4+6*absf(cos(i*2.5)),Color(col,alpha))
+			elif a in ["rise","dive"]:
+				_bow(home+Vector2(-44*dir,-34 if rise else -211),home+Vector2(209*dir,-19),tip,36,Color(PINK,0.8*strike))
+		3:
+			if a=="rise" or a=="sa1":
+				var source:Vector2=d.head if rise else tip
+				var axis:=Vector2(0.54*dir,-0.83) if rise else shift
+				for j in 4:
+					var u:=fposmod(0.24*j+age*0.073,1.0)
+					var center:=source+axis*(29+u*128)
+					var spread:=axis.orthogonal()*(39+u*84)
+					_bow(center-spread,center+axis*61,center+spread,9+8*u,Color(accent if j%2 else PAPER,(1-u)*strike))
+			elif a=="dive": _plunge(tip,dir,hue,f)
+			elif a in ["trick","rush","sa2"]:
+				for j in 3:
+					var start:=home+Vector2(-160*dir,-39-56*j)
+					_bow(start,near+Vector2(0,-40+30*j),tip,19,Color(accent,0.67*strike))
+		4:
+			if a=="skill" or a=="sa1":
+				for j in 3:
+					var u:=beat-j
+					if absf(u)>0.92: continue
+					var start:=home+Vector2(-40*dir,-211+41*j)
+					_bow(start,start.lerp(tip,0.43)+Vector2(0,-54+54*j),tip,17,Color(GOLD,0.98*strike*(1-absf(u))))
+			elif a in ["rise","dive","sa2","super"]:
+				for j in [-1,1]:
+					_bow(home+Vector2(-156*dir,48*j-129),near+Vector2(0,j*36),tip,13,Color(PAPER if j>0 else RED,0.87*strike))
+				if a=="super":
+					var span:=home+Vector2(-162*dir,-348)
+					_bow(span,span+shift*241,end+Vector2(0,61*sin(beat*PI)),14,Color(GOLD,0.68*strike))
+			elif a=="trick":
+				var mark:Vector2=tip+Vector2(0,17)
+				for j in 2:
+					var r:=38+j*8+age*2
+					g.draw_rect(Rect2(mark-Vector2.ONE*r,Vector2.ONE*2*r),Color(RED,0.82*strike),false,5,true)
+		5:
+			if a=="rise" or a=="dive": _plunge(tip,dir,hue,f)
+			else:
+				var count:int=4 if sa else 2
+				for i in count:
+					var start:Vector2=d.fore if i%2 else d.rear
+					var at:Vector2=end if sa else tip
+					if a=="skill": at.y=home.y-45
+					if a=="trick":
+						at=home+Vector2([196,365,556][p.str]*dir,-43)
+						at.x=clampf(at.x,76,1524)
+					if a in ["super","sa2"]: at.y=home.y-50-53*i
+					var node:=start.lerp(at,0.53)+Vector2(0,(22+36*sin(beat*PI+i))*(1 if i%2 else -1))
+					var c:Color=[MINT,hue,GOLD,PINK][i]
+					_bow(start,node,at,9,Color(c,strike))
+					g.draw_line(start,node,Color(WHITE,strike*0.74),2,true)
+					g.draw_line(node,at,Color(c,strike),3,true)
+					circle(node.x,node.y,8,Color(c,strike))
+					circle(node.x,node.y,4,Color(WHITE,strike))
+		6:
+			if a=="dive": _plunge(tip,dir,hue,f)
+			if a=="sa2":
+				var meet:=end+Vector2(0,-32-62*beat)
+				for j in [-1,1]:
+					var start:=meet+Vector2(155*j,150)
+					_bow(start,meet+Vector2(113*j,-55),meet,26,Color(PINK if j==dir else accent,strike))
+				# Converging paths, then a small heart on the second beat.
+				if beat>0.6:
+					var r:=38*smoothstep(0.60,1.0,beat)
+					for j in [-1,1]:
+						_bow(meet+Vector2(0,r*0.79),meet+Vector2(j*r*1.8,-r*1.1),meet,22,Color(PINK,strike))
+			if d.marks.has("grill"):
+				var hot:Vector2=d.marks.grill
+				for j in 3:
+					var stem:=hot+Vector2((j-1)*18,-13)
+					_bow(stem+Vector2(0,-39-j*5),stem+Vector2(17*sin(p.t*0.37+j),-24),stem,4,Color(PAPER,0.77*strike))
+		7:
+			var speed:Vector2=(tip-d.root).normalized()
+			var tangent:=speed.orthogonal()
+			for j in [-1,1]:
+				var start:Vector2=d.root-speed*91+tangent*j*49
+				_bow(start,d.root.lerp(tip,0.34)+tangent*j*23,tip+speed*17,18,Color(RED if j>0 else GOLD,0.91*strike))
+				_bow(start+tangent*5,d.root.lerp(tip,0.44)+tangent*j*43,tip,6,Color(PAPER,0.82*strike))
+			if sa or a=="rush":
+				for i in 16:
+					var u:=fposmod(i/16.0+age*0.047,1.0)
+					var x:float=home.x+dir*lerpf(-144,m[4],u)
+					var width:float=(m[4]+144)/16.0
+					var alpha:float=sin(u*PI)*strike
+					quad([x,home.y-4,x+width,home.y-4,x+width+9,home.y+7,x+9,home.y+7],Color(PAPER if i%2 else RED,alpha))
+
+func _plunge(tip:Vector2,dir:int,color:Color,f:float):
+	for side in [-1,1]:
+		var start:=tip+Vector2((-89+66*side)*dir,-162)
+		_bow(start,tip+Vector2((-62+63*side)*dir,-93),tip,18,Color(color if side>0 else PAPER,0.84*f))
+
+func _projectile(shot:Dictionary):
+	# The same physical prop transfers from hand to projectile at release.
+	var c:int=state.p[shot.owner].c
+	var hue:Color=GOLD if shot.od else CANDY[c]
+	var age:float=shot.age
+	var dir:int=shot.face
+	var shadow:=Vector2(shot.x,R.FLOOR-3)
+	set_tf(world*Puppet.trans(shadow.x,shadow.y,0,1,0.20))
+	circle(0,0,52,Color(DEEP,0.26))
+	if shot.wait>0:
+		var progress:float=age/maxf(1,age+shot.wait)
+		ring(0,0,71,6,Color(hue,0.7))
+		g.draw_arc(Vector2.ZERO,65,-PI*0.5,TAU*progress-PI*0.5,39,Color(GOLD,0.93),9,true)
+	set_tf(world)
+	var pos:=Vector2(shot.x,R.FLOOR-shot.y)
+	var size:=1.0
+	if shot.wait>0:
+		pos.y=R.FLOOR-42-3*sin(age*0.23)
+		size=smoothstep(0,5,age)*0.78
+	elif shot.a=="trick" and c!=6:
+		if c==2:
+			_bow(shadow,shadow+Vector2(dir*47,-70),pos,41,Color(hue,0.82))
+		size+=0.18*absf(sin(age*0.27))
+	if shot.speed>0:
+		var delta:=Vector2(shot.speed*dir,-shot.dy)
+		var tail:=pos-delta*minf(7,age)
+		for j in [-1,1]:
+			var side:Vector2=delta.orthogonal().normalized()*(28*j)
+			_bow(tail+side,pos.lerp(tail,0.44)+side*0.8,pos,19,Color(hue if j<0 else PAPER,0.82))
+	_rim(pos,62,hue,1.12)
+	var angle:float=age*9.0
+	var key:="star"
+	if c==5:
+		key="pivot"
+		angle*=1.65
+	elif c==6:
+		key="throwblade"
+		angle=(30 if shot.dy!=0 else 0)+maxf(0,age-1)*17
+		size=1.13
+	var frame:=Puppet.trans(pos.x,pos.y,0,dir*size,size)*Puppet.trans(0,0,angle)
+	if c==6: frame*=Puppet.trans(-40,0)
+	_art(key+"!",frame)
+	_art(key,frame)
+	if shot.od: ring(pos.x,pos.y,49+3*sin(age*0.45),3,Color(GOLD,0.87))
+	var glint:Vector2=frame*(Vector2(92,-7) if c==6 else Vector2(-13,-16))
+	shine(glint.x,glint.y,11,WHITE,age*0.11)
+	set_tf(world)
+func _light_contacts(poses:Array):
+	# Contact is resolved in the simulation. For a local strike, place the
+	# painted spark along the visible striking surface inside the hurt box.
+	# Pin it once, before either fighter starts to recoil.
+	set_tf(world)
+	for ev in fx.bursts:
+		if ev.has("done") or ev.kind not in ["hit","guard","parry","armor"]: continue
+		var source:int=ev.i if ev.kind=="hit" else 1-ev.i
+		var p:Dictionary=state.p[source]
+		var q:Dictionary=state.p[1-source]
+		if not ev.has("locked"):
+			ev.locked=true
+			if ev.t<0.06 and p.a==ev.a and not R.ranged(p.c,p.a):
+				var d:Dictionary=poses[source]
+				var edge:Vector2=d.tip-d.root
+				var ratio:float=clampf((ev.at.x-d.root.x)/edge.x,0,1) if absf(edge.x)>2 else 0.83
+				var on:Vector2=d.root+edge*ratio
+				if absf(ev.at.x-d.tip.x)>88 and absf(on.x-ev.at.x)>74: on=ev.at
+				on.x=clampf(on.x,q.x-(78.0 if p.face>0 else 46.0),q.x+(46.0 if p.face>0 else 78.0))
+				on.y=clampf(on.y,poses[1-source].base.y-R.hurt_height(q),poses[1-source].base.y-23.0)
+				ev.at=ev.at.lerp(on,0.93)
+		var t:float=ev.t/ev.life
+		if t>0.66: continue
+		var alpha:float=1.0-smoothstep(0.02,0.66,t)
+		var col:Color=CANDY[p.c] if ev.kind=="hit" else MINT
+		var radius:float=86+ev.power*73+30*t
+		_rim(ev.at,radius,col,1.6*alpha)
+		for side in [-1,1]:
+			var center:Vector2=ev.at+Vector2(p.face*27,0)
+			var offset:=Vector2(0,side*radius)
+			_bow(center-offset*0.69,center+Vector2(p.face*radius,0),center+offset,17*alpha,Color(col,0.63*alpha))
