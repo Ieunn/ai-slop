@@ -1,0 +1,32 @@
+猛男寨 开打！  3.0    联机大厅
+
+腾讯云轻量应用服务器的完整操作见同目录的 腾讯云部署.md。
+
+快速开服
+
+  只要群里一个人运行大厅，不用在服务器装游戏。
+  Windows 双击 运行大厅.cmd。Linux 在本目录运行 python3 relay.py。
+  需要 Python 3.10 或更新版本。直接运行时关闭终端会断开所有房间。
+  如果用 Docker，执行 docker compose up -d --build，后台运行。
+
+  默认端口是 TCP 36143。要换端口，启动时用 python3 relay.py --port 41234。
+  Compose 用户在本目录 .env 写 PAPER_PORT=41234，然后重建服务。
+  云机要在实例防火墙允许玩家的来源 IP 访问相应主机端口。
+  可执行 python3 healthcheck.py --pair 验证私房和转发。自定义端口时加 --port 41234。
+  容器内部用 docker compose exec -T lobby python healthcheck.py --pair 检查。
+
+给朋友发包
+
+  在安装了 Python 的电脑上，把 PaperRumble-Win64.zip 拖到 制作群友包.cmd。
+  填一次地址，例如 play.example.org 或 play.example.org:41234。
+  把生成的 Group.zip 发给朋友，他们选好友联机，进联机大厅就可以玩。
+  手动配置时把地址写到游戏旁边 server.txt 的第一行，或在进大厅时填写。
+  地址是明文。只发给熟人。所有玩家和大厅请用同一版。
+
+约战
+
+  快速匹配优先加入等得最久的公开房。没有人在等会自动建一间。
+  大厅显示前 12 间正在等人的公开房。私人房只用六位房号或邀请加入。
+  双方选好人后，1P 选场地。对战中连按两次 Esc 或手柄 Start 离开。
+  两个人在同一局域网，也能一方创建直连，另一方加入直连。直连不需要大厅。
+  大厅只为小群熟人设计。没有身份认证、加密或反作弊。房号不能当密码。

@@ -1,0 +1,18 @@
+[Unit]
+Description=Paper Rumble lobby and input relay
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/paper-rumble
+ExecStart=/usr/bin/python3 -Bu /opt/paper-rumble/relay.py --port 36143
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
