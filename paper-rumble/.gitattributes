@@ -1,11 +1,6 @@
-* text=auto
-*.gd text eol=lf
-*.py text eol=lf
-*.ps1 text eol=lf
+# Godot rewrites .import and .uid files with LF even on Windows.
+* text=auto eol=lf
 *.cmd text eol=crlf
-*.service text eol=lf
-*.yaml text eol=lf
-*.md text eol=lf
 *.png binary
 *.ttf binary
 *.wav binary
