@@ -1,0 +1,14 @@
+# Local build environment, player settings and transient captures
+.work/
+dist/
+game/.godot/
+game/export_credentials.cfg
+reference/roster.png
+server/.env
+__pycache__/
+*.py[cod]
+*.log
+*.avi
+*.mp4
+*.tmp
+.DS_Store
