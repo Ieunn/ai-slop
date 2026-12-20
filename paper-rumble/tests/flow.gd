@@ -183,6 +183,22 @@ func begin():
 		for t in 10: frame(g)
 		check(g.sim.s.p[0].contact==("block" if defend else "hit"),"confirm drill low "+str(defend))
 	tap(g,KEY_F1)
+	g.dummy=5
+	for c in 8:
+		g.chosen[1]=c
+		g._start()
+		for t in 42: frame(g)
+		var defender:Dictionary=g.sim.s.p[1]
+		g.sim._act(defender,"down",21)
+		for t in 23: frame(g)
+		check(defender.a=="rise" and defender.od,"dummy OD reversal "+str(c))
+	g.chosen[1]=5
+	g._start()
+	g.sim._act(g.sim.s.p[1],"down",21)
+	for t in 23: frame(g)
+	check(g.sim.s.p[1].a=="crouch","no uncharged reversal")
+	g.chosen[1]=4
+	g.dummy=0
 	g._start()
 	tap(g,KEY_F6)
 	tap(g,KEY_F4)
@@ -271,6 +287,13 @@ func begin():
 	var before:int=g.music
 	tap(g,KEY_LEFT if before>0 else KEY_RIGHT)
 	check(g.music!=before,"music volume")
+	var choice:int=g.playlist
+	g._pref(5,-1)
+	check(g.playlist==posmod(choice-1,g.Sound.OPTIONS.size()),"music selection")
+	g._pref(5,1)
+	check(g.playlist==choice and g.Sound.song_for(0,1,true)=="tie" and g.Sound.song_for(1,1,true)=="fight1","decider song")
+	for i in g.Sound.SCORE.size():
+		check(g.Sound.song_for(i+2,2)==g.Sound.SCORE[i] and g.Sound.song_for(i+2,1,true)==g.Sound.SCORE[i],"fixed track")
 	tap(g,KEY_RIGHT if before>0 else KEY_LEFT)
 	tap(g,KEY_ESCAPE)
 	tap(g,KEY_ESCAPE)

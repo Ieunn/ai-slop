@@ -77,7 +77,7 @@ func home():
 	x=pad_hint("A" if pad else "Enter","确定",x,871,PAPER,INK,19)
 	if not pad: pad_hint("M","开声音" if g.muted else "静音",x,871,GOLD,INK,19)
 	slant(1358,853,256,48,INK,17)
-	txt("同好版   /   V 3.0",1480,875,21,PAPER,0.5)
+	txt("同好版   /   V 4.0",1480,875,21,PAPER,0.5)
 
 func selection():
 	var mode_name:String={"cpu":"单人对战","local":"同屏双人","training":"自由训练","online":"好友联机"}[g.mode]
@@ -223,7 +223,7 @@ func _control_page():
 			txt(_key_row(slot,i,j==2,g.guide_modern),x[j+1],y+21,22,[GOLD,WHITE,MINT][j],0.5,0,INK,245 if j==1 else 182)
 	var modern:bool=g.guide_modern
 	var notes:Array=[
-		["防御","按住后退挡跳攻，斜下后挡下段"],
+		["防御","站着按后挡跳攻和中段，斜下后挡下段"],
 		["冲刺","快速按两次前或后，或按冲刺键"],
 		["普通技" if not modern else "辅助连招","站着、蹲下、跳起都有六种拳脚" if not modern else "按住辅助，连续按轻、中或重攻击"],
 		["强化必杀","搓完方向，同时按两拳或两脚" if not modern else "辅助和必杀一起按"],
@@ -233,7 +233,7 @@ func _control_page():
 		shine(1043,y,12,RED)
 		head(notes[i][0],1070,y,33,GOLD)
 		txt(notes[i][1],1033,y+44,23,PAPER,0,0,INK,496)
-	if not modern: txt("轻是投技，中是招架，重是迸发",1033,773,22,MINT)
+	if not modern: txt("轻拳轻脚投，中拳中脚蓝防，重拳重脚迸发",1033,773,22,MINT)
 	else: txt("也能用方向指令手动搓招",1033,773,22,MINT)
 	button("现代操作" if modern else "经典操作",1032,135,232,52,true,"style",0,false)
 	txt("C   切换显示",1313,162,22,MINT)
@@ -248,7 +248,7 @@ func _command_page():
 	head(data.name,269,568,66,PAPER,0.5,0,INK,2,425)
 	cap(data.style,91,634,194,hue,INK,43)
 	txt("体力  "+str(R.HEALTH[c]),369,633,23,PAPER,0.5)
-	txt(data.tip,271,695,21,PAPER,0.5,0,INK,464)
+	txt(data.tip,271,678,21,PAPER,0.5,0,INK,464)
 	button("现代操作" if g.guide_modern else "经典操作",66,752,192,51,true,"style",0,false)
 	button("面朝右" if side>0 else "面朝左",280,752,168,51,hot("guide_flip"),"guide_flip",0,false)
 	for j in 8:
@@ -275,7 +275,18 @@ func _command_page():
 		head(data.moves[j],616 if sa else 564,y+31,33,WHITE,0,0,INK,1,183 if sa else 236)
 		txt(command,823,y+31,26,GOLD if sa else hue,0.0,0,INK,291)
 		txt(R.NOTES[c][j],1127,y+31,22,PAPER,0,0,INK,350)
-	var tail:String="辅助 + 必杀可强化招式，超杀分别消耗一、二、三格能量" if g.guide_modern else ("蓄力要按住约半秒，两拳或两脚一起按能强化必杀" if c in [3,5] else "拳脚有轻中重之分，两拳或两脚一起按能强化必杀")
+	var tail:String="辅助和必杀一起按出 OD。手搓指令能打出完整伤害。" if g.guide_modern else "两拳或两脚一起按出 OD，消耗两格斗气。"
+	if c==3 and not g.guide_modern: tail="也能摇一圈加拳出激健，摇两圈加拳出三级超杀。"
+	if c==5: tail="蓄力要按住约半秒。斜后下同时蓄两种方向，现代操作也要蓄。"
+	if c==2: tail="轻波掩护前进，中波浮起封跳。重波花一张稿，OD 最多花两张。"
+	if c==7: tail="重版和 OD 耗半管电。停步、蹲下或后退能回电。"
+	var n:int=3 if c==6 else 2
+	for i in n:
+		var x:float=69+i*(405.0/n)
+		var w:float=405.0/n-13
+		var active:bool=g.guide_move==8+i or hot("show_move",8+i)
+		cap(["前投","后投","空投"][i],x,722,w,GOLD if active else Color("463961"),INK if active else PAPER,36)
+		hit(x-6,703,w+12,38,"show_move",8+i)
 	txt(tail,522,810,21,MINT)
 
 func _tactics():
@@ -284,10 +295,10 @@ func _tactics():
 		["确认和取消","轻攻击点中后接中拳，再接必杀。","被挡住就收手，别把破绽送出去。"],
 		["打康和确反","抢在出招前打中，对方硬直更长。","挡住大招或抓到收招，马上反击。"],
 		["投和拆投","贴近按投，按住后可把人摔到身后。","被抓时也按投能拆，指令投要跳开。"],
-		["招架","按住能接上、下段，挡不了投。","快挨打时再按，精准招架后能抢先。"],
+		["蓝防和精防","按住蓝防可挡各段，怕投。","命中前两帧按蓝防，方向也要防对。"],
 		["迸发和反迸","迸发能扛两下。看见红光也按迸发。","墙边挡住也会撞墙，力竭时还会晕。"],
-		["绿冲","按住招架连点两次前，花一格冲近。","可取消的拳脚打中或被挡后按招架，花三格。"],
-		["凹招和反击","被压起身时试试强化对空技。","防御中或起身时按前加迸发，花两格推开。"],
+		["绿冲","按住蓝防连点两次前，花一格冲近。","可取消的拳脚碰到人，按蓝防或前前花三格。"],
+		["凹招和反击","起身用无敌招。被防住就要挨打。","防御中或起身时按前加迸发，花两格推开。"],
 		["力竭","强化必杀花两格，迸发花一格。","耗尽后不能用这些招，防住必杀也会掉血。"]]
 	for i in rows.size():
 		@warning_ignore("integer_division")
@@ -332,22 +343,21 @@ func _demonstration():
 	var demo=g.showcase
 	fight(demo)
 	var c:int=demo.cast
-	var i:int=R.SPECIALS.find(demo.action)
 	var hue:=Color(R.ROSTER[c].color)
 	var pad:bool=g.input.pad_last
-	var name_:String=R.move_label(c,demo.action)
+	var name_:String=demo.title()
 	box(0,0,1600,115,Color(DEEP,0.95))
 	slant(-38,0,390,115,hue,31)
 	dots(0,0,321,115,Color(INK,0.16))
-	txt(R.CAST_NAMES[c]+"    /    0"+str(demo.row+1),45,24,21,INK)
+	txt(R.CAST_NAMES[c]+"    /    %02d"%(demo.row+1),45,24,21,INK)
 	head(name_,45,72,46,INK,0.0,0,INK,2,263)
 	for direction in [-1,1]:
 		var x:int=632+direction*244
 		var button_idx:int=0 if direction<0 else 1
 		arrows(x,56,direction,GOLD if hot("watch",button_idx) else PAPER,15)
 		hit(x-30,13,60,86,"watch",button_idx)
-	head(R.command_text(c,demo.action,demo.modern,demo.face),632,39,35,GOLD,0.5,0,INK,1,411)
-	txt(R.NOTES[c][i],632,83,22,WHITE,0.5,0,INK,419)
+	head(demo.command(),632,39,35,GOLD,0.5,0,INK,1,411)
+	txt(demo.note(),632,83,22,WHITE,0.5,0,INK,419)
 	var labels:=["现代" if demo.modern else "经典","面朝右" if demo.face==1 else "面朝左",demo.variant(),"慢放" if demo.slow else "原速"]
 	for j in 4:
 		var which:int=[5,4,3,6][j]
@@ -358,6 +368,13 @@ func _demonstration():
 		cap(labels[j],x,y,176,hue_,INK if fixed or hue_==GOLD else PAPER,40)
 		if not fixed: hit(x-4,y-22,185,45,"watch",which)
 	back_button("招式表")
+	var condition:String=demo.condition()
+	if condition!="" and state.cut<0:
+		var active:bool=demo.powered or hot("watch",9)
+		slant(49,144,330,53,GOLD if active else INK)
+		cap("LS" if pad else "F4",64,170,56,INK if active else PAPER,PAPER if active else INK,34)
+		txt("切换   "+condition,136,170,22,INK if active else GOLD,0,0,INK,218)
+		hit(41,139,347,63,"watch",9)
 	if demo.max_damage>0 and state.cut<0:
 		slant(1201,144,326,55,INK)
 		head(str(demo.hits)+" 连击",1264,171,31,PAPER,0.5)
@@ -559,13 +576,15 @@ func pause():
 	txt("Esc   继续",800,734,20,SOFT,0.5)
 
 func settings():
-	_veil("游戏设置",760,650)
-	var items:=["音乐音量","音效音量","打击震屏","手柄振动","全屏"]
-	var values:=[str(g.music)+" / 10",str(g.sfx)+" / 10","开" if g.motion else "关","开" if g.rumble else "关","开" if g.get_window().mode==Window.MODE_FULLSCREEN else "关"]
-	for i in 5: setting_row(items[i],values[i],230+i*68,i)
-	button("按键设置",592,556,400,56,g.cursor==5,"pref",5)
-	button("返回主菜单",592,626,400,56,g.cursor==6,"pref",6)
-	txt("← →  调节      M  静音      F11  全屏",800,736,20,SOFT,0.5)
+	_veil("游戏设置",760,754)
+	var items:=["音乐音量","音效音量","打击震屏","手柄振动","全屏","对战音乐"]
+	var values:=[str(g.music)+" / 10",str(g.sfx)+" / 10","开" if g.motion else "关","开" if g.rumble else "关","开" if g.get_window().mode==Window.MODE_FULLSCREEN else "关",g.Sound.OPTIONS[g.playlist]]
+	for i in 6: setting_row(items[i],values[i],167+i*67,i)
+	var note:String="前两局跟随擂台，一比一时换成决胜曲" if g.playlist==0 else ("每个擂台有自己的配乐" if g.playlist==1 else "所有擂台都播放这首歌")
+	txt(note,800,562,21,MINT,0.5)
+	button("按键设置",592,600,400,56,g.cursor==6,"pref",6)
+	button("返回主菜单",592,670,400,56,g.cursor==7,"pref",7)
+	txt("← →  调节和试听      M  静音      F11  全屏",800,773,20,SOFT,0.5)
 
 func confirm_quit():
 	_veil("退出游戏？",640,260)

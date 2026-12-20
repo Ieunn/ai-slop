@@ -3,6 +3,7 @@ extends RefCounted
 ## Limb and weapon arcs have independent easing, anticipation and follow-through.
 const R=preload("res://scripts/rules.gd")
 const Parts=preload("res://scripts/props.gd")
+const Choreo=preload("res://scripts/choreo.gd")
 const Hands=preload("res://scripts/handles.gd")
 const INK=Color("#171425")
 const PAPER=Color("#fff9e7")
@@ -454,7 +455,7 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 				fore=fore.lerp(Vector2(104,-60),reach)
 				rear=rear.lerp(Vector2(103,17),reach)
 				angle+=9*reach
-			"end","rise":
+			"rise":
 				angle=-14*reach+14*prep
 				y+=12*prep
 				fore=fore.lerp(Vector2(103,-158),reach)
@@ -473,8 +474,7 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 				far_foot=far_foot.lerp(Vector2(91,150),reach)
 				near_foot=Vector2(-27,83)
 				tail_angle=75
-			"skill","rush","super":
-				var many:bool=action=="super"
+			"skill","rush":
 				if action=="rush" and low:
 					angle=(-51 if c==1 else -8)*reach
 					y=-71
@@ -508,19 +508,13 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 						fore=fore.lerp(Vector2(137,8),reach)
 						rear=rear.lerp(Vector2(119,-35),1-reach if t>m[0] and t<m[0]+m[13] else 0)
 						rear_bend=7
-					if c==0 and raw=="super":
-						fore=fore.lerp(Vector2(104,-131),reach)
-						angle-=22*reach
-				if many:
-					sx+=0.065*reach
-					sy+=0.035*reach
 		# Poses for the eight artists' or players' personal techniques.
 		if raw=="trick":
 			match c:
 				0:
 					angle=-13*reach
 					fore=Vector2(74,-71)
-					rear=Vector2(83,-34)
+					rear=Vector2(55,8)
 					fore_bend=6
 					rear_bend=26
 				1:
@@ -557,27 +551,14 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 			angle=-12*reach
 			sy+=reach*0.26
 			y-=reach*19
-		if raw=="sa1":
-			angle+=reach*15
-			fore=fore.lerp(Vector2(163,-46),reach)
-		if raw=="sa2":
-			angle-=reach*15
-			rear=rear.lerp(Vector2(98,-28),reach)
-			rear_bend=15
 		# The body anticipates and transfers weight before the hand catches up.
-		if personal:
+		if personal and raw not in R.ULTIMATES:
 			match c:
 				0:
-					if raw in ["skill","sa2"]:
+					if raw=="skill":
 						angle=-13*prep+12*reach
 						x+=9*reach
 						near_foot.x-=17*reach
-					if raw=="super":
-						var lift:=sin(PI*beat*0.5)*reach
-						y-=91*lift
-						angle=18*prep-18*lift+17*reach*maxf(beat-1,0)
-						near_foot.y-=lift*37
-						ground=lift<0.01
 				1:
 					if raw=="rush":
 						angle=-33*reach-16*prep
@@ -590,7 +571,7 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 						far_foot=far_foot.lerp(Vector2(159,-54),reach)
 						fore=Vector2(71,-27)
 						rear=Vector2(-86,-41)
-					elif raw in ["skill","super","sa1","sa2"]:
+					elif raw=="skill":
 						var turn:=cos(beat*PI)
 						angle=-12*prep+14*reach*turn
 						y+=reach*(7+10*sin(beat*PI))
@@ -622,14 +603,14 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 						rear=Vector2(-64,31)
 					else:
 						angle+=reach*sin(beat*PI+0.1)*16
-						if raw=="super": prop_angle=22+sin(beat*PI)*44
+						
 				3:
 					if raw=="rise":
 						angle=13*prep-23*reach
 						fore=Vector2(60,-18).lerp(Vector2(86,-92),reach)
 						rear=Vector2(-35,19).lerp(Vector2(-89,-68),reach)
 						mood="panic" if reach>0.3 else "fight"
-					elif raw in ["trick","rush","sa2"]:
+					elif raw in ["trick","rush"]:
 						angle=prep*(-17)+22*reach
 						x+=reach*12
 						sy*=1.0-prep*0.12
@@ -643,28 +624,119 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 					if raw=="trick":
 						y+=15*reach
 						angle=-12*prep+18*reach
-					if raw=="super": angle=8+sin(beat*PI)*9
+					
 				5:
-					if raw in ["skill","trick","sa1","sa2","super"]: fore.x=maxf(90,fore.x)
+					if raw in ["skill","trick"]: fore.x=maxf(90,fore.x)
 					if raw=="dive":
 						sx*=1+reach*0.27
 						sy*=1+reach*0.25
-					if raw in R.ULTIMATES:
-						rear=Vector2(-73,-22).lerp(Vector2(-86,-121),reach)
-						angle=sin(beat*PI)*16-9*prep
 				6:
 					if raw=="trick": fore=Vector2(87,-77).lerp(Vector2(127,13),reach)
 					if raw in ["rush","rise","super"]: angle=-21*prep+11*reach+8*sin(beat*PI)
-					if raw=="sa2":
-						y-=61*sin(beat*PI)*reach
-						ground=false
-						near_foot=Vector2(-33,95)
-						far_foot=Vector2(41,80)
-						fore=Vector2(77,-51).lerp(Vector2(97,-117),reach)
-						rear=Vector2(-99,-55)
-				7:
-					if raw=="super": angle=12+sin(beat*PI)*10
+		if raw in R.ULTIMATES:
+			var shot:=Choreo.take(action,t,m,reach,prep,beat)
+			var amount:float=shot.w
+			x=lerpf(x,shot.x,amount)
+			y=lerpf(y,shot.y,amount)
+			angle=lerpf(angle,shot.angle,amount)
+			sx=lerpf(sx,shot.s.x,amount)
+			sy=lerpf(sy,shot.s.y,amount)
+			fore=fore.lerp(shot.front,amount)
+			rear=rear.lerp(shot.rear,amount)
+			near_foot=near_foot.lerp(shot.heel,amount)
+			far_foot=far_foot.lerp(shot.toe,amount)
+			ground=shot.ground
+			if amount>0.09: mood=shot.face
+			hand_size*=lerpf(1.0,shot.arm,amount)
+		if raw=="heavy":
+			match c:
+				0: fore=fore.lerp(Vector2(166,-63),reach)
+				1:
+					angle-=19*reach
+					rear=Vector2(-74,-42)
+				2:
+					angle-=19*reach
+					fore=fore.lerp(Vector2(155,-37),reach)
+					prop_angle=-118*reach+41*prep
+				3:
+					angle=-23*prep+11*reach
+					rear=Vector2(-69,-79).lerp(Vector2(139,-7),reach)
+					hand_size+=6*reach
+				4: angle+=12*reach
+				5: y-=26*reach
+				6:
+					rear=Vector2(-105,-62)
+					fore=fore.lerp(Vector2(121,-93),reach)
+		if raw=="round" and c==4:
+			near_foot.y-=52*maxf(0,-cos(beat*PI))
+			far_foot.y+=39*cos(beat*PI)*reach
+		if raw=="rush" and c==3:
+			angle=27*prep+17*reach
+			fore=Vector2(108,-51)
+			rear=Vector2(-89,17).lerp(Vector2(103,18),reach)
+			far_foot.x+=37*sin(t*0.68)
+			near_foot.x-=37*sin(t*0.68)
+		if raw=="rise" and c in [2,3]: ground=true
+		if raw=="rise" and c==4:
+			mood="panic"
+			angle=-22*reach
+			fore=Vector2(85,-170)
+			rear=Vector2(-82,-118)
+		if raw=="dive" and c==4:
+			angle=18*prep-6*reach
+			fore=Vector2(94,-25)
+			rear=Vector2(-99,-38)
+			mood="panic"
+			far_foot=Vector2(37,105)
+		if raw=="rush" and c==4:
+			angle=32*reach-12*prep
+			fore=Vector2(107,-63)
+			rear=Vector2(-101,16)
+		if raw=="dive" and c==6:
+			angle=41*reach
+			fore=Vector2(111,-61)
+			rear=Vector2(-115,-45)
+			far_foot=Vector2(121,109)
+		if options.get("od",false):
+			hand_size+=3*reach
+			sx+=0.06*reach
+			angle-=6*prep
 		if options.get("boost",false): x+=14*reach
+	if raw=="parry":
+		angle=-4
+		x=2
+		fore=Vector2(91,-73+4*rhythm)
+		rear=Vector2(77,-2-3*rhythm)
+		y-=5
+		near_foot.x=-59
+		far_foot.x=47
+	if raw=="wall":
+		var slump:=smoothstep(8,33,t)
+		angle=lerpf(-6,27,slump)
+		y+=41*slump
+		sy=1.05-0.4*slump
+		sx=0.93+0.2*slump
+		fore=Vector2(119,-82).lerp(Vector2(77,55),slump)
+		rear=Vector2(-91,-109).lerp(Vector2(-77,64),slump)
+		far_foot=Vector2(73,83+19*slump)
+		near_foot=Vector2(-55,76+27*slump)
+	if raw=="caught":
+		ground=false
+		near_foot=Vector2(-45,68)
+		far_foot=Vector2(43,71)
+	var clasp:Dictionary=options.get("clasp",{})
+	if not clasp.is_empty():
+		var bend:float=clasp.bend*0.01
+		angle=clasp.lean*clasp.facing
+		y=-104-17*bend
+		x=10
+		sy=0.87+0.21*bend
+		sx=1.09-0.13*bend
+		near_foot.x=-63
+		far_foot.x=67
+		hand_size=17 if c==3 else 14
+		ground=not clasp.air
+		mood="fight"
 	if c==7:
 		lean=-7
 		if raw=="dive": far_foot=Vector2(44,83)
@@ -685,7 +757,7 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 	var arm_start:=Vector2(55,1)
 	if id==3 and action in ["walk","idle","crouch"]:
 		fore=Vector2(43,29+rhythm*7)
-	if c==7 and raw not in R.ATTACK:
+	if c==7 and raw not in R.ATTACK and action in ["walk","idle","jump","crouch","back","dash"]:
 		fore=Vector2(77,-43+rhythm*2)
 		rear=Vector2(62,13+rhythm*2)
 	if c==6: arm_col=Color("794d43")
@@ -694,7 +766,7 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 		fore=Vector2(83,-38+follow*6)
 	# Props in the hand pass behind fingers and in front of the torso.
 	# Keep a consistent layer for the whole motion, including anticipation.
-	var hands:bool=personal and c!=7
+	var hands:bool=personal and c!=7 and clasp.is_empty()
 	# The far arm emerges from behind the body, except for grabs and guard.
 	var over:bool=action in ["guard","block","throw"] or c in [3,7] or hands
 	if not over: _arm(torso,arm_start,fore,fore_bend,hand_size,arm_col)
@@ -731,6 +803,11 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 			var origin:Vector2=anchor.origin
 			var initial:=rad_to_deg(anchor.get_rotation())
 			var amount:=reach
+			if options.get("closeup",false):
+				amount=minf(0.47,amount)
+				target=Vector2(minf(119,target.x),-144)
+				degrees=53
+				stretch=0.98
 			if real[10]=="low":
 				degrees=92
 				target.y=-46
@@ -753,6 +830,12 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 			elif raw in ["dip","lift"]: target.y=-69
 			elif raw in ["air","air_m","jump_h"]: target.y=-34; degrees=112
 			if raw=="impact": degrees=101; target.y=-101
+			if raw=="sa1":
+				target.y=-118-42*cos(beat*PI)
+				degrees=89-12*cos(beat*PI)
+			if raw=="super":
+				target.y=-121+43*cos(beat*PI)
+				degrees=87+11*cos(beat*PI)
 			var pos:Vector2=origin.lerp(target,amount)
 			eel=base*trans(pos.x,pos.y,lerpf(initial,degrees,amount),1,lerpf(1,stretch,amount))
 			var grip:Transform2D=torso.affine_inverse()*eel
@@ -760,11 +843,17 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 			rear=grip*Vector2(0,lerpf(77,111,amount))
 		_sprite("eel",eel)
 		if raw in R.ATTACK and action not in ["foot","throw"]: trace(eel,Vector2(0,-105),Vector2(0,48))
-	if c==3 and options.get("lift",0)>0:
-		var amount:float=minf(1.0,options.lift/178.0)
+	if not clasp.is_empty():
 		var grip_space:=torso.affine_inverse()*base
-		fore=grip_space*Vector2(116-26*amount,-86-options.lift*0.86)
-		rear=grip_space*Vector2(84-25*amount,-49-options.lift*0.78)
+		var toward:Vector2=clasp.target
+		toward.x=maxf(5,toward.x)
+		var perp:=Vector2(-toward.y-95,toward.x).normalized()
+		var palm:Vector2=toward+Vector2(0,96)
+		palm=palm.normalized()*maxf(56,palm.length()-54)-Vector2(0,96)
+		fore=grip_space*(palm+perp*48)
+		rear=grip_space*(palm-perp*51)
+		fore_bend=12
+		rear_bend=17
 	if hands:
 		var grip_points:Array=Hands.place(self,torso,fore,rear,raw,t,m,reach,prep,beat,options)
 		fore=grip_points[0]
@@ -781,7 +870,9 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 			var aim:float=145 if raw=="rush" else (-88+prep*109+15*reach)
 			if raw=="rise": aim=-143+prep*115
 			if raw in ["dive","trick"]: aim=-41+prep*77
-			if raw in R.ULTIMATES: aim=-86+59*cos(beat*PI)-32*prep
+			if raw=="sa1": aim=-90-33*prep
+			if raw=="sa2": aim=-25+17*sin(beat*PI)
+			if raw=="super": aim=-86+59*cos(beat*PI)-32*prep
 			stylus=torso*trans(fore.x,fore.y,aim-angle)
 		_sprite("stylus",stylus)
 		if raw!="rush" and action not in ["foot","low","sweep"]: trace(stylus,Vector2(0,49),Vector2(0,0))
@@ -805,7 +896,7 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 		trace(truck,Vector2(174,-43),Vector2(66,-51))
 		markers.axle=base*Vector2(-71*scale,-22)
 	if not focus_set:
-		if action in ["foot","low","sweep","dive"] or (raw=="rise" and c in [1,5]) or (action=="rush" and low):
+		if action in ["foot","low","sweep","dive","spiral"] or (raw=="rise" and c in [1,5]) or (action=="rush" and low):
 			trace(torso,far_foot,Vector2(30,64))
 		else: trace(torso,fore,arm_start)
 	var frame:Dictionary={"list":list,"id":id,"tint":tint,"flash":flash,"outline":outline,"shadow":shadow,

@@ -29,7 +29,7 @@ def check_lobby():
                     if not got.startswith(b"LIST "):
                         raise AssertionError((prefix,got))
                 raise AssertionError("no matching list update")
-            send(b"HI PAPER-5 *")
+            send(b"HI PAPER-6 *")
             expect(b"LOBBY")
             return send,expect,sock
 
@@ -67,16 +67,14 @@ def check_lobby():
             assert d[1](b"F ")==b"F %d 1073741823"%n
             assert b[1](b"F ")==b"F %d 2048"%n
         a[0](b"LEAVE")
-        a[1](b"LOBBY")
-        d[1](b"LOBBY")
-        d[1](b"NOTICE LEFT")
+        assert a[1](b"LOBBY")==b"LOBBY"
+        assert d[1](b"LOBBY")==b"LOBBY LEFT"
         b[0](b"AGAIN 0")
         c[1](b"AGAIN 0")
         e[0](b"JOIN "+private[1])
         e[1](b"NOTICE MISSING")
         c[2].shutdown(socket.SHUT_RDWR)
-        b[1](b"LOBBY")
-        b[1](b"NOTICE LEFT")
+        assert b[1](b"LOBBY")==b"LOBBY LEFT"
         a[0](b"CREATE OPEN")
         code=a[1](b"ROOM ").split()[1]
         e[1](b"LIST 4",code)
@@ -96,14 +94,14 @@ try:
             with socket.create_connection(local,0.15): break
         except OSError: time.sleep(.05)
     with socket.create_connection(local,2) as a, socket.create_connection(local,2) as b, socket.create_connection(local,2) as c:
-        a.sendall(b"HI PAPER-5 3281\n")
+        a.sendall(b"HI PAPER-6 3281\n")
         assert a.recv(70)==b"SEAT 0\n"
-        b.sendall(b"HI PAPER-5 3281\n")
+        b.sendall(b"HI PAPER-6 3281\n")
         assert a.recv(70)==b"PAIRED\n"
-        c.sendall(b"HI PAPER-5 3281\n")
+        c.sendall(b"HI PAPER-6 3281\n")
         assert c.recv(70)==b"ERROR FULL\n"
     with socket.create_connection(local,2) as old:
-        old.sendall(b"HI PAPER-4 *\n")
+        old.sendall(b"HI PAPER-5 *\n")
         assert old.recv(70)==b"ERROR VERSION\n"
     subprocess.run([sys.executable,"server/healthcheck.py","--port",str(port),"--pair"],check=True,timeout=12)
     check_lobby()

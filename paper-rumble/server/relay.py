@@ -8,7 +8,7 @@ import secrets
 import socket
 from dataclasses import dataclass, field
 
-PROTOCOL = b"PAPER-5"
+PROTOCOL = b"PAPER-6"
 CODE = re.compile(rb"[0-9]{4,8}")
 FRAME = re.compile(rb"(?:PICK|F|HASH|AGAIN)(?: -?[0-9]{1,16}){1,4}\n")
 HEARTBEAT = re.compile(rb"(?:PING|PONG) [0-9]{1,16}\n")
@@ -94,9 +94,10 @@ class Rooms:
                 if guest is player and gone:
                     continue
                 if guest.lobby:
-                    guest.send(b"LOBBY")
-                    if guest is not player and len(room.players) == 2:
-                        guest.send(b"NOTICE LEFT")
+                    # Return to the lobby and explain the reason in one record.
+                    # TCP may deliver separate lines on different game ticks.
+                    opponent_left = guest is not player and len(room.players) == 2
+                    guest.send(b"LOBBY LEFT" if opponent_left else b"LOBBY")
                 else:
                     guest.send(b"ERROR GONE")
                     guest.writer.close()
@@ -179,7 +180,7 @@ class Rooms:
 async def run(host, port):
     rooms = Rooms()
     server = await asyncio.start_server(rooms.accept, host, port, limit=192)
-    print(f"Paper Rumble 3.0 - TCP {host}:{port} - Ctrl+C stops the server", flush=True)
+    print(f"Paper Rumble 4.0 - TCP {host}:{port} - Ctrl+C stops the server", flush=True)
     async with server:
         await server.serve_forever()
 

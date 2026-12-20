@@ -1,4 +1,4 @@
-"""Original PCM synthesis and sequencing for 猛男寨 开打！
+"""Original UI and combat sound effects for 猛男寨 开打！
 Run with Python 3.10+, numpy, scipy, soundfile (libsndfile with Vorbis).
 All instruments and notes are synthesized locally. No soundfonts or sample packs.
 """
@@ -307,7 +307,106 @@ def props():
     save("grill",x,.084)
 
 
+def reactions():
+    # Impacts are timed to the first audio block of the simulation event.
+    # A low transient followed by sparse, inharmonic tails leaves the next
+    # jab audible. The RNG is separate to preserve older FX renders.
+    global RNG
+    RNG = np.random.default_rng(361434)
+    def room(x, delay=.057, wet=.21):
+        y = x.copy()
+        for pos, level in [(1.0,1), (1.72,-.66), (2.35,.4), (3.5,-.28)]:
+            add(y,delay*pos,x,level*wet)
+        return y
+
+    def metal(t, freq, decay, ratio=1.0):
+        s = sum(wave(t, freq*r*ratio)*env(t, decay/r**.56,.0006)/r**.87
+                for r in (1,1.508,2.61,3.02,4.21,5.73))
+        return s
+
+    t=time(.87)
+    x=.5*drum(t,390,89,.073)+.47*snap(t)
+    x+=.58*wave(t,2421,1331,.019)*env(t,.064)
+    for f,at in [(1241,0),(1865,.019),(2483,.041),(932,.05)]:
+        add(x,at,metal(t,f,.28),.27)
+    x+=.14*hiss(t,2800,11100)*env(t,.26,.029)
+    save("perfect",room(x,.069),.153)
+
+    t=time(.38)
+    x=wave(t,330,72,.017)*env(t,.1)+.38*snap(t)
+    for pos,f in [(0,1046),(.036,1894),(.091,626)]:
+        add(x,pos,metal(t,f,.065),.47)
+    x+=hiss(t,1200,4300)*env(t,.071,.018)*.37
+    save("snapout",room(x),.156)
+
+    t=time(.71)
+    x=1.39*drum(t,251,45,.16)+.81*snap(t)
+    x+=.58*hiss(t,120,496)*env(t,.15)+.29*hiss(t,3200,9300)*env(t,.076)
+    for n in range(19):
+        at=.038+RNG.uniform(0,.287)**1.23
+        add(x,at,metal(t,RNG.uniform(524,2260),RNG.uniform(.017,.19)),.13)
+    save("shatter",room(x,.061),.176)
+
+    t=time(.82)
+    x=.72*drum(t,317,41,.19)+.66*snap(t)
+    x+=.44*wave(t,259,44,.055)*env(t,.134)
+    x+=.4*hiss(t,84,610)*env(t,.184)
+    x+=.16*hiss(t,1210,7200)*env(t,.16)
+    add(x,.084,drum(t,190,51,.24),1.08)
+    add(x,.102,metal(t,339,.16),.22)
+    save("crusher",room(x,.073,.33),.222)
+
+    t=time(.52)
+    x=.96*drum(t,145,52,.142)+.42*hiss(t,90,540)*env(t,.17)
+    x+=.29*hiss(t,1100,7620)*env(t,.046)
+    for at,gain in [(.031,.79),(.065,.39),(.197,.29)]:
+        add(x,at,snap(t),gain)
+    save("mat",room(x,.046),.21)
+
+    t=time(.32)
+    x=wave(t,510,92,.055)*env(t,.13,.041)+.41*hiss(t,360,5400)*env(t,.094,.026)
+    add(x,.054,metal(t,495,.07),.36)
+    save("turn",x,.127)
+
+    t=time(.39)
+    x=.79*wave(t,1795,96,.006)*env(t,.048)+.57*drum(t,383,67,.063)
+    x+=.87*hiss(t,424,4368)*env(t,.024)
+    x+=.29*hiss(t,3250,8300)*env(t,.054)
+    for at in (.046,.081):
+        add(x,at,metal(t,1137,.044),.24)
+    save("burst",room(x,.040),.149)
+
+    t=time(.35)
+    x=sum(hiss(t,1841,7844)*env(t,.036,.012)*.4 for _ in range(3))
+    x+=.26*wave(t,360,580,.055)*env(t,.11)
+    add(x,.084,snap(t),.31)
+    save("page",room(x),.107)
+
+    t=time(.61)
+    x=.6*drum(t,319,110,.071)
+    x+=.23*hiss(t,1210,7310)*env(t,.14,.042)
+    x+=.38*wave(t,220,831,.071)*env(t,.16,.048)
+    add(x,.045,metal(t,809,.134),.39)
+    add(x,.091,metal(t,1654,.14),.32)
+    save("od",room(x),.128)
+
+    for j, name in enumerate(("one","two","critical","finish")):
+        t=time([.43,.64,.97,.76][j])
+        x=.27*hiss(t,320,1900)*env(t,.13,.037)
+        x+=.12*hiss(t,3100,11000)*env(t,.21,.014)
+        x+=.36*wave(t,44,411+j*150,.082)*env(t,.14,.068)
+        for at, f in enumerate(([812,1220],[420,630,837],[260,390,520,657,784],[288,216,144])[j]):
+            add(x,at*(.035+j*.011),metal(t,f,.082+j*.031),.21)
+        add(x,0.0,drum(t,186+j*32,55-j*6,.141),.88)
+        add(x,.101+j*.06,snap(t),.55)
+        if j>=2:
+            add(x,.193,drum(t,245,43,.27),1.4)
+            add(x,.183,hiss(t,384,6210)*env(t,.112),.42)
+        save(name,room(x,.061,.23),.16 if j<2 else .181)
+
+
 if __name__=="__main__":
     fx()
     combat_fx()
     props()
+    reactions()

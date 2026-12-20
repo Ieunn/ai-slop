@@ -51,7 +51,7 @@ func command_sheet():
 	ink.head("猛男寨",24,42,52,Paint.PAPER,0,6,Paint.INK,2)
 	ink.head("开打！",189,43,52,Paint.GOLD,0,5,Paint.INK,2)
 	ink.head("经典出招表",363,42,51,Paint.PAPER,0,0,Paint.INK,2)
-	ink.txt("CLASSIC   /   3.0",602,46,19,Paint.GOLD)
+	ink.txt("CLASSIC   /   4.0",602,46,19,Paint.GOLD)
 	ink.txt("面朝右",848,44,23,Paint.MINT)
 	ink.arrows(943,44,1,Paint.MINT,10)
 	ink.txt("拳",1001,45,24,Paint.PAPER)
@@ -103,11 +103,26 @@ func capture_game():
 	var m=match_scene
 	await snap("menu")
 	if request=="title": return
+	if request in ["cinema","throws","systems","finish"]:
+		await new_photos(m)
+		return
 	if request=="guide":
 		m.input.modern[0]=false
 		m._select("training")
 		m._guide(0)
 		await snap("move_list")
+		for detail in [[2,0],[4,1],[7,0],[6,3],[3,0],[1,7]]:
+			m.guide_index=detail[0]
+			m._show_move(detail[1])
+			if detail[1]<5:
+				m.nav("up")
+				m.nav("up")
+			m.nav("infinite")
+			for tick in 47:
+				m._physics_process(1.0/60)
+				m._process(1.0/60)
+			await snap("condition"+str(detail[0]))
+			m.nav("esc")
 		for item in [[5,0,30],[0,7,53],[3,7,38],[6,4,37],[7,0,39],[2,1,30],[1,4,39],[4,0,29]]:
 			m.guide_index=item[0]
 			m.guide_face=-1 if item[0] in [3,6] else 1
@@ -217,6 +232,181 @@ func capture_game():
 	m.chosen=[7,6]
 	await snap("duowin")
 
+func _new_scene(m,a:int,b:int,d:int=207):
+	m._select("local")
+	m.chosen=[a,b]
+	m.arena=(a+b)%3
+	m._start()
+	m.boxes=false
+	m.motion=true
+	m.fx.reset()
+	var s=m.sim.s
+	s.phase="fight"
+	s.phase_t=163
+	s.p[0].x=800-(d>>1)
+	s.p[1].x=s.p[0].x+d
+	for p in s.p:
+		p.meter=3000
+	return s
+
+func _live(m,x:int=0,y:int=0):
+	m.sim.step(x,y)
+	for ev in m.sim.events: m.fx.cue(ev,m.sim.s,true)
+	m.fx.update(1.0/60,m.sim.s)
+	m.clock+=1.0/60
+
+func new_photos(m):
+	if request=="finish":
+		for c in 8:
+			var d:int=[197,194,596,166,230,368,312,451][c]
+			var s:Dictionary=_new_scene(m,c,(c+2)%8,d)
+			if c%2: s.p[0].hp=204
+			_live(m,R.SUPER|R.DOWN)
+			for n in 187:
+				_live(m)
+				if s.pause_fx=="finisher":
+					for k in 5: _live(m)
+					await snap("finish"+str(c))
+					break
+				if n==186: print("Missed finale ",c)
+		m._select("training")
+		m.chosen=[4,5]
+		m._start()
+		m.nav("guide_flip")
+		for j in 26:
+			m._physics_process(1.0/60)
+			m._process(1.0/60)
+		await snap("coach")
+		m.nav("guide_flip")
+		m.nav("guide_flip")
+		await snap("coach3")
+		m._guide(0)
+		m.guide_index=6
+		m.guide_tab=1
+		m.guide_move=10
+		await snap("toss_list")
+		m._show_move(10)
+		for j in 38:
+			m._physics_process(1.0/60)
+			m._process(1.0/60)
+		await snap("toss_demo")
+		return
+	if request=="cinema":
+		for c in 8:
+			for k in 4:
+				var side:int=(c+k)%2
+				var s:Dictionary=_new_scene(m,c if side==0 else (c+1)%8,c if side==1 else (c+1)%8)
+				var p:Dictionary=s.p[side]
+				if k==3: p.hp=210
+				m.sim._attack(p,["sa1","sa2","super","super"][k])
+				for t in floori(s.cut_span*(0.64 if k!=3 else 0.43)): _live(m)
+				await snap("cin"+str(c)+str(k))
+		return
+	if request=="throws":
+		for c in 8:
+			var sheet:=Image.create(4*330,2*277,false,Image.FORMAT_RGB8)
+			for side in 2:
+				var s:Dictionary=_new_scene(m,c,(c+3)%8,177)
+				_live(m,R.GRAB|(R.LEFT if side else 0))
+				var slot:=0
+				for t in 48:
+					_live(m)
+					if not s.grab.is_empty() and s.grab.window==0 and float(s.grab.tick)/s.grab.length>=[0.05,0.36,0.66,0.89][slot]:
+						await collect(sheet,side*4+slot,330,277,Vector2(811,528))
+						slot+=1
+						if slot==4: break
+			sheet.save_png(images_dir.path_join("throws"+str(c)+".png"))
+		return
+	if request=="systems":
+		for key in ["impact","counter","wall","stun","tech","blue","perfect","guard","OD","rush","grab","air","ink","scope","growth","charge","sword","battery","hype"]:
+			var s:Dictionary=_new_scene(m,0,3,193)
+			var l:=0
+			var r:=0
+			var when:=8
+			var target:=""
+			match key:
+				"impact","counter","wall","stun":
+					s=_new_scene(m,2,7,330)
+					if key in ["wall","stun"]:
+						s.p[1].x=R.RIGHT_WALL
+						s.p[0].x=s.p[1].x-289
+						if key=="stun": s.p[1].burn=474
+						target="dizzy" if key=="stun" else "wall"
+					else: target="return" if key=="counter" else ""
+					l=R.IMPACT
+					when=16
+				"tech":
+					l=R.GRAB
+					target="tech"
+				"guard","blue","perfect":
+					l=R.HP
+					target={"blue":"blue","perfect":"perfect","guard":""}[key]
+					when=11
+				"OD":
+					l=R.ASSIST|R.DOWN|R.SPECIAL
+					when=4
+				"rush":
+					l=R.PARRY|R.DASH|R.RIGHT
+					when=5
+				"grab":
+					s=_new_scene(m,3,0,179)
+					l=R.DOWN|R.SUPER
+					when=89
+				"air":
+					s=_new_scene(m,6,1,183)
+					for p in s.p:
+						p.y=177
+						p.a="jump"
+					l=R.GRAB
+					when=14
+				"ink":
+					s=_new_scene(m,2,5,524)
+					s.p[0].stock=3
+					l=R.SPECIAL|R.ASSIST
+					when=22
+				"scope":
+					s=_new_scene(m,1,2,736)
+					l=R.SUPER|R.LEFT
+					when=41
+				"growth":
+					s=_new_scene(m,4,3,412)
+					s.p[0].stock=1
+					l=R.SPECIAL|R.LEFT|R.ASSIST
+					when=24
+				"charge":
+					s=_new_scene(m,5,0,517)
+					when=40
+				"sword":
+					s=_new_scene(m,6,4,639)
+					l=R.SPECIAL
+					when=21
+				"battery":
+					s=_new_scene(m,7,3,406)
+					s.p[0].stock=86
+					s.p[1].gray=60
+					s.p[1].hp=932
+					when=12
+				"hype":
+					s=_new_scene(m,3,7,387)
+					l=R.SUPER|R.LEFT
+					when=35
+			for t in 160:
+				var lhs:int=l if t==0 else 0
+				var rhs:int=r
+				if key=="charge": lhs=R.DOWN|R.LEFT
+				if key=="counter" and t==13: rhs=R.IMPACT
+				if key=="tech" and t==10: rhs=R.GRAB
+				if key=="blue" and t>=3: rhs=R.PARRY
+				if key=="perfect" and t>=9: rhs=R.PARRY|R.RIGHT
+				if key in ["wall","guard"]: rhs=R.RIGHT
+				_live(m,lhs,rhs)
+				if (target!="" and s.pause_fx==target) or (target=="" and when==t):
+					for e in (3 if target!="" else 0): _live(m)
+					await snap("sys_"+key)
+					break
+				if t==159: print("MISSED ",key)
+		return
+
 func snapshots(m):
 	m.fx.reset()
 	m.mode="local"
@@ -304,7 +494,7 @@ func feature_shots(m):
 			var a:int=pair[2] if k==0 else 0
 			var b:int=0
 			if pair[3]==1 and k==13: b=R.IMPACT
-			if pair[3]==2 and k>=9: b=R.PARRY
+			if pair[3]==2 and k>=13: b=R.PARRY|R.RIGHT
 			if pair[3]==3: 
 				if k==0: m.sim.s.p[1].a="parry_end"; m.sim.s.p[1].left=15
 			if pair[3]==5: b=R.RIGHT|R.DOWN
@@ -399,7 +589,7 @@ func catalogue(m):
 			s.cut=-1
 			s.freeze=0
 			if R.ranged(i,a):
-				m.sim._launch_shot(p)
+				m.sim.Shots.create(p,s.p[1],s.shots)
 				var shot=s.shots[0]
 				shot.age=10
 				shot.x=921

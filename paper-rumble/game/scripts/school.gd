@@ -5,12 +5,12 @@ const R=preload("res://scripts/rules.gd")
 const STARTERS:=[
 	["jab","palm","skill"],["low","palm","rush"],["palm","heavy","rush"],["palm","heavy","trick"],
 	["check","palm","skill"],["lift","rush"],["low","palm","rise"],["midlow","rush"]]
-const ENDS:=["super","sa1","sa2","sa2","super","sa1","sa2","super"]
+const ENDS:=["super","sa1","sa2","sa1","super","sa1","sa2","super"]
 # A third lesson teaches a decision unique to this fighter. Progress comes
 # from the simulation's successful branch event, never from key presses alone.
 const ROUTE:=[["trick","jump","air_m"],["skill","rush"],["trick","rush"],["trick","grab"],
 	["skill","rush"],["trick","trick"],["jump","trick","dive"],["skill","dash"]]
-const ADVICE:=["接住对手的拳，按住上追击","只打一拍，马上接滑铲","墨星落地后开车撞过去","扛住一拳，马上按投",
+const ADVICE:=["接住对手的拳，按住上追击","只打一拍，马上接滑铲","手绢落地后开车撞过去","扛住一拳，马上按投",
 	"三张全中，再接向前突进","埋好机关，再出一次定时禁言","跳起扔剑，再俯冲下去","用 JK 的末端打中，再按前冲"]
 const DISTANCE:=[184,181,361,177,195,441,346,365]
 const MODERN:={"jab":"轻","palm":"中","heavy":"重","low":"下 + 轻","midlow":"下 + 中","check":"后 + 轻"}
@@ -51,15 +51,18 @@ func reset(c:int,style:bool,lesson:int,play:bool=false):
 		steps=ROUTE[c].duplicate()
 		return
 	steps=STARTERS[c].duplicate() if lesson==1 else ["midlow","drive","palm","heavy",ENDS[c]]
-	if modern and lesson==1 and c==5: steps=["palm","heavy","rush"]
+	if modern and lesson==1 and c==5: steps=["midlow","rush"]
 
 func label(i:int,face:int) -> String:
 	var a:String=steps[i]
-	if a=="drive": return "招架"
+	if a=="drive": return "蓝防"
 	if a=="jump": return "↑ 跳"
 	if a=="dash": return "前冲"
 	if a=="grab": return "投"
 	if a=="air_m": return "跳中" if modern else "跳中拳"
+	if modern and cast==5 and level==1:
+		if i==0: return ("↙" if face>0 else "↘")+"蓄  下 + 中"
+		return ("→" if face>0 else "←")+" + 必杀"
 	if not modern and cast==5 and level==1:
 		if i==0: return ("↙" if face>0 else "↘")+"蓄  蹲中拳"
 		return ("→" if face>0 else "←")+" + 脚"
@@ -75,6 +78,11 @@ func _normal(i:int,face:int) -> Array:
 	if a=="air_m": return [R.MP|(R.MODERN if modern else 0)]
 	var back:=R.facing_bit(-face)
 	if modern:
+		if cast==5 and level==1 and i==0:
+			var hold:Array=[]
+			for t in 36: hold.append(R.MODERN|back|R.DOWN)
+			hold.append(R.MODERN|back|R.DOWN|R.MP)
+			return hold
 		var bits:int=SHORTCUTS.get(a,R.SPECIAL)
 		if face<0: bits=(bits&~3)|((bits&R.RIGHT)>>1)|((bits&R.LEFT)<<1)
 		return [R.MODERN|bits]
@@ -115,7 +123,7 @@ func sample(face:int) -> int:
 			tape.resize([3,0,11,1,1,1,2,1][cast])
 			tape.fill(0)
 		tape.append_array(_normal(pos,face))
-	if tape.is_empty() and cast==5 and level==1 and pos==0 and not modern:
+	if tape.is_empty() and cast==5 and level==1 and pos==0:
 		return R.facing_bit(-face)|R.DOWN
 	return 0 if tape.is_empty() else int(tape.pop_front())
 

@@ -33,12 +33,13 @@ const LEFT_WALL:=111
 const RIGHT_WALL:=1489
 const GAP:=159
 const HURT_W:=75
-const TIME:=85
+const TIME:=99
 const INTRO:=85
 const OUTRO:=120
 const STAGES:=["我在我在","大老爹拿球","初代猛男寨"]
 const STAGE_IDS:=["RADIO 361433","POWER 88","FIRST CAMP"]
 const SHOT_IDS:=[2,5,6]
+const ARC_SUPERS:=[0,2,3,5]
 const DIR_NAMES:=["","↙","↓","↘","←","·","→","↖","↑","↗"]
 const ULTIMATES:=["sa1","sa2","super"]
 const COST:={"sa1":1000,"sa2":2000,"super":3000}
@@ -52,7 +53,7 @@ const CROUCH:=["dip","lift","anti","low","midlow","sweep"]
 const NORMALS:=["jab","palm","heavy","check","kick","round","dip","lift","anti","low","midlow","sweep","air","air_m","jump_h","j_lk","j_mk","j_hk","over"]
 const ATTACK:=["jab","palm","heavy","check","kick","round","dip","lift","anti","low","midlow","sweep","air","air_m","jump_h","j_lk","j_mk","j_hk","over","throw","skill","rush","rise","dive","super","trick","sa1","sa2","impact","reversal","reply"]
 const CANCEL:=["jab","check","dip","low","palm","heavy","lift","midlow"]
-const LABEL:={"jab":"轻拳","palm":"中拳","heavy":"重拳","check":"轻脚","kick":"中脚","round":"重脚","dip":"蹲轻拳","lift":"蹲中拳","anti":"蹲重拳","low":"蹲轻脚","midlow":"蹲中脚","sweep":"扫腿","air":"跳轻拳","air_m":"跳中拳","jump_h":"跳重拳","j_lk":"跳轻脚","j_mk":"跳中脚","j_hk":"跳重脚","over":"前中拳","throw":"投技","impact":"迸发","reversal":"斗反","reply":"弹反还击","drive":"绿冲","parry":"招架","dash":"前冲","back":"后撤"}
+const LABEL:={"jab":"轻拳","palm":"中拳","heavy":"重拳","check":"轻脚","kick":"中脚","round":"重脚","dip":"蹲轻拳","lift":"蹲中拳","anti":"蹲重拳","low":"蹲轻脚","midlow":"蹲中脚","sweep":"扫腿","air":"跳轻拳","air_m":"跳中拳","jump_h":"跳重拳","j_lk":"跳轻脚","j_mk":"跳中脚","j_hk":"跳重脚","over":"前中拳","throw":"投技","impact":"迸发","reversal":"斗反","reply":"弹反还击","drive":"绿冲","parry":"蓝防","dash":"前冲","back":"后撤"}
 # [startup, active, recovery, damage, range, bottom, top, hitstun,
 # pushback, launch velocity, block level, advance, hits, hit interval]
 const BASE:={
@@ -76,8 +77,8 @@ const BASE:={
 	"j_hk":   [9,9,11,95,204,-81,141,23,8,0,"high",0,1,0],
 	"over":   [19,4,15,74,189,52,216,22,6,0,"high",4,1,0],
 	"throw":  [5,3,22,134,149,0,153,21,18,17,"grab",2,1,0],
-	"impact": [24,4,27,108,179,0,224,33,21,11,"mid",9,1,0],
-	"reversal":[14,4,23,69,200,0,240,19,20,11,"mid",5,1,0],
+	"impact": [26,3,27,108,179,0,224,33,21,11,"mid",9,1,0],
+	"reversal":[20,3,23,50,200,0,240,19,20,11,"mid",5,1,0],
 	"reply":  [3,7,16,117,265,0,248,25,7,22,"mid",7,1,0]
 }
 const BLOCK:= {"jab":9,"palm":15,"heavy":15,"check":10,"kick":13,"round":16,"dip":10,"lift":13,"anti":13,"low":9,"midlow":13,"sweep":13,"air":10,"air_m":12,"jump_h":14,"j_lk":11,"j_mk":13,"j_hk":15,"over":16,"impact":21,"reversal":15,"reply":15}
@@ -101,25 +102,25 @@ const UNIQUE:=[
 		"super":[6,4,22, 77,185,-12,257,25,21,19,"mid",21,5,6]
 	},
 	{
-		"skill":[14,1,23, 95,  0, 28,155,18,11, 0,"mid", 0,1,0],
+		"skill":[13,1,20, 89,  0, 28,155,18,11, 0,"mid", 0,1,0],
 		"rush": [12,6,22,113,204, 12,176,24,13, 8,"mid",14,1,0],
 		"rise": [7,7,26,115,177,-37,280,23, 9,21,"mid", 3,1,0],
-		"dive": [8,15,17,111,161,-71,114,19,11, 8,"high",11,1,0],
+		"dive": [9,1,21,105,0,-65,77,19,11,8,"mid",0,1,0],
 		"super":[10,6,28, 88,890,  0,295,24,16,18,"mid", 1,4,8]
 	},
 	{
-		"skill":[7,3,29,192,155,  0,175,25,14,22,"grab",3,1,0],
-		"rush": [15,8,24,158,161, 19,211,27,23,15,"mid",17,1,0],
+		"skill":[6,3,32,212,155,  0,175,25,14,22,"grab",1,1,0],
+		"rush": [18,4,32,160,133,0,174,26,20,20,"grab",23,1,0],
 		"rise": [8,8,29,146,166,-19,291,27,13,23,"mid", 4,1,0],
 		"dive": [9,16,19,142,167,-89,134,23,15,12,"high",11,1,0],
-		"super":[8,6,33,348,141,  0,179,31,20,29,"grab",9,1,0]
+		"super":[5,3,42,385,161,  0,179,31,20,29,"grab",2,1,0]
 	},
 	{
 		"skill":[6,3,17, 37,193, 77,172,20, 5, 0,"mid", 7,3,6],
-		"rush": [9,6,21,111,166, 17,199,21,14,11,"mid",23,1,0],
+		"rush": [11,6,22,108,166, 17,199,21,14,11,"mid",22,1,0],
 		"rise": [7,7,26,124,158,-31,259,21, 9,18,"mid", 6,1,0],
 		"dive": [5,14,17, 93,125,-69,122,18,11, 8,"high",17,1,0],
-		"super":[6,3,24, 53,222,  0,232,23,19,20,"mid",16,8,4]
+		"super":[8,4,26, 86,306,  0,240,23,20,21,"mid",11,5,7]
 	},
 	{
 		"skill":[17,1,23, 84,  0,  0, 85,17, 9, 0,"low", 0,1,0],
@@ -148,14 +149,14 @@ const TRICKS:=[
 	[4,8,8,0,0,0,120,1,0,0,"slip",24,1,0],
 	[12,1,17,86,0,0,205,23,5,0,"mid",0,1,0],
 	[17,6,21,147,196,10,201,27,17,9,"mid",12,1,0],
-	[18,5,14,95,185,50,222,24,9,0,"high",11,1,0],
+	[23,4,18,89,182,66,215,24,9,0,"high",6,1,0],
 	[13,1,17,81,0,0,94,23,7,0,"low",0,1,0],
 	[7,1,16,83,0,-46,50,18,11,3,"high",0,1,0],
 	[20,4,20,106,291,31,215,27,9,0,"high",1,1,0]
 ]
 const LEVEL1:=[
 	[6,5,25,157,220,0,241,25,17,12,"mid",19,1,0],
-	[5,4,21,81,185,0,192,22,16,9,"mid",21,2,6],
+	[5,4,27,64,174,-32,324,23,13,23,"mid",5,3,4],
 	[9,6,23,145,538,0,198,24,12,11,"mid",2,1,0],
 	[8,4,22,176,248,0,208,25,15,16,"mid",15,1,0],
 	[5,3,21,43,200,18,177,23,13,10,"mid",16,4,5],
@@ -165,10 +166,10 @@ const LEVEL1:=[
 ]
 const LEVEL2:=[
 	[9,5,26,132,262,0,274,27,22,17,"mid",22,2,7],
-	[7,5,22,126,221,0,252,25,21,17,"mid",22,2,7],
-	[8,6,26,89,476,0,336,23,12,19,"mid",3,3,8],
-	[12,7,28,262,196,0,246,29,23,19,"mid",21,1,0],
-	[6,4,23,55,191,0,221,23,16,16,"mid",19,5,5],
+	[9,3,23,135,0,0,257,25,23,14,"mid",0,2,13],
+	[8,3,20,83,0,0,336,23,12,19,"mid",0,3,12],
+	[7,1,14,0,0,0,0,0,0,0,"stance",0,1,0],
+	[8,3,27,52,214,0,295,23,16,24,"mid",8,5,5],
 	[8,4,23,89,355,0,287,25,21,15,"mid",6,3,8],
 	[6,6,25,130,230,-10,346,24,13,22,"mid",12,2,8],
 	[10,6,24,125,390,0,124,25,12,16,"low",6,2,8]
@@ -183,7 +184,37 @@ static func move(c:int,a:String,strength:int=1,od:bool=false) -> Array:
 		n[3]=roundi(n[3]*BODY[c][3]*0.01)
 		if a in HEAVIES: n[0]+=BODY[c][2]
 		if c==1 and a=="midlow": n[11]=4
-		if c==2 and a=="heavy": n[4]+=28
+		if c==0 and a=="heavy": n[4]+=15
+		if c==1 and a=="round":
+			n[11]=8
+			n[2]=17
+		if c==2 and a=="heavy":
+			n[4]+=38
+			n[2]+=4
+			n[5]=88
+		if c==3 and a=="heavy":
+			n[0]+=2
+			n[7]+=4
+			n[11]=5
+			n[3]+=13
+		if c==4 and a=="round":
+			n[0]=10
+			n[4]-=16
+			n[3]=51
+			n[12]=2
+			n[13]=6
+		if c==5 and a=="round":
+			n[4]+=20
+			n[6]+=51
+			n[2]+=3
+		if c==6 and a=="over":
+			n[0]=16
+			n[11]=7
+			n[2]+=4
+		if c==7 and a=="heavy":
+			n[4]+=48
+			n[0]+=3
+			n[2]+=5
 		if c==3 and a=="palm": n[7]+=2
 		if c==4 and a=="jab": n[2]-=1
 		if c==5 and a=="check": n[7]+=3
@@ -208,7 +239,9 @@ static func move(c:int,a:String,strength:int=1,od:bool=false) -> Array:
 	else:
 		m[0]=maxi(3,m[0]-2)
 		m[2]=maxi(5,m[2]-5)
-		m[3]=roundi(m[3]*1.23)
+		# Ranged OD moves launch a two-hit projectile. Split their base
+		# damage so that spending a page always beats firing without one.
+		m[3]=roundi(m[3]*(0.79 if ranged(c,a) else 1.23))
 		if m[4]>0: m[4]+=24
 		m[7]+=5
 		if m[11]>0: m[11]+=3
@@ -242,7 +275,7 @@ static func move_label(c:int,a:String) -> String:
 	return LABEL.get(a,"")
 
 static func ranged(c:int,a:String) -> bool:
-	return (a=="skill" and c in SHOT_IDS) or (a=="trick" and c in [2,5,6])
+	return (a=="skill" and c in SHOT_IDS) or (a=="trick" and c in [2,5,6]) or (a=="dive" and c==2) or (a=="sa1" and c in ARC_SUPERS) or (a=="sa2" and c in [1,2])
 
 static func airborne(c:int,a:String) -> bool:
 	return a in JUMP or (c==6 and a=="trick")
@@ -271,6 +304,10 @@ static func hurt_height(p:Dictionary) -> int:
 
 static func command_text(c:int,a:String,modern:bool=false,face:int=1) -> String:
 	if modern:
+		if c==5:
+			if a=="skill": return "后蓄松开 + 必杀"
+			if a=="rush": return "后蓄前 + 必杀"
+			if a=="rise": return "下蓄 + 必杀"
 		if c==6 and a=="trick": return "空中后 + 必杀"
 		return SSP[a]
 	var code:String=COMMANDS[c][SPECIALS.find(a)]
@@ -289,7 +326,9 @@ static func command_text(c:int,a:String,modern:bool=false,face:int=1) -> String:
 	return text
 
 static func anim(c:int,a:String) -> String:
-	if a in ULTIMATES: return "super"
+	if a=="sa1": return ["serve","spiral","beam","wave","flurry","rail","whirl","crosscut"][c]
+	if a=="sa2": return ["lancer","scope","publish","browse","burst","bind","twin","drift"][c]
+	if a=="super": return ["dunk","heartbeat","palette","collector","pardon","marionette","cook","finishline"][c]
 	match a:
 		"check","kick","round","j_lk","j_mk","j_hk": return "foot"
 		"dip","midlow": return "low"

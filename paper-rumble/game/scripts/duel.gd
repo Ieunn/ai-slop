@@ -4,10 +4,14 @@ extends RefCounted
 const R=preload("res://scripts/rules.gd")
 const C=preload("res://scripts/commands.gd")
 const Styles=preload("res://scripts/styles.gd")
+const Drive=preload("res://scripts/drive.gd")
+const Talents=preload("res://scripts/talents.gd")
+const Shots=preload("res://scripts/shots.gd")
+const Throws=preload("res://scripts/throws.gd")
 const FREE:=["idle","walk","crouch","jump"]
 const STUN:=["hurt","block","break","caught","crumple","wall","stun","down","launched"]
 const FALL:=["launched","down","wall","crumple","stun"]
-const MAX_BURN:=540
+const MAX_BURN:=Drive.EXHAUST
 var s:Dictionary
 var events:Array=[]
 
@@ -21,12 +25,13 @@ func _fighter(i:int,c:int,meter:int) -> Dictionary:
 		"hp":R.HEALTH[c],"max_hp":R.HEALTH[c],"meter":meter,"drive":R.DRIVE,"delay":0,"burn":0,
 		"a":"idle","m":[],"t":0,"left":0,"low":false,"walk":0,"str":1,"od":false,"easy":false,
 		"safe":0,"throw_safe":0,"armor":0,"absorbed":0,"reflected":false,"counter_di":false,
-		"perfect":0,"parry_cd":0,"grab_cd":0,"dash_cd":0,"wake":0,"roll":false,"hard_down":false,
+		"perfect":0,"parry_cd":0,"guard_hold":0,"dizzy":false,"gray":0,"grey_wait":0,"scale":100,"ca":false,"grab_cd":0,"dash_cd":0,"wake":0,"roll":false,"hard_down":false,
 		"planted":false,"boost":false,"boost_t":0,"dr_cancel":false,"inv_air":false,"back_throw":false,"jump_attack":false,
 		"contact":"","hits":0,"route":false,"hit":-1,"combo":0,"sum":0,"best":0,"clear":0,"juggle":0,
 		"label":"","label_t":0,"flash":0,"regen":0,"counter":false,"last_dmg":0,
-		"last_action":"","prev":"","punished":false,"buffer_used":false,"impact_trail":0,"auto":false}
+		"last_action":"","prev":"","punished":false,"auto":false}
 	p.merge(C.seed())
+	p.merge(Talents.seed(c))
 	return p
 
 func start_round(skip_intro:bool=false):
@@ -58,6 +63,10 @@ func _act(p:Dictionary,a:String,length:int=0):
 	p.absorbed=0
 	p.inv_air=false
 	p.counter_di=false
+	p.ca=false
+	p.invest=0
+	p.air_throw=false
+	p.guard_hold=0
 	p.reflected=false
 	p.boost=false
 	p.od=false
@@ -85,26 +94,24 @@ func _spend(p:Dictionary,amount:int,delay:int=58) -> bool:
 	return true
 
 func _restore(p:Dictionary,amount:int):
-	if p.burn<=0: p.drive=mini(R.DRIVE,p.drive+amount)
+	Drive.gain(p,amount)
 
 func _timer(p:Dictionary):
-	for k in ["buffer","safe","throw_safe","perfect","parry_cd","dash_cd","grab_cd","label_t","flash","regen","clear","wake","boost_t","delay","impact_trail"]:
+	Talents.tick(p)
+	for k in ["buffer","grey_wait","guard_hold","safe","throw_safe","perfect","parry_cd","dash_cd","grab_cd","label_t","flash","regen","clear","wake","boost_t","delay"]:
 		if p[k]>0: p[k]-=1
 	if p.buffer==0: C.forget(p)
 	if p.clear==0 and p.a not in STUN:
 		p.combo=0
 		p.sum=0
-	if p.burn>0:
-		p.burn-=1
-		if p.burn==0:
-			p.drive=R.DRIVE
-			_event("recover_drive",p.i,p.x,p.y+144)
-			_notice(p,"恢复了")
-	elif p.delay==0 and p.a in FREE and (s.time%2==0 or p.walk==p.face):
-		_restore(p,1)
+		p.scale=100
+	if Drive.tick(p,s.time):
+		_event("recover_drive",p.i,p.x,p.y+144)
+		_notice(p,"斗气恢复")
 	if s.practice:
 		if p.regen==0 and p.a not in STUN:
 			p.hp=p.max_hp
+			p.gray=0
 		if s.infinite:
 			if p.a not in R.ULTIMATES: p.meter=R.MAX_BAR
 			if p.a in FREE:
@@ -113,6 +120,7 @@ func _timer(p:Dictionary):
 				p.delay=0
 
 func _can_start(p:Dictionary,a:String) -> bool:
+	if not Talents.ready(p,a): return false
 	if a in R.ULTIMATES and p.meter<R.COST[a]: return false
 	if a in ["impact","drive","reversal","parry"] and p.burn>0: return false
 	if R.ranged(p.c,a):
@@ -121,7 +129,8 @@ func _can_start(p:Dictionary,a:String) -> bool:
 	return true
 
 func _reject(p:Dictionary):
-	if p.cmd in R.ULTIMATES: _notice(p,"能量不足",30)
+	if not Talents.ready(p,p.cmd): _notice(p,"剑还没回来" if p.c==6 else "还在遨游",23)
+	elif p.cmd in R.ULTIMATES: _notice(p,"能量不足",30)
 	elif p.burn>0: _notice(p,"力竭",30)
 	C.forget(p)
 
@@ -136,7 +145,9 @@ func _attack(p:Dictionary,a:String):
 	var easy:bool=p.cmd_easy
 	var q:Dictionary=s.p[1-p.i]
 	var reversal:bool=p.wake>0 and (a=="rise" or a=="reversal" or a in R.ULTIMATES)
-	var m:=R.move(p.c,a,level,od)
+	var m:=R.move(p.c,a,level,od).duplicate()
+	if a=="impact": m[11]=Drive.DI_SPEED[p.c]
+	if a=="reversal" and p.wake>0: m[0]=18
 	_act(p,a,R.total(m))
 	p.m=m
 	p.last_action=a
@@ -153,26 +164,28 @@ func _attack(p:Dictionary,a:String):
 	if p.y==0: p.dx=0
 	else: p.jump_attack=true
 	if od:
-		_spend(p,200)
+		_spend(p,Drive.OD)
 		_event("od",p.i,p.x,p.y+127,a)
 	if a in R.ULTIMATES:
 		p.meter-=R.COST[a]
+		p.ca=a=="super" and p.hp*4<=p.max_hp
+		if p.ca: m[3]=roundi(m[3]*1.16)
 		p.safe=m[0]+2
 		s.cut=p.i
-		s.cut_span={"sa1":13,"sa2":19,"super":29}[a]
+		s.cut_span={"sa1":17,"sa2":25,"super":44 if p.ca else 36}[a]
 		s.freeze=s.cut_span
-		_event("super",p.i,p.x,p.y+120,a)
+		_event("super",p.i,p.x,p.y+120,a,1 if p.ca else 0)
 	elif a=="impact":
 		p.armor=2
 		_spend(p,100)
-		p.counter_di=q.a=="impact" and q.t<R.end_active(q.m)
+		p.counter_di=q.a=="impact" and q.t>0 and q.t<R.end_active(q.m)+4
 		if p.counter_di:
 			_notice(p,"反迸",56)
-			s.freeze=maxi(s.freeze,5)
+			_stop(9,"answer",p.i)
 		else: _notice(p,"迸发",37)
 		_event("impact",p.i,p.x,p.y+128,a,0,"return" if p.counter_di else "")
 	elif a=="reversal":
-		_spend(p,200)
+		_spend(p,Drive.BREAK)
 		p.safe=m[0]+m[1]
 		_notice(p,"斗反")
 		_event("reversal",p.i,p.x,p.y+118,a)
@@ -185,8 +198,9 @@ func _attack(p:Dictionary,a:String):
 		if od: p.safe=8
 	elif a=="reply":
 		p.safe=11
-	if p.c==3 and a=="sa2": p.armor=2
+	if p.c==3 and a=="sa2": p.safe=m[0]
 	if a in R.SPECIALS and p.burn==0: _notice(p,("OD " if od else "")+R.move_label(p.c,a),47)
+	Talents.prepare(p,q)
 	if reversal:
 		_event("wake",p.i,p.x,p.y+127,a)
 		_notice(p,"起身反击",48)
@@ -197,17 +211,17 @@ func _drive(p:Dictionary,cancel:bool):
 		_reject(p)
 		return
 	# A raw rush totals one segment including the parry start cost.
-	var cost:int=300 if cancel else (50 if p.a=="parry" else 100)
-	_act(p,"drive",15 if cancel else 18)
+	var cost:int=Drive.CANCEL if cancel else (Drive.RAW-Drive.PARRY_COST if p.a=="parry" else Drive.RAW)
+	_act(p,"drive",Drive.RUN[p.c]-(3 if cancel else 0))
 	p.dr_cancel=cancel
-	p.dx=31*p.face
+	p.dx=Drive.RUSH_SPEED[p.c]*p.face
 	p.boost_t=21
 	p.perfect=0
 	_spend(p,cost,72)
 	C.forget(p)
 	_notice(p,"取消绿冲" if cancel else "绿冲",33)
 	_event("drive",p.i,p.x,p.y,"drive",cost,"cancel" if cancel else "raw")
-	if cancel: s.freeze=maxi(3,s.freeze)
+	_stop(7 if cancel else 5,"green",p.i)
 
 func _follow(p:Dictionary,action:String):
 	_event("style",p.i,p.x,p.y+118,action)
@@ -245,11 +259,11 @@ func _cancel(p:Dictionary):
 			_attack(p,a)
 		return
 	if not R.cancellable(p.c,p.a): return
-	if a in ["drive","parry"]:
+	if a=="drive":
 		_drive(p,true)
 		return
 	if a in R.SPECIALS or a=="impact":
-		if not R.airborne(p.c,a) and not (a=="skill" and p.c==3): _attack(p,a)
+		if not R.airborne(p.c,a) and not (a in ["skill","rush"] and p.c==3): _attack(p,a)
 		return
 	if p.a in R.LIGHTS and a in R.LIGHTS and (p.contact!="hit" or s.p[1-p.i].combo<3):
 		_attack(p,a)
@@ -261,12 +275,19 @@ func _cancel(p:Dictionary):
 func _free(p:Dictionary):
 	var d:=R.direction(p.held)
 	var low:bool=bool(p.held&R.DOWN)
-	if p.y>0 and p.from_jump and p.cmd=="rise" and p.t<=3:
+	if p.y>0 and p.from_jump and p.cmd in ["rise","skill","super"] and p.t<=3:
 		p.y=0
 		p.dy=0
 		p.from_jump=false
 	if p.y>0:
-		if R.airborne(p.c,p.cmd) and not p.jump_attack:
+		if p.c==6 and p.cmd=="jump" and p.a=="jump" and p.t>5 and not p.extra_jump:
+			p.extra_jump=true
+			p.dy=23
+			p.dx=16*d
+			p.jump_attack=false
+			C.forget(p)
+			_event("flap",p.i,p.x,p.y,"jump")
+		elif ((p.c==6 and p.cmd=="throw") or R.airborne(p.c,p.cmd)) and not p.jump_attack:
 			_attack(p,p.cmd)
 		return
 	p.dx=0
@@ -296,10 +317,10 @@ func _free(p:Dictionary):
 		_drive(p,false)
 	elif cmd=="parry":
 		_act(p,"parry")
-		p.perfect=3 if p.parry_cd==0 else 0
+		p.perfect=2 if p.parry_cd==0 else 0
 		p.parry_cd=26
 		C.forget(p)
-		_spend(p,50)
+		_spend(p,Drive.PARRY_COST)
 		_event("stance",p.i,p.x,p.y+132)
 	elif low:
 		if p.a!="crouch": _act(p,"crouch")
@@ -311,40 +332,33 @@ func _free(p:Dictionary):
 	else:
 		if p.a!="idle": _act(p,"idle")
 
-func _launch_shot(p:Dictionary):
-	var c:int=p.c
-	var delayed:bool=p.a=="trick" and c!=6
-	var speed:int={2:16,5:13,6:19}[c]+(p.str-1)*4+(5 if p.od else 0)
-	var offset:int=[196,365,556][p.str] if delayed else 99
-	var x:int=clampi(p.x+offset*p.face,76,1524)
-	var air:bool=c==6 and p.a=="trick"
-	var sy:int=116 if c==2 else (43 if c==5 else 136)
-	s.shots.append({"owner":p.i,"a":p.a,"x":x,"y":p.y+sy,"m":p.m.duplicate(),"dy":-11 if air else 0,
-		"speed":(0 if c==2 else 9) if delayed else speed,"face":p.face,"age":0,"cancel":false,
-		"wait":((28 if p.od else 44) if c==2 else (17 if p.od else 29)) if delayed else 0,"ttl":(19 if delayed and c==2 else 115),
-		"charges":2 if p.od else 1,"cool":0,"od":p.od,"easy":p.easy})
-
 func _attack_step(p:Dictionary):
 	var m:Array=p.m
 	var end:int=R.end_active(m)
 	var windup:int=maxi(0,m[0]-(9 if p.a in ["rush","sa1","sa2","super"] else 4))
 	if p.a=="impact": windup=4
 	if p.a=="trick" and p.c==3: windup=9
+	if p.a=="rush" and p.c==3: windup=5
 	if p.y==0:
 		p.dx=p.face*m[11] if p.t>=windup and p.t<end and p.contact=="" else 0
 		if p.boost and p.t<=4: p.dx+=p.face*(16-p.t*2)
 	if p.c==2 and p.a=="rush" and Styles.roll_truck(p,s.shots):
 		_event("style",p.i,p.x,p.y+89,"rush")
-	if p.a=="dive" and p.t>=3 and p.contact=="":
+	if p.a=="dive" and p.c!=2 and p.t>=3 and p.contact=="":
 		p.dy=-19
 		p.dx=p.face*m[11]
 	if p.a=="trick" and p.c==4 and p.t>=7 and p.t<16: p.throw_safe=2
 	if p.t==m[0]:
-		if p.a=="rise":
-			p.dy=15
+		if Talents.active(p): _event("stock",p.i,p.x,p.y+172,p.a)
+		if p.a=="rise" and p.c not in [2,3]:
+			p.dy=[17,19,0,0,14,21,15,12][p.c]
 			p.dx=p.face*6
-		if R.ranged(p.c,p.a): _launch_shot(p)
+		if p.a=="sa1" and p.c==1: p.dy=16
+		if p.a=="sa2" and p.c==6: p.dy=16
 		_event("swing",p.i,p.x,p.y,p.a,0,"heavy" if p.a in R.HEAVIES else "")
+	if R.ranged(p.c,p.a) and p.fired<m[12] and p.t==m[0]+p.fired*m[13]:
+		Shots.create(p,s.p[1-p.i],s.shots)
+		_event("fire",p.i,p.x,p.y+140,p.a,p.fired)
 	if p.t>=end:
 		p.armor=0
 		p.inv_air=false
@@ -354,7 +368,7 @@ func _update_action(p:Dictionary,q:Dictionary):
 	p.t+=1
 	if p.left>0:
 		p.left-=1
-		if p.a=="down" and p.left<=10 and p.held&R.DASH: p.roll=true
+		if p.a=="down" and (p.held&R.DASH or p.throw_key or (p.held&R.SIX and (p.held&R.SIX)&((p.held&R.SIX)-1))): p.roll=true
 		if p.left==0:
 			if p.a in ["wall","crumple"]:
 				_act(p,"down",17)
@@ -368,9 +382,12 @@ func _update_action(p:Dictionary,q:Dictionary):
 			elif p.a in ["block","hurt"]: p.throw_safe=3
 			elif p.a in ["dive","rise"] and p.y>0: p.jump_attack=true
 			if p.y==0: p.dx=0
-			if p.a=="stun":
+			if p.dizzy and p.y==0 and p.a in ["stun","hurt","down"]:
+				p.dizzy=false
 				p.burn=0
 				p.drive=R.DRIVE
+				_event("recover_drive",p.i,p.x,p.y+144)
+				_notice(p,"斗气恢复")
 			_act(p,"jump" if p.y>0 else "idle")
 	if Styles.release(p,s.shots):
 		C.forget(p)
@@ -382,27 +399,34 @@ func _update_action(p:Dictionary,q:Dictionary):
 		_free(p)
 	elif p.chord and p.cmd_od and p.cmd==p.a and p.t<=2 and p.a in R.SPECIALS and p.contact=="" and not p.od and p.burn==0:
 		var elapsed:int=p.t
+		Talents.before_upgrade(p)
 		_attack(p,p.cmd)
 		p.t=elapsed
 		p.left-=elapsed
 	elif p.a in FREE:
 		if p.y==0 and p.x!=q.x: p.face=signi(q.x-p.x)
 		_free(p)
-	elif p.a=="block" and p.cmd=="reversal" and p.burn==0:
+	elif ((p.a=="block" and p.contact!="stagger") or (p.a=="parry" and p.guard_hold>0)) and p.cmd=="reversal" and p.burn==0:
 		_attack(p,"reversal")
 	elif p.a in R.ATTACK: _cancel(p)
 	elif p.a=="parry":
-		if p.cmd=="drive" and p.burn==0:
+		if p.guard_hold>0: pass
+		elif p.cmd=="drive" and p.burn==0:
 			_drive(p,false)
+		elif p.contact=="blue" and not p.hold_guard:
+			_act(p,"idle")
+			_free(p)
 		elif p.t>=8 and (not p.hold_guard or p.burn>0):
-			_act(p,"parry_end",13)
+			_act(p,"parry_end",17)
 		elif p.t>8: _spend(p,2,42)
+	elif p.a=="dash" and p.t<=3 and p.cmd=="drive":
+		_drive(p,false)
 	elif p.a=="dash" and p.t>=4 and p.cmd!="" and p.cmd not in ["dash","back"]:
 		_free(p)
 	elif p.a=="drive":
 		if p.t>=(2 if p.dr_cancel else 4) and p.cmd!="" and p.cmd not in ["dash","drive","parry","back"]:
 			_free(p)
-		else: p.dx=p.face*maxi(9,34-p.t*2)
+		else: p.dx=p.face*maxi(9,Drive.RUSH_SPEED[p.c]-p.t*2)
 	if p.a in R.ATTACK:
 		_attack_step(p)
 	elif p.a in ["hurt","block","break","wall","crumple"]:
@@ -446,10 +470,10 @@ func _separate(a:Dictionary,b:Dictionary):
 		left.x=clampi(left.x-split,R.LEFT_WALL,R.RIGHT_WALL-gap)
 		right.x=left.x+gap
 
-func _guard(q:Dictionary,level:String) -> String:
+func _guard(q:Dictionary,level:String,shot:bool=false) -> String:
 	if level=="grab" or q.y>0: return ""
 	if q.a=="parry":
-		return "perfect" if q.perfect>0 else "parry"
+		return Drive.guard(q,level,shot)
 	if q.a=="trick" and q.c==0 and R.active_window(q.m,q.t)>=0: return "reply"
 	if q.a not in ["idle","walk","crouch","block"]: return ""
 	if R.direction(q.held)!=-q.face and q.a!="block": return ""
@@ -476,12 +500,12 @@ func _range(q:Dictionary,x:int,y:int,face:int,m:Array,shot:bool,air:bool) -> boo
 
 func _contact(p:Dictionary,q:Dictionary,a:String,m:Array,face:int,k:int,shot:Dictionary={}) -> Dictionary:
 	var projectile:bool=not shot.is_empty()
-	var response:=_guard(q,m[10])
+	var response:=_guard(q,m[10],projectile)
 	var grade:=""
 	var pc:bool=punishable(q)
 	var attack:bool=q.a in R.ATTACK
 	if m[10]=="grab" and q.a in ["parry","parry_end"]: pc=true
-	if a=="throw" and q.grab_cd>0: response="tech"
+	if a=="throw" and not p.air_throw and q.grab_cd>0 and q.a=="throw" and not pc: response="tech"
 	if response=="" and q.armor>0 and m[10]!="grab" and a not in R.ULTIMATES and a not in ["reply","reversal"]:
 		if not (a=="impact" and (p.counter_di or q.contact=="armor")): response="armor"
 	if a=="impact" and p.counter_di:
@@ -490,8 +514,9 @@ func _contact(p:Dictionary,q:Dictionary,a:String,m:Array,face:int,k:int,shot:Dic
 	elif (attack and q.contact=="") or q.a in ["drive","dash","back"]:
 		grade="counter"
 	if a=="impact" and p.absorbed>0 and grade=="": grade="crush"
+	var combo:bool=q.a in ["hurt","wall","stun","crumple","block"]
 	return {"i":p.i,"a":a,"m":m,"k":k,"response":response,"face":face,"shot":projectile,
-		"final":k==m[12]-1,"grade":grade,"od":shot.od if projectile else p.od,"easy":shot.easy if projectile else p.easy,
+		"final":k==m[12]-1,"grade":grade,"combo":combo,"ca":p.ca,"air_toss":p.air_throw,"od":shot.od if projectile else p.od,"easy":shot.easy if projectile else p.easy,
 		"boost":p.boost if not projectile else false,"wall":(q.x>=R.RIGHT_WALL-104 if face>0 else q.x<=R.LEFT_WALL+104),
 		"x":q.x-56*face,"y":q.y+clampi(int((m[5]+m[6])*0.5),36,R.hurt_height(q)-15)}
 
@@ -503,15 +528,23 @@ func _collect() -> Array:
 		if p.a not in R.ATTACK or R.ranged(p.c,p.a): continue
 		var m:Array=p.m
 		var k:=R.active_window(m,p.t)
-		if k<=p.hit or not _range(q,p.x,p.y,p.face,m,false,p.y>0): continue
+		if k<=p.hit: continue
+		if p.air_throw:
+			if q.y<=12 or q.throw_safe>0 or q.safe>0 or q.a in STUN or absi(q.y-p.y)>136 or (q.x-p.x)*p.face< -22 or (q.x-p.x)*p.face>237: continue
+		elif not _range(q,p.x,p.y,p.face,m,false,p.y>0): continue
+		if p.c==7 and p.a=="trick" and p.str>0 and absi(q.x-p.marked_x)>96: continue
 		p.hit=k
 		hits.append(_contact(p,q,p.a,m,p.face,k))
 	if hits.size()==2:
 		var g0:bool=hits[0].m[10]=="grab"
 		var g1:bool=hits[1].m[10]=="grab"
 		if g0 and g1:
-			hits.resize(1)
-			hits[0].response="tech"
+			# A command grab cannot be teched. Equal throws break on a tie.
+			if (hits[0].a=="throw")!=(hits[1].a=="throw"):
+				hits.remove_at(0 if hits[0].a=="throw" else 1)
+			else:
+				hits.resize(1)
+				hits[0].response="tech" if hits[0].a=="throw" else "clash"
 		elif g0 or g1:
 			hits.remove_at(0 if g0 else 1)
 		elif hits[0].a=="impact" and hits[1].a=="impact":
@@ -519,16 +552,7 @@ func _collect() -> Array:
 			hits[0].response="clash"
 		elif hits[0].response=="armor" or hits[1].response=="armor":
 			hits.sort_custom(func(a,b): return a.response=="armor" and b.response!="armor")
-	for shot in s.shots:
-		shot.age+=1
-		if shot.wait>0:
-			shot.wait-=1
-			continue
-		shot.ttl-=1
-		shot.x+=shot.speed*shot.face
-		shot.y+=shot.dy
-		shot.cool=maxi(0,shot.cool-1)
-		if shot.x < -60 or shot.x>1660 or shot.y<0 or shot.ttl<=0: shot.cancel=true
+	for shot in s.shots: Shots.advance(shot,s.p[1-shot.owner])
 	for j in s.shots.size():
 		var a:Dictionary=s.shots[j]
 		if a.cancel or a.wait>0: continue
@@ -550,15 +574,12 @@ func _collect() -> Array:
 		if shot.wait>0 or shot.cool>0: continue
 		var p:Dictionary=s.p[shot.owner]
 		var q:Dictionary=s.p[1-shot.owner]
-		var y:int=shot.y if shot.dy!=0 else 0
+		var y:int=shot.y
 		if _range(q,shot.x,y,shot.face,shot.m,true,false):
 			var h:=_contact(p,q,shot.a,shot.m,shot.face,0,shot)
 			h.y=clampi(shot.y,q.y+35,q.y+R.hurt_height(q)-12)
-			h.final=shot.charges==1
+			Shots.hit(shot,h,q.x)
 			hits.append(h)
-			shot.charges-=1
-			shot.cool=6
-			shot.speed=0
 			if shot.charges<=0: s.shots.remove_at(j)
 	return hits
 
@@ -573,53 +594,28 @@ func _tech(kind:String):
 			_restore(p,100)
 			_notice(p,"相消")
 		else: _notice(p,"拆投")
-	s.freeze=maxi(s.freeze,8)
+	_stop(13 if kind=="tech" else 15,kind,0)
 	_event(kind,0,(s.p[0].x+s.p[1].x)>>1,125)
 
 func _grabbing():
 	var h:Dictionary=s.grab
 	var p:Dictionary=s.p[h.i]
 	var q:Dictionary=s.p[1-h.i]
-	if h.a!="throw":
-		_lift(h,p,q)
+	if h.window>0:
+		if q.throw_key:
+			_tech("tech")
+			return
+		h.window-=1
+		q.t+=1
+		var grip:int=p.x+h.dir*132
+		q.x=clampi(int(move_toward(q.x,grip,8)),R.LEFT_WALL,R.RIGHT_WALL)
+		if h.window==0: h.qx=q.x
 		return
-	if q.throw_key:
-		_tech("tech")
-		return
-	h.wait-=1
-	q.t+=1
+	if Throws.pose(h,p,q): _event("slam",p.i,q.x,6,h.a,1 if h.wait==0 else 0)
 	if h.wait>0: return
-	if p.back_throw:
-		var x:int=p.x
-		p.x=q.x
-		q.x=x
-		p.face*=-1
-		q.face*=-1
-		h.face=p.face
-		h.x=q.x-35*p.face
-	p.left=10
-	p.t=R.end_active(p.m)
+	Throws.finish(h,p,q)
 	s.grab={}
-	_damage(h)
-
-func _lift(h:Dictionary,p:Dictionary,q:Dictionary):
-	# Command grabs have no throw tech. A heavy lift and two shorter bounces
-	# tell the level-three finisher apart without granting extra meter or hits.
-	h.wait-=1
-	q.t+=1
-	var span:int=16 if h.a=="skill" else 12
-	var tick:int=(h.length-h.wait)%span
-	var arc:int=4*tick*(span-tick)
-	var high:int=162 if h.a=="skill" else (248 if h.wait<span else 148)
-	q.y=roundi(float(arc*high)/(span*span))
-	q.x=clampi(p.x+p.face*(146-(q.y>>2)),R.LEFT_WALL,R.RIGHT_WALL)
-	if tick==0: _event("slam",p.i,q.x,0,h.a)
-	if h.wait>0: return
-	p.left=15 if h.a=="skill" else 20
-	p.t=R.end_active(p.m)
-	h.x=q.x-p.face*39
-	h.y=49
-	s.grab={}
+	C.forget(q)
 	_damage(h)
 
 func _stop(duration:int,grade:String="",who:int=-1):
@@ -643,11 +639,12 @@ func _wall(p:Dictionary,q:Dictionary,h:Dictionary):
 	q.hard_down=true
 	q.safe=2
 	if dizzy:
-		q.burn=0
-		q.drive=R.DRIVE
+		q.dizzy=true
+		q.drive=0
+		q.burn=maxi(1,q.burn)
 	_notice(p,"晕了" if dizzy else "撞墙",59)
 	_event("wall",p.i,q.x,164,h.a,1 if dizzy else 0)
-	_stop(13,"wall",p.i)
+	_stop(22 if dizzy else 16,"dizzy" if dizzy else "wall",p.i)
 
 func _resolve(h:Dictionary):
 	var p:Dictionary=s.p[h.i]
@@ -668,6 +665,7 @@ func _resolve(h:Dictionary):
 			q.armor-=1
 			q.absorbed+=1
 			q.flash=3
+			_restore(p,Drive.contact_gain(h))
 			_event("armor",q.i,h.x,h.y,h.a,m[3])
 			_stop(6 if hard else 4,"armor",q.i)
 			return
@@ -677,25 +675,36 @@ func _resolve(h:Dictionary):
 			_event("parry",q.i,h.x,h.y,h.a,0,"perfect")
 			_stop(11,"perfect",q.i)
 			return
-		"perfect","parry":
+		"perfect","parry","deflect":
 			var exact:bool=h.response=="perfect"
+			var bullet:bool=h.response=="deflect"
 			q.perfect=0
-			q.safe=8 if exact else 2
-			q.throw_safe=8 if exact else 0
-			if q.burn>0 and q.burn>=MAX_BURN-6: q.burn=0
-			_restore(q,164 if exact else 77)
-			_meter(q,130 if exact else 65)
-			_notice(q,"精准招架" if exact else "招架")
+			if q.burn>=MAX_BURN-8: q.burn=0
+			_restore(q,Drive.parry_refund(h))
+			_restore(p,Drive.contact_gain(h))
+			_meter(q,115 if exact else 43)
+			_notice(q,"精防" if exact else ("精防飞行道具" if bullet else "蓝防"))
 			if exact:
 				_act(q,"block",3)
-				if not h.shot and p.a==h.a:
+				q.safe=9
+				q.throw_safe=10
+				if p.a==h.a:
 					_act(p,"break",23)
-					p.dx=-h.face*4
+					p.dx=-h.face*2
 					p.dy=0
-				_stop(13,"perfect",q.i)
+					p.scale=50
+					p.clear=38
+				_stop(23,"perfect",q.i)
+			elif bullet:
+				_act(q,"block",2)
+				q.safe=5
+				_stop(6,"deflect",q.i)
 			else:
 				q.t=0
-				_stop(5)
+				q.contact="blue"
+				q.guard_hold=R.BLOCK.get(h.a,11)
+				q.dx=h.face*3
+				_stop(6,"blue",q.i)
 			_event("parry",q.i,h.x,h.y,h.a,0,h.response)
 			return
 		"block":
@@ -703,39 +712,38 @@ func _resolve(h:Dictionary):
 			q.walk=0
 			var chip:int=0
 			if q.burn>0 and special:
-				chip=mini(q.hp if ultimate else q.hp-1,maxi(1,roundi(m[3]*0.16)))
+				chip=mini(q.hp,maxi(1,roundi(m[3]*0.25)))
 				q.hp-=chip
 			q.regen=81
-			q.dx=h.face*(12 if h.a=="impact" else (9 if hard and h.final else (6 if h.final else 3)))
+			q.dx=h.face*(25 if h.a=="impact" else (9 if hard and h.final else (6 if h.final else 3)))
 			var frames:int=R.BLOCK.get(h.a,clampi(m[7]-4,9,17)) if h.final else mini(12,m[13]+4)
 			if h.boost: frames+=4
 			if q.burn>0: frames+=4
 			_act(q,"block",frames)
 			q.low=bool(q.held&R.DOWN)
+			if h.a=="impact": q.contact="stagger"
 			_meter(q,31)
 			if not ultimate: _meter(p,38)
-			_spend(q,96 if h.a=="impact" else (28 if hard else 14),49)
+			_spend(q,Drive.block_cost(h),49)
+			_restore(p,Drive.contact_gain(h))
 			if p.a==h.a and h.wall and not h.shot and h.final:
 				p.x=clampi(p.x-h.face*(27 if hard else 17),R.LEFT_WALL,R.RIGHT_WALL)
-			if h.a=="impact" and h.wall and q.hp>0: _wall(p,q,h)
+			if h.a=="impact" and h.wall and not h.combo and q.hp>0: _wall(p,q,h)
 			_stop(5 if hard else 3)
 			_event("guard",q.i,h.x,h.y,h.a,chip)
 			return
-	if m[10]=="grab" and h.a!="throw":
-		s.grab=h.duplicate(true)
-		s.grab.length=16 if h.a=="skill" else 36
-		s.grab.wait=s.grab.length
+	if m[10]=="grab":
+		s.grab=Throws.begin(p,q,h)
 		q.dx=0
 		q.dy=0
-		_act(q,"caught",s.grab.length)
-		_event("grab",p.i,h.x,h.y,h.a)
-		return
-	if h.a=="throw":
-		s.grab=h.duplicate(true)
-		s.grab.wait=7
-		q.dx=0
-		_act(q,"caught",9)
-		_event("grab",p.i,h.x,h.y,h.a)
+		p.dx=0
+		p.dy=0
+		_act(q,"caught",s.grab.length+s.grab.window)
+		var name_:String=Throws.NAMES[p.c][int(p.back_throw)]
+		if h.air_toss: name_="空投"
+		if h.a!="throw": name_=R.move_label(p.c,h.a)
+		_notice(p,name_,38)
+		_event("grab",p.i,h.x,h.y,h.a,0,"back" if p.back_throw else ("command" if h.a!="throw" else "normal"))
 		return
 	_damage(h)
 
@@ -748,7 +756,9 @@ func _damage(h:Dictionary):
 	var strike:bool=h.grade in ["counter","punish","return","crush"]
 	var punish:bool=h.grade in ["punish","return"]
 	var impact:bool=h.a=="impact"
-	if not h.shot and p.a==h.a: Styles.confirm(p,q)
+	if not h.shot and p.a==h.a:
+		Styles.confirm(p,q)
+		Talents.on_hit(p,h)
 	var aerial:bool=q.y>0 or q.a=="launched"
 	var linked:bool=q.a in ["hurt","launched","crumple","wall","stun"] and q.clear>0
 	if not linked:
@@ -757,12 +767,19 @@ func _damage(h:Dictionary):
 		q.juggle=0
 	q.combo+=1
 	var scale:int=maxi(46 if ultimate else 35,100-(q.combo-1)*8)
-	if h.easy: scale=roundi(scale*0.85)
+	if h.easy: scale=roundi(scale*0.80)
 	if h.boost: scale=roundi(scale*0.92)
 	if strike: scale+=20 if punish else 11
+	scale=roundi(scale*0.01*q.scale)
+	if h.a=="impact" and not linked: q.scale=mini(q.scale,80)
 	var damage:int=maxi(1,roundi(m[3]*scale/100.0))
 	q.face=-h.face
 	q.walk=0
+	if h.a=="reversal":
+		damage=mini(q.hp-1,50)
+		q.gray+=damage
+		q.grey_wait=70
+	else: q.gray=0
 	q.last_dmg=damage
 	q.hp=maxi(1 if s.practice else 0,q.hp-damage)
 	q.regen=110
@@ -774,8 +791,8 @@ func _damage(h:Dictionary):
 	p.best=maxi(p.best,q.combo)
 	if not ultimate: _meter(p,mini(326,damage*2+46))
 	_meter(q,mini(265,damage+52))
-	if not h.od and not ultimate and not impact: _restore(p,18 if heavy else 9)
-	_spend(q,103 if punish else (38 if strike else 0),39)
+	_restore(p,Drive.contact_gain(h))
+	_spend(q,Drive.counter_cost(h),39)
 	if s.practice and h.i==0 and not s.review.is_empty():
 		s.review.damage=damage
 	if p.c==7 and h.a=="sa2" and p.hits==2 and p.burn==0:
@@ -797,7 +814,7 @@ func _damage(h:Dictionary):
 	if h.wall and p.y==0 and not h.shot and h.final:
 		p.dx=-h.face*mini(12,impulse)
 		p.x=clampi(p.x-h.face*mini(27,impulse*2),R.LEFT_WALL,R.RIGHT_WALL)
-	if impact and h.wall and not aerial and q.hp>0:
+	if impact and h.wall and not h.combo and q.hp>0:
 		_wall(p,q,h)
 	elif impact and strike and not aerial and q.hp>0:
 		_act(q,"crumple",63)
@@ -820,8 +837,13 @@ func _damage(h:Dictionary):
 		q.dy=0
 	var freeze:int=3 if not h.final else (11 if ultimate else (8 if heavy else 4))
 	if strike: freeze+=4 if punish else 2
-	if impact: freeze=18 if strike else 11
-	_stop(freeze,h.grade,p.i)
+	if impact: freeze=23 if h.grade=="return" else (18 if strike else 12)
+	if m[10]=="grab":
+		freeze=14 if h.a=="throw" else 18
+	var finisher:bool=h.a=="super" and h.final
+	if finisher: freeze=27 if h.ca else 19
+	_stop(freeze,"finisher" if finisher else ("slam" if m[10]=="grab" else h.grade),p.i)
+	if finisher: _event("finish",p.i,h.x,h.y,h.a,1 if h.ca else 0)
 	_event("hit",p.i,h.x,h.y,h.a,damage,h.grade)
 	s.last=h.a
 
@@ -847,14 +869,14 @@ func _finish(timeout:bool):
 	s.cut=-1
 	s.grab={}
 	s.shots.clear()
-	s.freeze=8 if timeout else 15
+	s.freeze=8 if timeout else maxi(15,s.freeze)
 	for p in s.p:
 		if p.hp==0:
 			if p.a!="launched":
 				_act(p,"launched")
 				p.dy=16
 				p.dx=-p.face*14
-		elif p.y==0:
+		elif p.y==0 and s.pause_fx!="finisher":
 			_act(p,"win" if winner==p.i else "loss")
 			p.dx=0
 	_event("ko",maxi(0,winner),800,420,s.finish)
@@ -925,6 +947,9 @@ func step(i0:int,i1:int):
 	_move(b)
 	_separate(a,b)
 	var hits:=_collect()
-	for h in hits: _resolve(h)
+	for h in hits:
+		# During a joint throw both bodies leave the field together.
+		if not s.grab.is_empty(): break
+		_resolve(h)
 	_record_advantage()
 	if not s.practice and (a.hp<=0 or b.hp<=0 or s.clock==0): _finish(s.clock==0)

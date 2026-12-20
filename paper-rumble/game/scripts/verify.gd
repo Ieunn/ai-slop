@@ -50,11 +50,13 @@ func run(scene:Node2D) -> bool:
 	g.rumble=false
 	g.clock=1.0
 	g.motion=true
+	g.playlist=0
+	g.input.modern=[false,false]
 	g.muted=false
 	g._volumes()
-	check(g.sound.clips.size()==g.sound.SAMPLES.size() and g.sound.songs.size()==4,"audio assets")
+	check(g.sound.clips.size()==g.sound.SAMPLES.size() and g.sound.songs.size()==g.Sound.SCORE.size(),"audio assets")
 	for clip in g.sound.clips.values(): check(clip.get_length()>.1,"invalid sound")
-	for track in g.sound.songs.values(): check(track.get_length()>40 and track.loop,"invalid music")
+	for track in g.sound.songs.values(): check(track.get_length()>90 and track.loop,"invalid music")
 	check(g.ui.rig.parts.atlas.size()>48,"paper cutout SVG parts")
 	await snap("home")
 	g.nav("bindings")
@@ -70,6 +72,11 @@ func run(scene:Node2D) -> bool:
 		g._process(1.0/60)
 	await snap("snow")
 	check(g.screen=="fight","fight flow")
+	check(g.sound.track=="fight"+str(g.arena),"stage music")
+	g.sim.s.wins=[1,1]
+	g.sim.start_round()
+	g._physics_process(1.0/60)
+	check(g.sound.track=="tie","automatic decider music")
 	g.nav("guide")
 	await snap("guide")
 	g.nav("accept")
@@ -110,6 +117,26 @@ func run(scene:Node2D) -> bool:
 		if t==84: await snap("super")
 	check(g.school.finished,"actual training playback")
 	await snap("lesson")
+	g.nav("guide_flip")
+	check(g.defense_drill.index==1 and not g.sim.s.infinite,"real drive for drills")
+	for t in 39: g._physics_process(1.0/60)
+	await snap("defense")
+	g.nav("guide")
+	g.nav("right")
+	g.nav("right")
+	g.nav("accept")
+	g.nav("up")
+	g.nav("up")
+	g.nav("infinite")
+	for t in 101:
+		g._physics_process(1.0/60)
+		if t==46: await snap("pages")
+	check(g.showcase.powered and g.showcase.hits==4,"stocked OD from guide")
+	g.nav("infinite")
+	for t in 101: g._physics_process(1.0/60)
+	check(g.showcase.hits==3 and g.showcase.sim.s.p[0].stock==0,"one page from guide")
+	g.nav("esc")
+	g.nav("esc")
 	g._menu()
 	g._home_action(2)
 	check(g.fields[0].visible and g.net_mode==0,"lobby as default")

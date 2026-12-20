@@ -2,7 +2,7 @@ extends RefCounted
 ## Direct TCP on a LAN or one session through server/relay.py. The game never
 ## listens for connections unless the player explicitly creates a LAN room.
 const PORT:=36143
-const PROTOCOL:="PAPER-5"
+const PROTOCOL:="PAPER-6"
 var server:TCPServer
 var peer:StreamPeerTCP
 var state:="off"
@@ -179,7 +179,7 @@ func _read(line:String):
 			room="-"
 			queue.clear()
 			pending=false
-			notice=""
+			notice="对手离开了房间" if fields.size()>1 and fields[1]=="LEFT" else ""
 			open_room=false
 			if not queued_code.is_empty():
 				enter_room(queued_code)
@@ -193,7 +193,7 @@ func _read(line:String):
 			return
 		if what=="NOTICE" and fields.size()>1:
 			pending=false
-			notice={"FULL":"房间已满","MISSING":"没找到这个房间","CODE":"请检查房间号","LEFT":"对手离开了房间"}.get(fields[1],"请重新选择房间")
+			notice={"FULL":"房间已满","MISSING":"没找到这个房间","CODE":"请检查房间号"}.get(fields[1],"请重新选择房间")
 			return
 		if what=="ROOM" and fields.size()==4 and fields[2] in ["0","1"]:
 			seat=fields[2].to_int()

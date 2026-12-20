@@ -2,7 +2,7 @@ extends RefCounted
 ## A direction changes list is stored in each rollback snapshot. Up to three
 ## extra edges can ride in one 60 Hz packet, preserving fast leverless rolls.
 const R=preload("res://scripts/rules.gd")
-const CHARGE:=30
+const CHARGE:=36
 const GRACE:=7
 const PRIORITY:=["super","sa2","sa1","skill","rush","rise","dive","trick"]
 
@@ -128,10 +128,49 @@ static func forget(p:Dictionary):
 static func _chord(mask:int,held:int,pressed:int) -> bool:
 	return (held&mask)==mask and (pressed&mask)!=0
 
+static func _circle(p:Dictionary,n:int) -> int:
+	# A rolling stick can end on an upward diagonal. Count consecutive
+	# quarter turns, allowing neutral SOCD transitions between cardinals.
+	var at:int=p.seq.size()-1
+	var prev:=-1
+	var direction:=0
+	var turns:=0
+	var last:int=n
+	while at>=0:
+		var d:int=p.seq[at][0]
+		var t:int=p.seq[at][1]
+		if at<p.seq.size()-1: t=p.seq[at+1][1]
+		at-=1
+		if n-t>50 or last-t>11: break
+		if d==5: continue
+		var k:int=[6,2,4,8].find(d)
+		if k<0 and prev<0 and d in [7,9]: k=3
+		if k<0 or k==prev: continue
+		if prev>=0:
+			var delta:=posmod(k-prev,4)
+			if delta==2 or (direction!=0 and direction!=delta): break
+			direction=delta
+			turns+=1
+		last=t
+		prev=k
+	return 2 if turns>=7 else (1 if turns>=3 else 0)
+
 static func _pick_motion(p:Dictionary,n:int,modern:bool) -> bool:
 	var fresh:int=p.pressed&R.SIX
 	if not fresh: return false
 	var air:bool=p.y>0
+	if p.c==3 and fresh&R.PUNCH and (not air or (p.a=="jump" and p.t<=2)):
+		var times:=_circle(p,n)
+		if times>0:
+			var ult:bool=times==2 and p.meter>=3000
+			var mask:int=p.held&R.PUNCH
+			var od:bool=not ult and (mask&(mask-1))!=0
+			var power:=1 if od or fresh&R.MP else (2 if fresh&R.HP else 0)
+			queue(p,"super" if ult else "skill",10,power,od)
+			p.from_jump=air
+			p.last_move=n
+			p.seq.clear()
+			return true
 	var charged_jump:bool=air and p.a=="jump" and p.t<=1 and n-p.charged_y<=4 and p.c==5 and p.dir in [7,8,9] and (modern or bool(fresh&R.KICK))
 	if charged_jump: air=false
 	var longest:=0
@@ -189,10 +228,10 @@ static func feed(p:Dictionary,bits:int,n:int):
 	p.throw_key=bool(just&R.GRAB) or pair_grab
 	p.chord=pair_grab or pair_parry or pair_hit
 	if p.throw_key:
-		p.grab_cd=7
+		p.grab_cd=4 if p.a in ["walk","crouch","idle","throw","caught","jump"] else 0
 		queue(p,"throw")
 	elif just&R.IMPACT or pair_hit:
-		queue(p,"reversal" if d>0 and (p.a=="block" or p.a=="down" or p.wake>0) else "impact",10)
+		queue(p,"reversal" if d>0 and ((p.a=="block" and p.contact!="stagger") or (p.a=="parry" and p.guard_hold>0) or p.a=="down" or p.wake>0) else "impact",10)
 	elif just&R.SUPER:
 		queue(p,"super" if low else ("sa2" if d<0 else "sa1"),10,1,false,true)
 	elif just&R.SPECIAL:
@@ -201,9 +240,19 @@ static func feed(p:Dictionary,bits:int,n:int):
 		elif low: a="rise"
 		elif d>0: a="rush"
 		elif d<0: a="trick" if p.c!=6 else "skill"
+		if p.c==5 and a in ["skill","rush","rise"]:
+			if a=="rise":
+				if n-p.charged_y>9: return
+				p.charged_y=-250
+				p.charge_y=0
+			else:
+				if n-p.charged_x>9: return
+				p.charged_x=-250
+				p.charge_x=0
 		queue(p,a,10,1,bool(bits&R.ASSIST),true)
 	elif p.just_guard:
-		queue(p,"drive" if (p.a in R.ATTACK and p.contact!="") or (d>0 and (p.double>0 or just&R.DASH)) else "parry",8)
+		var can_cancel:bool=p.a in R.ATTACK and not (pair_parry and p.t<=1 and p.contact=="") and d>=0 and not (bits&(R.DOWN|R.UP))
+		queue(p,"drive" if can_cancel or (d>0 and (p.double>0 or just&R.DASH)) or (p.a=="dash" and p.t<=2) else "parry",8)
 	elif just&R.SIX:
 		var recent:String=p.cmd if p.cmd in R.SPECIALS else p.a
 		var upgrade:bool=false
@@ -222,7 +271,7 @@ static func feed(p:Dictionary,bits:int,n:int):
 			if p.a in R.NORMALS and p.contact=="hit":
 				if p.a in R.LIGHTS: starter="palm"
 				elif p.a in ["palm","lift"]: starter="heavy"
-				else: starter="rush" if p.c==3 else "skill"
+				else: starter="trick" if p.c==5 else ("rush" if p.c==3 else "skill")
 			elif p.a in R.SPECIALS and p.contact=="hit" and p.meter>=1000:
 				starter="super" if p.meter>=3000 else "sa1"
 			queue(p,starter,10,index,false,true,true)
@@ -238,7 +287,7 @@ static func feed(p:Dictionary,bits:int,n:int):
 			queue(p,a,8)
 	elif p.double!=0 or just&R.DASH:
 		var forward:bool=p.double>0 or (bool(just&R.DASH) and d>=0)
-		var rush:bool=forward and (p.hold_guard or p.a=="parry" or (p.a in R.ATTACK and p.contact!=""))
+		var rush:bool=forward and (p.hold_guard or p.a=="parry" or p.a in R.ATTACK)
 		if p.cmd=="" or p.cmd in ["jump","parry","back","dash"]:
 			queue(p,"drive" if rush else ("dash" if forward else "back"),7)
 	elif just&R.UP and not old&R.UP:

@@ -28,8 +28,9 @@ def probe(address, pair=False):
 
         send, receive = connect()
         send(b"HEALTH")
-        if receive(b"OK ") != b"OK " + PROTOCOL:
-            raise RuntimeError("Wrong server version")
+        current = receive(b"OK ")
+        if current != b"OK " + PROTOCOL:
+            raise RuntimeError(f"Expected {PROTOCOL!r}, got {current!r}. Redeploy the matching lobby.")
         if not pair:
             return
         a, b = connect(), connect()
@@ -46,7 +47,8 @@ def probe(address, pair=False):
             src[0](b"F 1 16")
             dst[1](b"F 1 16")
         a[0](b"LEAVE")
-        b[1](b"LOBBY")
+        a[1](b"LOBBY")
+        b[1](b"LOBBY LEFT")
 
 
 if __name__ == "__main__":

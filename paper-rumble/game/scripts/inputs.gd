@@ -7,13 +7,13 @@ const AXIS_LT:=101
 const AXIS_RT:=102
 const MOUSE_BASE:=100000000
 const BITS:=[R.LEFT,R.RIGHT,R.UP,R.DOWN,R.LP,R.MP,R.HP,R.LK,R.MK,R.HK,R.GRAB,R.PARRY,R.IMPACT,R.DASH]
-const NAMES:=["向左","向右","跳跃","下蹲","轻拳","中拳","重拳","轻脚","中脚","重脚","投技","招架","迸发","冲刺"]
-const MODERN_NAMES:=["向左","向右","跳跃","下蹲","必杀","辅助","超杀","轻攻击","中攻击","重攻击","投技","招架","迸发","冲刺"]
+const NAMES:=["向左","向右","跳跃","下蹲","轻拳","中拳","重拳","轻脚","中脚","重脚","投技","蓝防","迸发","冲刺"]
+const MODERN_NAMES:=["向左","向右","跳跃","下蹲","必杀","辅助","超杀","轻攻击","中攻击","重攻击","投技","蓝防","迸发","冲刺"]
 const MOD_BITS:=[R.LEFT,R.RIGHT,R.UP,R.DOWN,R.SPECIAL,R.ASSIST,R.SUPER,R.LP,R.MP,R.HP,R.GRAB,R.PARRY,R.IMPACT,R.DASH]
 const DEFAULT:=[
-	[KEY_A,KEY_D,KEY_W,KEY_S,KEY_U,KEY_I,KEY_O,KEY_J,KEY_K,KEY_L,KEY_H,KEY_SPACE,KEY_P,KEY_N],
+	[KEY_A,KEY_D,KEY_W,KEY_S,KEY_U,KEY_I,KEY_O,KEY_J,KEY_K,KEY_L,KEY_SPACE,KEY_H,KEY_Y,KEY_N],
 	[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_KP_4,KEY_KP_5,KEY_KP_6,KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_7,KEY_KP_0,KEY_KP_9,KEY_KP_8]]
-const LEVERLESS:=[KEY_A,KEY_D,KEY_SPACE,KEY_S,KEY_U,KEY_I,KEY_O,KEY_J,KEY_K,KEY_L,KEY_Y,KEY_H,KEY_P,KEY_N]
+const LEVERLESS:=[KEY_A,KEY_D,KEY_SPACE,KEY_S,KEY_U,KEY_I,KEY_O,KEY_J,KEY_K,KEY_L,KEY_P,KEY_H,KEY_Y,KEY_N]
 const COMPACT:=[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_BACKSLASH,KEY_COMMA,KEY_PERIOD,KEY_SLASH,KEY_SEMICOLON,KEY_SHIFT,KEY_APOSTROPHE,KEY_MINUS]
 const PAD:=[JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_A,JOY_BUTTON_B,AXIS_RT,JOY_BUTTON_LEFT_STICK,AXIS_LT,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_STICK]
 const SHORT_PAD:={JOY_BUTTON_DPAD_LEFT:"←",JOY_BUTTON_DPAD_RIGHT:"→",JOY_BUTTON_DPAD_UP:"↑",JOY_BUTTON_DPAD_DOWN:"↓",JOY_BUTTON_X:"X",JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_Y:"Y",JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",JOY_BUTTON_LEFT_STICK:"LS",JOY_BUTTON_RIGHT_STICK:"RS",AXIS_LT:"LT",AXIS_RT:"RT"}
@@ -40,6 +40,8 @@ func load_keys():
 			var values=cfg.get_value(src,str(side),[])
 			if values is Array and values.size()==BITS.size() and values.all(func(x): return typeof(x)==TYPE_INT):
 				if src=="pad": pads[side]=values
+				elif side==0 and not cfg.has_section_key("options","layout") and values==[KEY_A,KEY_D,KEY_W,KEY_S,KEY_U,KEY_I,KEY_O,KEY_J,KEY_K,KEY_L,KEY_H,KEY_SPACE,KEY_P,KEY_N] and not KEY_Y in cfg.get_value("keyboard","1",[]):
+					keys[side]=DEFAULT[0].duplicate()
 				else: keys[side]=values
 		modern[side]=bool(cfg.get_value("modern",str(side),false))
 	_refresh_compact()
@@ -52,6 +54,7 @@ func save_keys():
 		cfg.set_value("pad",str(side),pads[side])
 		cfg.set_value("modern",str(side),modern[side])
 	cfg.set_value("options","single",single_pad)
+	cfg.set_value("options","layout",4)
 	cfg.save(SAVE)
 
 func key_name(side:int,i:int,pad:bool=false) -> String:
@@ -244,6 +247,7 @@ func navigation(ev:InputEvent,couch:bool) -> Array:
 			JOY_BUTTON_B: cmd="cancel"
 			JOY_BUTTON_Y: cmd="option"
 			JOY_BUTTON_RIGHT_STICK: cmd="style"
+			JOY_BUTTON_LEFT_STICK: cmd="infinite"
 			JOY_BUTTON_LEFT_SHOULDER: cmd="stage-"
 			JOY_BUTTON_RIGHT_SHOULDER: cmd="stage+"
 			JOY_BUTTON_START: cmd="esc"

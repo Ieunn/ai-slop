@@ -37,6 +37,7 @@ try {
     Invoke-RumbleEngine 'import' @('--editor','--quit')
     if (-not $SkipTests) {
         Invoke-RumbleEngine 'tech' @('--script', "$root\tests\tech.gd")
+        Invoke-RumbleEngine 'systems' @('--script', "$root\tests\systems.gd")
         Invoke-RumbleEngine 'lessons' @('--script', "$root\tests\lessons.gd")
         Invoke-RumbleEngine 'shows' @('--script', "$root\tests\shows.gd")
         Invoke-RumbleEngine 'combat' @('--script', "$root\tests\combat.gd")
@@ -48,6 +49,7 @@ try {
             & $Python tests/relay_test.py $Godot
             if ($LASTEXITCODE -ne 0) { throw 'Failed relay test' }
         }
+        Invoke-RumbleEngine 'mix' @('--audio-driver','Dummy','--script', "$root\tests\mix.gd")
         Invoke-RumbleEngine 'smoke' @('--','--smoke')
     }
     $templates = "$wk\appdata\Godot\export_templates"

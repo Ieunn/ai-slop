@@ -10,6 +10,8 @@ var zoom:=0.0
 var shock:=0.0
 var pivot:=Vector2(800,550)
 var trail:=[1000.0,1000.0]
+var paid:=[600.0,600.0]
+var due:=[0.0,0.0]
 var hang:=[0.0,0.0]
 var last_ghost:=[-1,-1]
 var timer:=0.0
@@ -29,6 +31,8 @@ func reset():
 	knock=0
 	tilt=0
 	streak=0
+	paid=[600.0,600.0]
+	due=[0.0,0.0]
 	trail=[1000.0,1000.0]
 	hang=[0.0,0.0]
 	last_ghost=[-1,-1]
@@ -65,14 +69,19 @@ func cue(ev:Dictionary,s:Dictionary,motion:bool):
 				accent=Color("43cdff")
 				streak=1.2
 				shock=1
-		"clash","tech": strength=0.69
+		"clash","tech": strength=0.88
+		"grab": strength=0.29
 		"guard": strength=0.29
 		"armor": strength=0.59
 		"wall":
 			strength=1.29
 			if motion: knock=face*15
-		"slam": strength=0.53
-		"impact": strength=0.52 if grade=="return" else 0.25
+		"slam": strength=1.03 if ev.value else 0.87
+		"impact":
+			strength=0.81 if grade=="return" else 0.25
+			if grade=="return":
+				accent=Color("ff386f")
+				streak=1.13
 		"round": reset()
 		"drive","od","reversal": strength=0.39
 		"super": strength=0.65
@@ -80,10 +89,10 @@ func cue(ev:Dictionary,s:Dictionary,motion:bool):
 		impact=maxf(impact,5.6*strength)
 		zoom=maxf(zoom,0.046*strength)
 		pivot=pos
-	if kind in ["hit","parry","guard","tech","clash","dash","slam","jump","land","super","ko","armor","wall","drive","od","reversal","burn","recover_drive","grab"]:
+	if kind in ["hit","parry","guard","tech","clash","dash","slam","jump","land","super","ko","armor","wall","drive","od","reversal","burn","recover_drive","grab","stock","flap","style"]:
 		var life:float=0.44 if kind in ["parry","tech","super","wall","drive"] else (1.9 if kind=="ko" else 0.29)
 		if kind=="hit" and grade in ["return","crush"]: life=0.52
-		bursts.append({"kind":kind,"at":pos,"t":0.0,"life":life,"i":i,"c":s.p[i].c,"face":face,"power":strength,"seed":ev.frame+13*i,"a":ev.a,"grade":grade})
+		bursts.append({"kind":kind,"at":pos,"t":0.0,"life":life,"i":i,"c":s.p[i].c,"face":face,"value":ev.value,"power":strength,"seed":ev.frame+13*i,"a":ev.a,"grade":grade})
 
 func update(dt:float,s:Dictionary):
 	timer+=dt
@@ -103,11 +112,18 @@ func update(dt:float,s:Dictionary):
 	while bursts.size() and bursts[0].has("done"): bursts.pop_front()
 	for p in s.p:
 		var i:int=p.i
+		if p.drive>=paid[i] or p.burn>0:
+			paid[i]=float(p.drive)
+			due[i]=0.0
+		elif due[i]==0:
+			due[i]=0.19
+		elif due[i]>0: due[i]=maxf(-1.0,due[i]-dt-0.00001)
+		else: paid[i]=move_toward(paid[i],p.drive,dt*710)
 		hang[i]=maxf(0,hang[i]-dt)
 		if p.hp>trail[i] or trail[i]>p.max_hp: trail[i]=float(p.hp)
 		if hang[i]==0: trail[i]=move_toward(trail[i],p.hp,dt*570)
-		if p.a in ["dash","rush","dive","rise","super","back","drive","reversal","sa2","sa1","impact"] and s.n-last_ghost[i]>=(2 if p.a=="drive" else 3) and s.freeze==0 and (p.y>0 or p.dx!=0):
-			ghosts.append({"c":p.c,"x":p.x,"y":p.y,"face":p.face,"a":p.a,"low":p.low,"frame":p.t,"t":0.0,"move":p.m})
+		if (p.od or p.a in ["dash","rush","dive","rise","super","back","drive","reversal","sa2","sa1","impact"]) and s.n-last_ghost[i]>=(2 if p.a=="drive" or p.od else 3) and s.freeze==0 and (p.y>0 or p.dx!=0):
+			ghosts.append({"c":p.c,"x":p.x,"y":p.y,"face":p.face,"a":p.a,"low":p.low,"frame":p.t,"od":p.od,"t":0.0,"move":p.m})
 			last_ghost[i]=s.n
 	for ghost in ghosts: ghost.t+=dt
 	while ghosts.size() and ghosts[0].t>0.125: ghosts.pop_front()

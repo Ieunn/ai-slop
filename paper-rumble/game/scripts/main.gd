@@ -2,6 +2,7 @@ extends Node2D
 ## Scene coordinator. Drawing is handled in Screens/Arena and all combat in Duel.
 const R=preload("res://scripts/rules.gd")
 const Duel=preload("res://scripts/duel.gd")
+const Defense=preload("res://scripts/defense.gd")
 const School=preload("res://scripts/school.gd")
 const Showcase=preload("res://scripts/showcase.gd")
 const Brain=preload("res://scripts/bot.gd")
@@ -42,6 +43,7 @@ var difficulty:=1
 var arena:=2
 var guide_index:=0
 var guide_tab:=0
+var defense_drill=Defense.new()
 var dummy:=0
 var guard_start:=-1
 var guard_coin:=false
@@ -61,6 +63,7 @@ var motion:=true
 var rumble:=true
 var muted:=false
 var music:=6
+var playlist:=0
 var sfx:=8
 var hover:Array=[]
 var alt_select:int=-1
@@ -149,13 +152,14 @@ func _read_preferences():
 	muted=cfg.get_value("options","mute",false)
 	motion=cfg.get_value("options","motion",true)
 	rumble=cfg.get_value("options","rumble",true)
+	playlist=clampi(cfg.get_value("options","playlist",0),0,Sound.OPTIONS.size()-1)
 	music=clampi(cfg.get_value("options","music",6),0,10)
 	sfx=clampi(cfg.get_value("options","sfx",8),0,10)
 	difficulty=clampi(cfg.get_value("options","difficulty",1),0,2)
 
 func _save():
 	var cfg:=ConfigFile.new()
-	for pair in [["mute",muted],["motion",motion],["rumble",rumble],["music",music],["sfx",sfx],["difficulty",difficulty]]:
+	for pair in [["mute",muted],["motion",motion],["rumble",rumble],["music",music],["playlist",playlist],["sfx",sfx],["difficulty",difficulty]]:
 		cfg.set_value("options",pair[0],pair[1])
 	cfg.set_value("rooms","lobby",lobby_addr)
 	cfg.set_value("rooms","direct",lan_addr)
@@ -355,7 +359,7 @@ func _bind_nav(cmd:String):
 			else:
 				var target:Array=Controls.LEVERLESS if bind_side==0 else Controls.COMPACT
 				var error:String=input.install_layout(bind_side,target)
-				toast(("空格跳跃，H 招架，Y 投技" if bind_side==0 else "2P 已改用主键区") if error=="" else error)
+				toast(("空格跳跃，H 蓝防，Y 迸发，P 投技" if bind_side==0 else "2P 已改用主键区") if error=="" else error)
 		"pad_seat":
 			input.single_pad=1-input.single_pad
 			input.save_keys()
@@ -378,6 +382,7 @@ func _record_key(e:InputEvent):
 	sound.play("lock")
 
 func _select(type:String):
+	defense_drill.index=0
 	mode=type
 	school.reset(chosen[0],input.modern[0],0)
 	styles=input.modern.duplicate()
@@ -412,7 +417,7 @@ func _guide(player:int=0):
 	_screen("guide")
 
 func _show_move(index:int):
-	guide_move=posmod(index,Showcase.LIST.size())
+	guide_move=posmod(index,Showcase.count(guide_index))
 	if not showcase: showcase=Showcase.new()
 	showcase.start(guide_index,guide_move,guide_modern,guide_face)
 	input.clear()
@@ -445,6 +450,7 @@ func _watch(cmd:String):
 			showcase.start(guide_index,guide_move,guide_modern,guide_face,showcase.power)
 		"option": showcase.slow=not showcase.slow
 		"boxes": showcase.boxes=not showcase.boxes
+		"infinite": showcase.toggle_condition()
 		"lock","accept": showcase.reset()
 		_: return
 	sound.play("tick")
@@ -461,14 +467,15 @@ func _start():
 		guard_start=-1
 		guard_coin=false
 		school.reset(chosen[0],input.modern[0],school.level)
-		if school.level:
+		if defense_drill.index: defense_drill.setup(sim)
+		elif school.level:
 			sim.s.p[0].x=800-(school.distance()>>1)
 			sim.s.p[1].x=sim.s.p[0].x+school.distance()
 	history.clear()
 	bot=Brain.new(difficulty)
 	sync=Roll.new(sim,net.seat) if mode=="online" else null
 	fx.reset()
-	sound.play_music("fight"+str(arena))
+	sound.play_music(Sound.song_for(playlist,arena))
 	_screen("fight")
 	if mode!="training":
 		sound.play("ready")
@@ -605,6 +612,7 @@ func _net_poll():
 					_next_match()
 
 func _dummy_input()->int:
+	if defense_drill.index: return defense_drill.partner(sim.s)
 	var q:Dictionary=sim.s.p[1]
 	var away:int=R.facing_bit(-q.face)
 	q.planted=dummy in [1,2,3,10] or school.level>0
@@ -620,11 +628,15 @@ func _dummy_input()->int:
 		2: return away|R.DOWN
 		4: return R.UP if q.a=="idle" and not q.held&R.UP else 0
 		5:
-			if q.a in ["down","block","hurt"] and q.left<=3 and not q.held&R.SPECIAL: return R.SPECIAL|R.DOWN|R.ASSIST
+			# Store a real down charge through knockdown or blockstun. Never
+			# fake a charged reversal if the previous action left too little time.
+			if q.a in ["down","block","hurt"] and q.left<=3 and not q.held&R.SPECIAL:
+				if q.c!=5 or q.charge_y>=Duel.C.CHARGE: return R.SPECIAL|R.DOWN|R.ASSIST
+			if q.c==5: return away|R.DOWN
 			return away if q.a=="block" else 0
 		6: return R.LP if (q.a in Duel.FREE or q.a in ["block","hurt","down"] and q.left<=2) and not q.held&R.LP else 0
 		7: return R.IMPACT if sim.s.p[0].a=="impact" and sim.s.p[0].t>=10 and not q.held&R.IMPACT and q.a!="impact" else 0
-		8: return R.GRAB if not sim.s.grab.is_empty() and sim.s.grab.wait<=4 else 0
+		8: return R.GRAB if not sim.s.grab.is_empty() and sim.s.grab.window in [2,3] else 0
 		9: return bot.think(sim)
 		10:
 			# Commit once per approach. After contact, guard the first real gap.
@@ -637,6 +649,7 @@ func _dummy_input()->int:
 	return 0
 
 func _lesson(play:bool):
+	defense_drill.index=0
 	if play: school.level=maxi(1,school.level)
 	else: school.level=posmod(school.level+1,4)
 	_start()
@@ -646,6 +659,7 @@ func _lesson(play:bool):
 func _practice_reset():
 	var dir:int=R.direction(last_inputs[0])
 	_start()
+	if defense_drill.index: return
 	if dir!=0:
 		var edge:int=R.RIGHT_WALL if dir>0 else R.LEFT_WALL
 		sim.s.p[1 if dir>0 else 0].x=edge
@@ -684,6 +698,8 @@ func _physics_process(_delta:float):
 			showcase.fx.update(1.0/60.0,showcase.sim.s)
 		return
 	if screen!="fight" or paused: return
+	if mode=="training" and defense_drill.index and sim.s.time>=158 and sim.s.freeze==0 and sim.s.grab.is_empty() and sim.s.p[0].a in Duel.FREE and sim.s.p[1].a in Duel.FREE:
+		_practice_reset()
 	var p1:int=input.sample(0,mode=="local")
 	var p2:int=0
 	var cues:Array=[]
@@ -706,13 +722,20 @@ func _physics_process(_delta:float):
 			"cpu": p2=bot.think(sim)
 		sim.step(p1,p2)
 		cues=sim.events
-		if mode=="training": school.observe(cues,sim.s)
+		if mode=="training":
+			if defense_drill.index: defense_drill.observe(cues,sim.s)
+			else: school.observe(cues,sim.s)
 	last_inputs=[p1,p2]
 	for ev in cues:
+		if ev.kind=="round" and sim.s.wins==[1,1]:
+			sound.play_music(Sound.song_for(playlist,arena,true))
 		fx.cue(ev,sim.s,motion)
 		sound.cue(ev)
-		if rumble and ev.kind in ["hit","parry","ko"]:
-			var strength:float=0.78 if ev.value>89 or ev.kind=="ko" else 0.36
+		if rumble and ev.kind in ["hit","parry","ko","impact","tech","slam","wall","guard","grab","armor","od"]:
+			var strength:float={"hit":0.78 if ev.value>89 else 0.36,"parry":0.86 if ev.grade=="perfect" else 0.35,
+				"ko":1.0,"impact":0.79 if ev.grade=="return" else 0.42,"tech":0.59,"slam":0.95,"wall":1.0,
+				"guard":0.24,"grab":0.39,"armor":0.48,"od":0.33}[ev.kind]
+			if ev.kind=="hit" and ev.grade in ["return","punish"]: strength=1.0
 			if mode=="local":
 				input.vibrate(ev.i,true,strength*0.45)
 				input.vibrate(1-ev.i,true,strength)
@@ -779,9 +802,12 @@ func _pref(index:int,dir:int):
 		3: rumble=not rumble
 		4: _fullscreen()
 		5:
+			playlist=posmod(playlist+dir,Sound.OPTIONS.size())
+			sound.play_music(Sound.song_for(playlist,arena,playlist==0),true)
+		6:
 			_bindings()
 			return
-		6:
+		7:
 			cursor=5
 			_menu()
 	_save()
@@ -848,8 +874,8 @@ func nav(cmd:String, side:int=0):
 			elif cmd in ["up","down","left","right"]: _step_cursor(cmd,2)
 			elif ok: _quit_game()
 		"settings":
-			if back: _pref(6,1)
-			elif cmd in ["up","down"]: _step_cursor(cmd,7)
+			if back: _pref(7,1)
+			elif cmd in ["up","down"]: _step_cursor(cmd,8)
 			elif ok or cmd in ["left","right"]: _pref(cursor,which)
 		"select": _choose(side,cmd)
 		"fight":
@@ -874,7 +900,17 @@ func nav(cmd:String, side:int=0):
 				else: sound.play("back")
 				return
 			if mode=="training":
-				if cmd=="dummy":
+				if cmd=="guide_flip":
+					school.level=0
+					defense_drill.next()
+					_start()
+					sound.play("tick")
+				elif cmd=="dummy":
+					if defense_drill.index:
+						defense_drill.index=0
+						dummy=0
+						_start()
+						return
 					if school.level: school.reset(chosen[0],input.modern[0],0)
 					guard_start=-1
 					guard_coin=false
@@ -886,6 +922,9 @@ func nav(cmd:String, side:int=0):
 				elif cmd=="trial": _lesson(false)
 				elif cmd=="reset_bind": _lesson(true)
 				elif cmd=="infinite":
+					if defense_drill.index:
+						toast("防守练习用实战斗气，按 F1 返回自由训练")
+						return
 					infinite=not infinite
 					sim.s.infinite=infinite
 					toast("能量自动回满" if infinite else "能量按实战恢复")
@@ -926,6 +965,7 @@ func nav(cmd:String, side:int=0):
 			elif cmd in ["left","right","stage-","stage+"]:
 				guide_index=posmod(guide_index+(-1 if cmd in ["left","stage-"] else 1),R.ROSTER.size())
 				guide_tab=1
+				guide_move=mini(guide_move,Showcase.count(guide_index)-1)
 				sound.play("tick")
 			elif cmd=="guide_flip": guide_face=-guide_face
 			elif cmd=="style":
@@ -933,7 +973,7 @@ func nav(cmd:String, side:int=0):
 				sound.play("tick")
 			elif guide_tab==1 and ok: _show_move(guide_move)
 			elif guide_tab==1 and cmd in ["up","down"]:
-				guide_move=posmod(guide_move+which,8)
+				guide_move=posmod(guide_move+which,Showcase.count(guide_index))
 				sound.play("tick")
 			elif ok or cmd in ["option","up","down"]:
 				guide_tab=posmod(guide_tab+(-1 if cmd=="up" else 1),3)
@@ -978,7 +1018,7 @@ func _click(tag:String, n:int):
 			guide_tab=n
 			sound.play("tick")
 		"show_move": _show_move(n)
-		"watch": _watch(["left","right","up","down","guide_flip","style","option","accept","boxes"][n])
+		"watch": _watch(["left","right","up","down","guide_flip","style","option","accept","boxes","infinite"][n])
 		"guidecast":
 			guide_index=n
 			sound.play("tick")

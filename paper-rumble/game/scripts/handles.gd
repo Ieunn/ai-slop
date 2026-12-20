@@ -39,7 +39,7 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 				held=r.prop("blackblade",grip,angle,grow*0.91,grow)
 				r.trace(held,Vector2(143,0),Vector2(30,0))
 				fore=to_arm*grip
-			elif a in ["sa1","super"]:
+			elif a=="super" or (a=="sa1" and age<0):
 				var lane:=beat*0.5
 				var u:=sin(PI*lane)
 				var up:float=smoothstep(-7.0,0.0,age)
@@ -48,6 +48,7 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 					ball+=Vector2(25*lane,-136*u+82*lane*lane*lane)
 				else:
 					ball+=Vector2(47*k,-34*k)
+				if a=="sa1": ball=ball.lerp(Vector2(97,-96),smoothstep(-3,0,age))
 				ball=grip.lerp(ball,grow)
 				var arm:=ball+Vector2(-14*grow,28*grow)
 				if a=="super" and lane>0.5: arm.y-=58*smoothstep(0.5,1.0,lane)
@@ -62,7 +63,16 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 				r.markers.radio=held*Vector2(-9,-44)
 				rear=to_arm*(handset+Vector2(-4,14))
 				fore=to_arm*Vector2(74,-124).lerp(Vector2(155,-121+39*color_step),k)
-			elif a in R.ULTIMATES:
+			elif a=="sa2":
+				var kneel:=smoothstep(4,11,age)
+				var kick:=maxf(0,1-absf(age)/5)+maxf(0,1-absf(age-m[13])/5)
+				var hold:=Vector2(66,-135+52*kneel)+Vector2(-18,-6)*kick
+				held=r.prop("blaster",hold,12*wind-kick*7,grow,grow)
+				fore=torso.affine_inverse()*(held*Vector2(44,15))
+				rear=torso.affine_inverse()*(held*Vector2(-21,17))
+				r.trace(held,Vector2(102,-5))
+				r.markers.muzzle=held*Vector2(102,-5)
+			elif a=="super":
 				var right:=Vector2(59,-111).lerp(Vector2(158,-144+38*color_step),k*(0.76+0.24*color_step))
 				var left:=Vector2(-74,-121).lerp(Vector2(125,-105-32*color_step),k*(0.5-0.5*color_step))
 				fore=to_arm*right
@@ -71,14 +81,25 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 		2:
 			if a=="rush":
 				r.markers.axle=Vector2(grow,0)
-			elif a in R.ULTIMATES:
-				fore=to_arm*Vector2(55,-78).lerp(Vector2(137,-134+59*color_step),k)
+			elif a=="sa2":
+				for j in 3:
+					if j<beat-0.5: continue
+					var place:=Vector2(-73-38*j+15*sin(t*0.2+j),-225+17*j-13*cos(t*0.25+j))
+					r.prop("draft",place,-16-15*j+11*beat,grow*0.75,grow*0.75)
+			elif a=="trick" and age<0:
+				r.prop("cloth",grip+Vector2(13,12),23+12*wind,grow*0.78,grow*0.78)
 			elif a=="skill":
 				fore=to_arm*Vector2(75,-104).lerp(Vector2(60,-192),wind).lerp(Vector2(73,-118),k)
 		3:
-			if a in ["rush","trick","sa2"]:
+			if a=="trick":
 				var wide:=1+0.04*sin(t*1.3)
 				r._sprite("puffer",torso*r.trans(0,29*(1-grow),0,grow*wide,grow))
+			if a=="sa2":
+				grip=Vector2(91,-141+6*sin(t*0.38))
+				held=r.prop("phone",grip,-9+8*wind,grow*1.15,grow*1.15)
+				fore=torso.affine_inverse()*(held*Vector2(11,32))
+				rear=torso.affine_inverse()*(held*Vector2(-11,17-9*sin(t*0.65)))
+				r.trace(held,Vector2(-3,-27))
 			if a=="rise":
 				r.trace(torso,Vector2(26,-40),Vector2(4,-37))
 		4:
@@ -86,7 +107,7 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 				var corner:=Vector2(83,-132).lerp(Vector2(141,-112+22*color_step),k)
 				for j in range(2,-1,-1):
 					var spread:=float(j)-beat
-					var gold:bool=opts.get("route",false)
+					var gold:bool=opts.get("route",false) or opts.get("stock",0)>=3
 					var where:=corner+Vector2(-absf(spread)*16,-27+spread*4)
 					held=r.prop("goldcard" if gold else "card",where,20+spread*21+13*wind,grow*0.86,grow*0.86)
 					if j==roundi(beat): r.trace(held,Vector2(18,-34),Vector2(0,28))
@@ -96,14 +117,26 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 				held=r.prop("seal",grip+Vector2(9,13)*grow,-31*wind,grow*1.13,grow*1.13)
 				fore=to_arm*grip
 				r.trace(held,Vector2(19,36))
-			elif a in ["rise","dive","sa2","super"]:
-				angle=-59 if a=="rise" else (33 if a=="dive" else -9+15*color_step)
-				var target:Vector2=Vector2(113,-157) if a=="rise" else (Vector2(102,-28) if a=="dive" else Vector2(126,-135+27*color_step))
-				grip=Vector2(53,-88).lerp(target,k)
-				fore=to_arm*grip
-				held=r.prop("glider",grip+Vector2(28,-20)*grow,angle,grow,grow)
-				r.trace(held,Vector2(71,0),Vector2(-29,0))
+				r.prop("pass",Vector2(149,-63),8,grow,grow)
+			elif a=="dive":
+				held=r.prop("ring",Vector2(14,-69),32+9*wind,1.63*grow,0.64*grow)
+				r.trace(held,Vector2(42,24))
+			elif a=="sa1":
+				r.trace(torso,fore if color_step>=0 else rear)
+			elif a=="super":
+				var after:=smoothstep(-1,6,age)
+				var where:=Vector2(74,-142).lerp(Vector2(139,-130+41*color_step),k)
+				held=r.prop("keyfob",where+Vector2(0,-67*after),18+140*after,grow*(1.0-after),grow*(1.0-after))
+				if after>0:
+					held=r.prop("pad",where,17*color_step,grow*after,grow*after)
+				fore=torso.affine_inverse()*(held*Vector2(27,11))
+				rear=torso.affine_inverse()*(held*Vector2(-39,11))
+				r.trace(held,Vector2(49,2))
 		5:
+			if a in ["sa2","super"]:
+				var left:Vector2=to_arm.affine_inverse()*rear
+				r.prop("clapper",left+Vector2(-12,-13),-25*color_step,-grow*0.77,grow*0.77)
+				r.prop("clapper",grip+Vector2(7,-13),27*color_step,grow*0.83,grow*0.83)
 			if a in ["skill","trick"]:
 				var spot:=Vector2(88,-118).lerp(Vector2(81,-72),k)
 				fore=to_arm*spot

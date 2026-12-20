@@ -41,10 +41,10 @@ func mechanics():
 	verify(sim.s.p[1].hp==sim.s.p[1].max_hp, "crouch block")
 	sim=match_at()
 	run(sim,9,R.HP)
-	run(sim,4,0,R.PARRY)
-	verify(sim.s.p[1].hp==sim.s.p[1].max_hp and sim.s.p[1].meter==130 and sim.s.p[0].a=="break","perfect defense")
+	run(sim,4,0,R.PARRY|R.RIGHT)
+	verify(sim.s.p[1].hp==sim.s.p[1].max_hp and sim.s.p[1].meter==115 and sim.s.p[0].a=="break","perfect defense")
 	sim=match_at(0,1,159)
-	run(sim,15,R.GRAB,R.RIGHT)
+	run(sim,57,R.GRAB,R.RIGHT)
 	verify(sim.s.p[1].hp<sim.s.p[1].max_hp,"throw guard")
 	sim=match_at()
 	run(sim,14,R.GRAB,R.GRAB)
@@ -92,6 +92,7 @@ func test_roster():
 		for bits in [R.LP,R.HP,R.DOWN|R.LP,R.DOWN|R.HP,R.GRAB,R.SPECIAL,R.SPECIAL|R.RIGHT,R.SPECIAL|R.DOWN,R.SUPER|R.DOWN]:
 			var sim=match_at(c)
 			sim.s.p[0].meter=R.MAX_BAR
+			if c==5 and bits&R.SPECIAL: run(sim,36,R.LEFT|R.DOWN)
 			sim.step(bits,0)
 			run(sim,164)
 			verify(sim.s.p[1].hp<sim.s.p[1].max_hp, "hit c%s input %s" % [c,bits])
@@ -105,6 +106,7 @@ func test_roster():
 			verify(sim.s.p[1].hp<sim.s.p[1].max_hp, "air c%s input %s" % [c,bits])
 	for c in R.SHOT_IDS:
 		var sim=match_at(c,0,600)
+		if c==5: run(sim,36,R.LEFT|R.DOWN)
 		run(sim,85,R.SPECIAL)
 		verify(sim.s.p[1].hp<sim.s.p[1].max_hp and sim.s.shots.size()==0,"projectile %s"%c)
 
