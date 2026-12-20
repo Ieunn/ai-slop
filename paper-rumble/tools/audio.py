@@ -405,8 +405,57 @@ def reactions():
         save(name,room(x,.061,.23),.16 if j<2 else .181)
 
 
+def signatures():
+    # One-shot accents for the blade edge, cannon nib, water and paper.
+    # Keep the bass clear for the independent, hit-confirmed transient.
+    global RNG
+    RNG = np.random.default_rng(1122033)
+    t = time(.39)
+    x = .42*hiss(t, 880, 7100)*env(t, .039, .018)
+    for freq, gain in [(831, .43), (1547, .28), (2573, .21), (4252, .10), (5614, .04)]:
+        x += gain*wave(t, freq*1.27, freq, .009)*env(t, .108, .002)
+    x += .35*hiss(t, 200, 1040)*env(t, .051, .006)
+    save("steel", x, .113)
+
+    t = time(.55)
+    spray = (.54*hiss(t, 184, 1304) + .18*hiss(t, 2390, 8700))*env(t, .174, .034, .077)
+    spray += .54*drum(t, 190, 71, .065)
+    for at in (.029, .062, .106, .173, .232, .318):
+        f = RNG.uniform(280, 680)
+        add(spray, at, wave(t, f, f*1.81, .037)*env(t, .026, .006), .24)
+    save("jet", spray, .132)
+
+    t = time(.37)
+    x = .93*drum(t, 318, 74, .084) + .45*snap(t)
+    x += .18*hiss(t, 280, 1607)*env(t, .15, .041)
+    add(x, .038, wave(t, 920, 352, .051)*env(t, .084), .39)
+    add(x, .057, lead(t, 91, "bell"), .14)
+    save("inkpop", x, .146)
+
+    t = time(.29)
+    x = .46*hiss(t, 822, 4802)*env(t, .014)
+    x += .62*wave(t, 594, 227, .021)*env(t, .031)
+    add(x, .025, lead(t, 85, "bell"), .23)
+    save("switch", x, .095)
+
+    t = time(.35)
+    x = t*0
+    for i in range(4):
+        freq = 810+444*i
+        paper = hiss(t, freq, 7390)*env(t, .032, .015)
+        add(x, .027*i, paper, .37-.059*i)
+    add(x, .111, wave(t, 386, 151, .04)*env(t, .063), .29)
+    save("unfold", x, .094)
+
+    t = time(.41)
+    x = melody(t, [85, 81, 78, 73], "wood", .065, .18)
+    x += .38*wave(t, 830, 195, .159)*env(t, .126, .015)
+    save("tumble", x, .079)
+
+
 if __name__=="__main__":
     fx()
     combat_fx()
     props()
     reactions()
+    signatures()

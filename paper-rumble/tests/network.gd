@@ -15,6 +15,17 @@ func _initialize():
 	start.call_deferred()
 
 func start():
+	var sim=Duel.new()
+	sim.new_match(0,2,false)
+	var base:=Roll.checkpoint(sim.s)
+	var copy:Dictionary=sim.s.duplicate(true)
+	copy.p[0].label="对空"
+	copy.p[0].label_t=12
+	copy.p[1].alert="命中"
+	copy.p[1].alert_t=25
+	check(Roll.checkpoint(copy)==base and copy.p[0].label=="对空","display strings must not affect checks or rollback snapshots")
+	copy.p[1].hp-=1
+	check(Roll.checkpoint(copy)!=base,"health still participates in sync checks")
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or "jitter" in args: jitter()
 	if "lan" in args:

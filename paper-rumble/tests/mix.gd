@@ -17,20 +17,52 @@ func listen():
 		if song.get_length()<90 or not song.loop:
 			quit(1)
 			return
+	# Seek across the real imported Ogg boundary on all six streams. Check
+	# an actual position wrap rather than relying on the inspector loop flag.
+	var rate:=AudioServer.get_mix_rate()
 	var cap:=AudioEffectCapture.new()
 	cap.buffer_length=18
 	AudioServer.add_bus_effect(0,cap)
+	var probe:=AudioStreamPlayer.new()
+	root.add_child(probe)
+	for key in Sound.SCORE:
+		probe.stream=audio.songs[key]
+		cap.clear_buffer()
+		probe.play(probe.stream.get_length()-0.35)
+		var limit:=Time.get_ticks_msec()+2600
+		var reached_end:=false
+		var wrapped:=false
+		# Scene time can run ahead of the audio thread while the loader
+		# catches up. Follow mixed samples and the actual playback cursor.
+		while Time.get_ticks_msec()<limit and probe.playing:
+			await process_frame
+			var pos:=probe.get_playback_position()
+			if pos>=probe.stream.get_length()-0.5: reached_end=true
+			if reached_end and pos>0.26 and pos<2:
+				wrapped=true
+				break
+		probe.stop()
+		var clip:=cap.get_buffer(cap.get_frames_available())
+		var energy_after:=0.0
+		for i in range(maxi(0,clip.size()-int(rate*0.125)),clip.size()):
+			energy_after+=clip[i].length_squared()
+		if not wrapped or clip.size()<rate*0.41 or energy_after<0.01:
+			print("Loop error ",key," frames ",clip.size()," energy ",energy_after)
+			quit(1)
+			return
+	probe.queue_free()
+	print("Music loop playback ",Sound.SCORE.size()," OK")
+	cap.clear_buffer()
 	audio.volumes(6,8)
 	var timeline:={
 		0:["fight0"],45:["hit","jab"],60:["hit","heavy"],95:["guard","heavy"],
 		132:["parry","heavy","perfect"],174:["grab","throw","back"],185:["tech"],
-		212:["fight1"],249:["impact","impact"],267:["impact","impact","return"],
+		197:["slam","throw","back"],212:["fight1"],227:["swing","sa2","",0,0],239:["swing","sa2","",0,1],249:["impact","impact"],267:["impact","impact","return"],
 		283:["armor","impact"],311:["hit","impact","return"],351:["wall"],
-		383:["fight2"],416:["drive"],427:["od","skill"],434:["start","skill"],
-		444:["hit","skill"],455:["hit","skill"],507:["super","super"],
+		365:["fire","sa1","",3,1],383:["fight2"],398:["swing","rise","",2],416:["drive"],427:["od","skill"],434:["start","skill"],
+		444:["hit","skill"],455:["hit","skill"],469:["fire","sa2","",2,1],481:["fire","sa2","",2,2],493:["fire","sa2","",2,3],507:["super","super"],
 		550:["hit","super"],564:["hit","super"],583:["finish","super"],585:["hit","super"],
 		612:["ko"]}
-	var rate:=AudioServer.get_mix_rate()
 	var start:=Time.get_ticks_usec()
 	var tick:=0
 	while tick<680:
@@ -42,8 +74,8 @@ func listen():
 					audio.play_music(cue[0])
 					audio.player.seek(23.0)
 				else:
-					audio.cue({"frame":tick,"kind":cue[0],"c":1,"a":cue[1] if cue.size()>1 else "",
-						"grade":cue[2] if cue.size()>2 else "","value":40 if tick==45 else 110})
+					audio.cue({"frame":tick,"kind":cue[0],"c":cue[3] if cue.size()>3 else 1,"a":cue[1] if cue.size()>1 else "",
+						"grade":cue[2] if cue.size()>2 else "","value":cue[4] if cue.size()>4 else (40 if tick==45 else 110)})
 			audio.update(1.0/60)
 			tick+=1
 		await process_frame

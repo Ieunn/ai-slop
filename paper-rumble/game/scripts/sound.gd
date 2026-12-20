@@ -5,16 +5,17 @@ const SAMPLES=["tick","ok","back","lock","ready","go","round","hit","punch","gua
 	"kick","counter","punish","impact","return","armor","rush","boost","burn","wall","tech","grab","swipe",
 	"bounce","pulse","diesel","tenor","cards","link","grill","shift",
 	"cast0","cast1","cast2","cast3","cast4","cast5","cast6","cast7","perfect","snapout","shatter","crusher","mat","turn",
-	"burst","page","od","one","two","critical","finish"]
+	"burst","page","od","one","two","critical","finish","steel","jet","inkpop","switch","unfold","tumble"]
 const PROP:=[
 	{"sa1":"bounce","super":"bounce"}, {"skill":"radio","super":"pulse"},
 	{"rush":"diesel","trick":"page","sa2":"page"}, {"rise":"tenor"}, {"skill":"cards","sa1":"cards"},
 	{"trick":"link","super":"link"}, {"rush":"grill","super":"grill"}, {"rush":"shift","sa1":"shift","sa2":"shift","super":"shift"}]
 const SCORE:=["menu","fight0","fight1","fight2","tie","last"]
-const OPTIONS:=["决胜换曲","跟随擂台","还手","雪夜电台","底线","寨门点火","一比一","末班车"]
+const OPTIONS:=["决胜换曲","跟随擂台","先出哪一手","雪地收讯","篮下三步","开寨大吉","再赢一局","续摊"]
 
-static func song_for(choice:int,stage:int,decider:bool=false) -> String:
+static func song_for(choice:int,stage:int,decider:bool=false,result:bool=false) -> String:
 	if choice>=2: return SCORE[choice-2]
+	if result and choice==0: return "last"
 	if decider and choice==0: return "tie"
 	return "fight"+str(stage)
 
@@ -159,6 +160,7 @@ func cue(ev:Dictionary):
 			play("grab",0,change)
 			if ev.grade=="back": play("turn",-1.4)
 			if ev.grade=="command": play("armor",-4,0.78)
+			if ev.grade=="air": play("swipe",-5,1.28)
 		"impact":
 			play("impact" if ev.grade!="return" else "return",-1.1,change)
 			_duck(3.5,0.07)
@@ -183,12 +185,23 @@ func cue(ev:Dictionary):
 		"land": play("land",-7,change)
 		"slam":
 			if ev.a!="":
+				if ev.a=="throw" and ev.value:
+					match ev.c:
+						0: play("turn" if ev.grade=="back" else "bounce",-6,1.12)
+						1: play("tumble" if ev.grade=="back" else "unfold",-2)
+						2: play("switch" if ev.grade=="back" else "unfold",-4,1.19)
+						3: play("pulse" if ev.grade=="back" else "armor",-7,0.76)
+						4: play("cards",-5,0.84)
+						5: play("link",-4,0.89)
+						6: play("swipe" if ev.grade=="air" else ("link" if ev.grade=="back" else "grill"),-5,1.28)
+						7: play("link" if ev.grade=="back" else "shift",-6,1.09)
 				play("mat",-1.2 if ev.value else -3.8,0.9 if ev.c==3 else change)
 				if ev.value: _duck(3.0,0.09)
 			else: play("slam",-7,change)
 		"fire":
 			if ev.c==1: play("burst",-0.7,1.0 if ev.value==1 else 0.86)
-			elif ev.c==2 and ev.a=="sa2": play("page",-1.4,1.0+0.13*ev.value)
+			elif ev.c==2 and ev.a=="sa2": play("switch",-1.4,1.36-0.17*ev.value)
+			elif ev.c==3 and ev.a=="sa1": play("jet",-2.7,change)
 			else: play("shot",-5,change)
 		"stock":
 			if ev.c in [2,4]: play("link",-5.3,1.25)
@@ -204,7 +217,10 @@ func cue(ev:Dictionary):
 			elif ev.a in R.SPECIALS and ev.a not in R.ULTIMATES:
 				play("cast"+str(ev.get("c",0)),-4,change*(1.12 if ev.a=="rise" else 1.0))
 		"swing":
-			if not R.ranged(ev.get("c",0),ev.a) and ev.a not in R.HEAVIES:
+			if ev.c==0 and ev.a in ["rise","sa2"]:
+				play("steel",-4,1.31 if ev.a=="rise" else (0.79 if ev.value else 1.01))
+			elif ev.c==2 and ev.a=="rise": play("inkpop",-3.1,change)
+			elif not R.ranged(ev.get("c",0),ev.a) and ev.a not in R.HEAVIES:
 				play("swing",-8,change)
 		"super":
 			var cue_name:String="critical" if ev.value else {"sa1":"one","sa2":"two","super":"super"}[ev.a]

@@ -37,7 +37,7 @@ const TIME:=99
 const INTRO:=85
 const OUTRO:=120
 const STAGES:=["我在我在","大老爹拿球","初代猛男寨"]
-const STAGE_IDS:=["RADIO 361433","POWER 88","FIRST CAMP"]
+const STAGE_IDS:=["OPEN CHANNEL","POWER 88","FIRST CAMP"]
 const SHOT_IDS:=[2,5,6]
 const ARC_SUPERS:=[0,2,3,5]
 const DIR_NAMES:=["","↙","↓","↘","←","·","→","↖","↑","↗"]
@@ -327,7 +327,7 @@ static func command_text(c:int,a:String,modern:bool=false,face:int=1) -> String:
 
 static func anim(c:int,a:String) -> String:
 	if a=="sa1": return ["serve","spiral","beam","wave","flurry","rail","whirl","crosscut"][c]
-	if a=="sa2": return ["lancer","scope","publish","browse","burst","bind","twin","drift"][c]
+	if a=="sa2": return ["farewell","scope","lights_out","browse","burst","bind","twin","drift"][c]
 	if a=="super": return ["dunk","heartbeat","palette","collector","pardon","marionette","cook","finishline"][c]
 	match a:
 		"check","kick","round","j_lk","j_mk","j_hk": return "foot"

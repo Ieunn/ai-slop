@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
 from scipy.signal import butter, resample_poly, sosfilt
 
 RATE = 44100
@@ -30,16 +31,44 @@ def master(path, track, out):
     x = sosfilt(butter(2, 29, fs=RATE, btype="highpass", output="sos"), x, axis=0).astype(np.float32)
     start, n, fade = [round(track[k] * RATE) for k in ("in_s", "length_s", "blend_s")]
     end = start + n
-    if end + fade > len(x):
-        raise ValueError(f"Insufficient post-roll: {name}")
-    # Use post-roll at the beginning so seam smoothing never shifts the beat.
+    first = round(track["opening_s"] * RATE)
+    if start < 0 or end + fade > len(x) or not start + fade < first < end:
+        raise ValueError(f"Invalid loop region: {name}")
+    # Cut a whole number of bars, including any rest deliberately skipped.
+    # Retain the downbeat of the next phrase after each overlap.
     loop = x[start:end].copy()
     angle = np.linspace(0, np.pi / 2, fade, dtype="float32")[:, None]
-    loop[:fade] = x[end:end + fade] * np.cos(angle) + loop[:fade] * np.sin(angle)
+    dry, wet = np.cos(angle), np.sin(angle)
+    loop[:fade] = x[end:end + fade] * dry + loop[:fade] * wet
+    cursor = first - start
+    if "omit_s" in track:
+        before, size = [round(v * RATE) for v in track["omit_s"]]
+        at = before - start
+        if not fade < at < at + size < n - fade or at <= cursor < at + size + fade:
+            raise ValueError(f"Invalid rest: {name}")
+        loop[at + size:at + size + fade] *= wet
+        loop[at + size:at + size + fade] += loop[at:at + fade] * dry
+        loop = np.concatenate([loop[:at], loop[at + size:]])
+        if cursor > at:
+            cursor -= size
+        n -= size
+    # Start on the hook. Move the edit into the song, leaving contiguous
+    # samples at the actual engine loop point, close to a stereo zero crossing.
+    radius = round(0.009 * RATE)
+    area = loop[cursor-radius:cursor+radius]
+    cursor += np.argmin(np.max(np.abs(area), axis=1)) - radius
+    loop = np.roll(loop, -cursor, axis=0)
     loop *= track["rms"] / rms(loop)
-    # Leave transients intact until the soft knee and allow for Vorbis overshoot.
-    hot = np.abs(loop) > .695
-    loop[hot] = np.sign(loop[hot]) * (.695 + .191 * np.tanh((np.abs(loop[hot]) - .695) / .191))
+    # One look-ahead envelope for both channels preserves the stereo image.
+    # Smooth on a circle, including the transient at the start of playback.
+    envelope = maximum_filter1d(np.max(np.abs(loop), axis=1), size=377, mode="wrap")
+    gain = np.minimum(1, .734 / np.maximum(envelope, 1e-6))
+    loop *= uniform_filter1d(gain, size=217, mode="wrap")[:, None]
+    # A millisecond around the chosen zero crossing protects against
+    # independent first and last Vorbis window reconstruction errors.
+    edge_fade = np.sin(np.linspace(0, np.pi / 2, 57, dtype="float32"))[:, None]
+    loop[:57] *= edge_fade
+    loop[-57:] *= edge_fade[::-1]
     target = out / (name + ".ogg")
     pending = target.with_suffix(".tmp")
     # The Windows libvorbis build uses stack buffers proportional to each write.
@@ -50,7 +79,7 @@ def master(path, track, out):
     mix, rate = sf.read(pending, dtype="float32", always_2d=True)
     peak = np.max(np.abs(mix))
     edge = np.max(np.abs(mix[0] - mix[-1]))
-    if rate != RATE or mix.shape != loop.shape or peak > 1 or not np.all(np.isfinite(mix)):
+    if rate != RATE or mix.shape != loop.shape or peak > .97 or edge > .04 or not np.all(np.isfinite(mix)):
         raise ValueError(f"Bad encode: {name}, peak {peak}")
     pending.replace(target)
     print(f"{name:6} {n / RATE:.2f}s  rms {rms(mix):.3f}  peak {peak:.3f}  wrap {edge:.4f}")

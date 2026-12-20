@@ -11,7 +11,7 @@ const BANK:=[
 	[-12,5,-6,9,-5,-9,6,-15]]
 const OBJECT:=[
 	["ball","radio","stylus","puffer","goldcard","pivot","throwblade","flag"],
-	["lance","blaster","draft","phone","pass","clapper","crest","phones"],
+	["blackblade","blaster","draft","phone","pass","clapper","crest","phones"],
 	["ball","radio","draft","hood","pad","pivot","grill","flag"]]
 
 func _stamp_prop(key:String,tf:Transform2D,col:Color):
@@ -30,9 +30,11 @@ func _signature_panel(p:Dictionary,rank:int,v:float,anchor:Transform2D,hue:Color
 	match c:
 		0:
 			if rank==1:
-				for j in 5:
-					var at:=Vector2(-381+v*180,-218+90*j)
-					_shard(at,at+Vector2(1102,-61+30*j),17+11*(j%2),pen_)
+				for j in [-1,1]:
+					var tip:=Vector2(664,-174*j)
+					_shard(Vector2(-315,221*j),tip,64,Color(INK,0.88))
+					_shard(Vector2(-341,214*j),tip,20,Color(GOLD if j==-1 else WHITE,0.92))
+				set_tf(anchor)
 			else:
 				ring(0,0,273,11,pen_)
 				ring(0,0,305,5,pen_)
@@ -58,9 +60,18 @@ func _signature_panel(p:Dictionary,rank:int,v:float,anchor:Transform2D,hue:Color
 					g.draw_polyline(path,PAPER,7,true)
 		2:
 			if rank==1:
-				for j in 3:
-					var tf:=anchor*Puppet.trans(-219+j*231,-32-89*sin(v*3+j),-32+j*22,3.06,3.06)
-					_stamp_prop("draft",tf,Color(WHITE,0.7))
+				for j in 21:
+					var mark:=Vector2(267+328*sin(j*2.27),181*cos(j*3.5))
+					shine(mark.x,mark.y,6+8*absf(sin(j+rhythm)),PAPER,float(j))
+			elif rank==2:
+				# Echo the four colours of the live strokes.
+				for j in 4:
+					var u:=smoothstep(j*0.12,0.27+j*0.12,v)
+					var tint:Color=[hue,PINK,MINT,GOLD][j]
+					_bow(Vector2(-518,33+59*j),Vector2(94,-656+169*j),Vector2(349+420*u,79*j-269),82,Color(tint,0.89))
+					for i in 3:
+						var pos:=Vector2(416+117*i+23*j,-298+79*j-42*cos(i*4.92+j))
+						circle(pos.x,pos.y,21-5*i,Color(tint,u))
 			else:
 				for j in 4:
 					var stem:=Vector2(-544,58*j+15)
@@ -74,6 +85,11 @@ func _signature_panel(p:Dictionary,rank:int,v:float,anchor:Transform2D,hue:Color
 					for l in [-1,1]:
 						circle(x+l*r*0.43,y,r*0.55,PINK)
 					quad([x-r*0.94,y+8,x+r*0.94,y+8,x,y+1.12*r],PINK)
+			elif rank==0:
+				for j in 4:
+					var knot:=anchor*Puppet.trans(239+j*91,-119+j*86,-19,1.8+j*0.21,1.8)
+					set_tf(knot)
+					_current(Vector2.ZERO,1,9+v*7+j,0.98-j*0.13)
 			else:
 				for j in 6:
 					var phase:=fposmod(j/6.0+v*0.44,1)
@@ -120,6 +136,27 @@ func _signature_panel(p:Dictionary,rank:int,v:float,anchor:Transform2D,hue:Color
 		var size:float=1.79 if c in [3,7] else (2.4 if rank==1 else 3.33)
 		var tf:=anchor*Puppet.trans(15,-137,-19+12*v,size,size)
 		_stamp_prop(obj,tf,Color(WHITE,0.96))
+
+func _title_motif(c:int,rank:int,phase:float,title:Transform2D):
+	# Lettering and small details share the title's upright coordinate system.
+	if c==0 and rank==1:
+		var reveal:=smoothstep(0.32,0.49,phase)
+		set_tf(title*Puppet.trans(225,-158,-11,1.0,0.88+absf(2*reveal-1)*0.12))
+		slant(-81,-60,145,117,INK,8)
+		for side in [-1,1]:
+			for dot in 5: box(-56+27*dot,46*side-4,12,8,PAPER)
+		head("21" if reveal<0.5 else "22",0,0,96,PAPER if reveal<0.5 else GOLD,0.5,0,INK,3)
+		if reveal>0.5: shine(69,-42,13,GOLD,phase)
+	elif c==2 and rank==1:
+		# A row of dorm lights above the name extinguishes from left to right.
+		set_tf(title)
+		circle(241,-174,50,GOLD)
+		circle(259,-189,42,Color("352451"))
+		shine(259,-184,13,PAPER,phase)
+		for j in 3:
+			set_tf(title*Puppet.trans(-73+92*j,-164+20*cos(j*3.1),-3,1.26,1.26))
+			_night_lamp(Vector2.ZERO,phase<0.32+0.237*j,[PINK,MINT,GOLD][j],1)
+	set_tf(title)
 
 func _cinema(p:Dictionary):
 	if p.a not in R.ULTIMATES: return
@@ -187,7 +224,7 @@ func _cinema(p:Dictionary):
 	# Type stays upright for both players. No mirrored letters in a right-side cut.
 	var anchor:=Vector2(edge+dir*(1143+143*slide+66*exit_),460)
 	var title:=Puppet.trans(anchor.x,anchor.y,(-6 if rank!=1 else 4)*dir)
-	set_tf(title)
+	_title_motif(p.c,rank,phase,title)
 	var msg:=R.move_label(p.c,p.a)
 	var size:int=[104,117,134][rank]
 	var tone:=GOLD if p.ca else hue
@@ -265,6 +302,10 @@ func _payoff(poses:Array):
 				var t:=Vector2.from_angle(j*2.75)
 				var pos:=t*(119+131*v+66*cos(j*11.88))
 				circle(pos.x,pos.y,8+16*absf(sin(j)),Color([MINT,PINK,GOLD][j%3],alpha))
+			var offset:float=clampf(at.x-233*dir,215,1385)
+			set_tf(world*Puppet.trans(offset,clampf(at.y-230,225,493),-9*dir,0.91+v*0.2,0.91+v*0.2))
+			head("nya!",0,0,164,Color(INK,alpha),0.5,0,INK,18)
+			head("nya!",0,-8,164,Color(GOLD if p.ca else PINK,alpha),0.5,0,INK,4)
 		3:
 			for j in 9:
 				var x:=float(j-4)

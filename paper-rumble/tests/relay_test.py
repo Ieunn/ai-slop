@@ -29,7 +29,7 @@ def check_lobby():
                     if not got.startswith(b"LIST "):
                         raise AssertionError((prefix,got))
                 raise AssertionError("no matching list update")
-            send(b"HI PAPER-6 *")
+            send(b"HI PAPER-1.0 *")
             expect(b"LOBBY")
             return send,expect,sock
 
@@ -82,8 +82,8 @@ def check_lobby():
         a[1](b"LOBBY")
         e[0](b"JOIN "+code)
         e[1](b"NOTICE MISSING")
-        a[0](b"PING 361433")
-        a[1](b"PONG 361433")
+        a[0](b"PING 120")
+        a[1](b"PONG 120")
         print("Lobby 5 clients, two simultaneous rooms, 240 isolated inputs, quick, private, cancel, dropout PASS",flush=True)
 
 relay=subprocess.Popen([sys.executable,"server/relay.py","--host",local[0],"--port",str(port)],env=env)
@@ -94,14 +94,14 @@ try:
             with socket.create_connection(local,0.15): break
         except OSError: time.sleep(.05)
     with socket.create_connection(local,2) as a, socket.create_connection(local,2) as b, socket.create_connection(local,2) as c:
-        a.sendall(b"HI PAPER-6 3281\n")
+        a.sendall(b"HI PAPER-1.0 3281\n")
         assert a.recv(70)==b"SEAT 0\n"
-        b.sendall(b"HI PAPER-6 3281\n")
+        b.sendall(b"HI PAPER-1.0 3281\n")
         assert a.recv(70)==b"PAIRED\n"
-        c.sendall(b"HI PAPER-6 3281\n")
+        c.sendall(b"HI PAPER-1.0 3281\n")
         assert c.recv(70)==b"ERROR FULL\n"
     with socket.create_connection(local,2) as old:
-        old.sendall(b"HI PAPER-5 *\n")
+        old.sendall(b"HI PAPER-6 *\n")
         assert old.recv(70)==b"ERROR VERSION\n"
     subprocess.run([sys.executable,"server/healthcheck.py","--port",str(port),"--pair"],check=True,timeout=12)
     check_lobby()

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('menu','game','online','effects','all','fight','audit','timing','chart','guide','controls','title','cinema','throws','systems','finish')]
+    [ValidateSet('menu','game','online','effects','all','fight','audit','timing','chart','guide','controls','title','cinema','throws','systems','finish','signatures')]
     [string]$Set = 'audit',
     [ValidateSet('1600x900','1280x720','1920x1080','960x540')]
     [string]$Resolution = '1600x900',

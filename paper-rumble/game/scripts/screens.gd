@@ -77,7 +77,7 @@ func home():
 	x=pad_hint("A" if pad else "Enter","确定",x,871,PAPER,INK,19)
 	if not pad: pad_hint("M","开声音" if g.muted else "静音",x,871,GOLD,INK,19)
 	slant(1358,853,256,48,INK,17)
-	txt("同好版   /   V 4.0",1480,875,21,PAPER,0.5)
+	txt("同好版   /   V 1.0",1480,875,21,PAPER,0.5)
 
 func selection():
 	var mode_name:String={"cpu":"单人对战","local":"同屏双人","training":"自由训练","online":"好友联机"}[g.mode]
@@ -272,21 +272,25 @@ func _command_page():
 		hit(510,y,1019,67,"show_move",i)
 		if sa: cap("SA"+str(i-4),532,y+32,70,GOLD,INK,36)
 		else: slant(539,y+21,6,23,hue,5)
-		head(data.moves[j],616 if sa else 564,y+31,33,WHITE,0,0,INK,1,183 if sa else 236)
-		txt(command,823,y+31,26,GOLD if sa else hue,0.0,0,INK,291)
+		var cmd_x:float=823
+		if sa: cmd_x+=minf(maxf(0,text_width(data.moves[j],25,TITLE)-183),maxf(0,291-text_width(command,26)))
+		head(data.moves[j],616 if sa else 564,y+31,33,WHITE,0,0,INK,1,cmd_x-640 if sa else 236)
+		txt(command,cmd_x,y+31,26,GOLD if sa else hue,0.0,0,INK,1114-cmd_x)
 		txt(R.NOTES[c][j],1127,y+31,22,PAPER,0,0,INK,350)
 	var tail:String="辅助和必杀一起按出 OD。手搓指令能打出完整伤害。" if g.guide_modern else "两拳或两脚一起按出 OD，消耗两格斗气。"
 	if c==3 and not g.guide_modern: tail="也能摇一圈加拳出激健，摇两圈加拳出三级超杀。"
 	if c==5: tail="蓄力要按住约半秒。斜后下同时蓄两种方向，现代操作也要蓄。"
 	if c==2: tail="轻波掩护前进，中波浮起封跳。重波花一张稿，OD 最多花两张。"
 	if c==7: tail="重版和 OD 耗半管电。停步、蹲下或后退能回电。"
-	var n:int=3 if c==6 else 2
+	var n:int=Throws.NAMES[c].size()
 	for i in n:
-		var x:float=69+i*(405.0/n)
-		var w:float=405.0/n-13
+		var x:float=57+i*(438.0/n)
+		var w:float=438.0/n-12
 		var active:bool=g.guide_move==8+i or hot("show_move",8+i)
-		cap(["前投","后投","空投"][i],x,722,w,GOLD if active else Color("463961"),INK if active else PAPER,36)
-		hit(x-6,703,w+12,38,"show_move",8+i)
+		slant(x-5,701,w,41,GOLD if active else Color("463961"),9)
+		txt(["前投","后投","空投"][i],x+18,721,16,INK if active else hue,0.5)
+		head(Throws.NAMES[c][i],x+(w+38)*0.5,721,22,INK if active else PAPER,0.5,0,INK,1,w-55)
+		hit(x-5,701,w,41,"show_move",8+i)
 	txt(tail,522,810,21,MINT)
 
 func _tactics():
@@ -580,7 +584,7 @@ func settings():
 	var items:=["音乐音量","音效音量","打击震屏","手柄振动","全屏","对战音乐"]
 	var values:=[str(g.music)+" / 10",str(g.sfx)+" / 10","开" if g.motion else "关","开" if g.rumble else "关","开" if g.get_window().mode==Window.MODE_FULLSCREEN else "关",g.Sound.OPTIONS[g.playlist]]
 	for i in 6: setting_row(items[i],values[i],167+i*67,i)
-	var note:String="前两局跟随擂台，一比一时换成决胜曲" if g.playlist==0 else ("每个擂台有自己的配乐" if g.playlist==1 else "所有擂台都播放这首歌")
+	var note:String="随擂台换曲，一比一打决胜局，赛后听《续摊》" if g.playlist==0 else ("每个擂台有自己的配乐" if g.playlist==1 else "所有擂台都播放这首歌")
 	txt(note,800,562,21,MINT,0.5)
 	button("按键设置",592,600,400,56,g.cursor==6,"pref",6)
 	button("返回主菜单",592,670,400,56,g.cursor==7,"pref",7)

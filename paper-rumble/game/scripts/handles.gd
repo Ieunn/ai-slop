@@ -18,9 +18,8 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 	var held:Transform2D
 	match r.id:
 		0:
-			if a in ["skill","sa2","reply"]:
+			if a in ["skill","reply"]:
 				angle=-4-9*wind
-				if a=="sa2": angle=-19+20*beat+26*sin(beat*PI)
 				if a=="reply": angle=-27
 				grip=Vector2(65,-92).lerp(Vector2(25,-79),wind)
 				grip=grip.lerp(Vector2(98,-110+19*beat),k)
@@ -32,12 +31,24 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 				r.prop("tassel",knot,angle-23+15*k+11*sin(t*0.69),grow,grow)
 				fore=to_arm*grip
 				rear=torso.affine_inverse()*(held*Vector2(-73,0))
+			elif a=="sa2":
+				var lift:=smoothstep(-4.0,2.0,age)
+				var chop:=smoothstep(3.4,9.0,age)
+				var rest:=smoothstep(11.0,19.0,age)
+				var swing:=lift-chop
+				angle=41-91*swing-23*rest
+				grip=Vector2(76,-66).lerp(Vector2(112,-134-21*swing),k)
+				grip.y+=52*chop
+				grip.x+=10*chop
+				held=r.prop("blackblade",grip,angle,grow*1.13,grow*1.29)
+				r.trace(held,Vector2(143,0),Vector2(20,0))
+				fore=to_arm*grip
 			elif a=="rise":
 				# Rotate about a closed fist. Avoid rotating a blade through the face.
 				grip=Vector2(82,-78).lerp(Vector2(77,-47),wind).lerp(Vector2(94,-173),k)
 				angle=3+21*wind-k*(60+clampf(age,0,9)*2.8)
-				held=r.prop("blackblade",grip,angle,grow*0.91,grow)
-				r.trace(held,Vector2(143,0),Vector2(30,0))
+				held=r.prop("jade",grip,angle,grow*0.91,grow)
+				r.trace(held,Vector2(142,-20),Vector2(30,0))
 				fore=to_arm*grip
 			elif a=="super" or (a=="sa1" and age<0):
 				var lane:=beat*0.5
@@ -81,6 +92,14 @@ static func place(r,torso:Transform2D,fore:Vector2,rear:Vector2,a:String,t:float
 		2:
 			if a=="rush":
 				r.markers.axle=Vector2(grow,0)
+			elif a=="rise":
+				var recoil:=smoothstep(-1.0,1.0,age)*(1.0-smoothstep(1.0,7.0,age))
+				grip=Vector2(89,-83).lerp(Vector2(101,-143),k)+Vector2(-16,23)*recoil
+				angle=-17-38*k-11*recoil
+				held=r.prop("nibcannon",grip,angle,grow*(1.0-0.15*recoil),grow)
+				r.trace(held,Vector2(93,0))
+				fore=to_arm*grip
+				rear=torso.affine_inverse()*(held*Vector2(32,18))
 			elif a=="sa2":
 				for j in 3:
 					if j<beat-0.5: continue

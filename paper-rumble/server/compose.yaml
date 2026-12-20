@@ -2,7 +2,7 @@ name: paper-rumble
 services:
   lobby:
     build: .
-    image: paper-rumble-lobby:4
+    image: paper-rumble-lobby:1.0
     restart: unless-stopped
     read_only: true
     ports:

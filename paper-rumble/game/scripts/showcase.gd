@@ -63,10 +63,9 @@ func toggle_condition():
 
 
 static func count(c:int) -> int:
-	return 11 if c==6 else 10
+	return 8+Throws.NAMES[c].size()
 
 func title() -> String:
-	if row==10: return "空投"
 	if row>=8: return Throws.NAMES[cast][row-8]
 	return R.move_label(cast,action)
 

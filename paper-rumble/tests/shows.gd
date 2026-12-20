@@ -13,12 +13,15 @@ func _initialize():
 					for power in choices:
 						player.start(c,r,style,face,power)
 						var attempts:int=0
+						var shown:=false
 						while player.age<player.end_tick:
 							player.advance()
 							if player.sim.s.p[0].a==player.action: attempts+=1
+							if r>=8 and player.sim.s.p[0].label==player.title(): shown=true
 						var p=player.sim.s.p[0]
 						var q=player.sim.s.p[1]
 						var success:bool=player.max_damage>0
+						if r>=8: success=success and shown and player.title() not in ["","投技","空投"]
 						if r==9: success=success and (p.x-q.x)*face>0
 						if c==3 and player.action=="sa2":
 							success=success and p.mode>0 and p.last_action=="skill"

@@ -141,6 +141,11 @@ func _under(p:Dictionary,d:Dictionary):
 	var m:Array=p.m
 	var age:float=p.t-m[0]
 	var fade:float=(1.0-smoothstep(R.end_active(m)-1.0,R.end_active(m)+7.0,p.t))*smoothstep(-5.0,0.0,age)
+	if p.c==0 and p.a=="sa2": hue=Color("574e89")
+	if p.c==0 and p.a=="rise" and not p.od: hue=Color("28dca2")
+	if p.c==3 and p.a=="sa1": hue=Color("48d8f2")
+	if p.c==2 and p.a=="sa2" and p.marked_x>0:
+		_dormitory(Vector2(p.marked_x,R.FLOOR-407),p.face,age,m[13],smoothstep(-7,0,age)*(1-smoothstep(31,42,age)))
 	if fade<0.015: return
 	var wide:float=clampf(9+m[3]*0.089,10,24)
 	if p.od: wide+=11
@@ -200,7 +205,23 @@ func _signature(p:Dictionary,d:Dictionary,f:float,hue:Color,age:float):
 	var end:=home+Vector2(m[4]*dir,-minf(m[6]-24,(m[6]+m[5])*0.48))
 	match p.c:
 		0:
-			if a in ["skill","sa2","rise","reply"]:
+			if a=="sa2":
+				# A cooler return stroke cuts back through the lingering first arc.
+				var from:Vector2=d.root
+				for j in 2:
+					var u:=smoothstep(-4,2,age-m[13]*j)
+					var a1:=f*u*(1.0-smoothstep(4,12,age-m[13]*j))
+					if a1<0.02: continue
+					var sign_:int=1 if j==0 else -1
+					var tail:=home+Vector2(dir*(46+33*j),-124+158*sign_)
+					var mid:=from+shift*239
+					var dest:=tip if j==1 or beat<0.5 else home+Vector2(232*dir,-294)
+					var rim_color:=GOLD if j==0 else Color("b8c9ff")
+					_bow(tail,mid,dest,81,Color(INK,a1*0.87))
+					_bow(tail,mid,dest,58,Color("464464",a1))
+					_bow(tail,mid+shift*30,dest,17,Color(rim_color,a1))
+					_bow(tail,mid+shift*36,dest,6,Color(PAPER,a1))
+			elif a in ["skill","rise","reply"]:
 				var span:Vector2=tip-d.root
 				var endcap:=span.normalized()
 				var flip:=endcap.orthogonal()*dir
@@ -267,12 +288,29 @@ func _signature(p:Dictionary,d:Dictionary,f:float,hue:Color,age:float):
 					for i in 7:
 						var spot:=bridge[3*i+3]+Vector2(cos(i*3.1)*13,sin(i*4.1+j)*44)
 						circle(spot.x,spot.y,4+6*absf(cos(i*2.5)),Color(col,alpha))
-			elif a in ["rise","dive"]:
-				_bow(home+Vector2(-44*dir,-34 if rise else -211),home+Vector2(209*dir,-19),tip,36,Color(PINK,0.8*strike))
+			elif a=="rise":
+				# The puff and stars originate at the barrel, never at the unused pen.
+				var axis:Vector2=(tip-d.root).normalized()
+				var u:=smoothstep(-1,6,age)
+				var back:=1.0-smoothstep(4,13,age)
+				_bow(d.root,tip+axis*91,tip+axis*158*u,47*u,Color(PINK,back*f))
+				for i in 5:
+					var ray:=axis.rotated((i-2)*0.39)
+					var at:=tip+ray*u*(69+29*cos(i*4.4))
+					var z:=0.64*u*back
+					if z>0.01: _art("star",Puppet.trans(at.x,at.y,age*9+i*42,z,z),Color(WHITE,back*f))
+			elif a=="dive":
+				_bow(home+Vector2(-44*dir,-211),home+Vector2(209*dir,-19),tip,36,Color(PINK,0.8*strike))
+				for i in 3:
+					var r:=14+17*i+fposmod(age*3,17)
+					var offset:=0.91 if dir>0 else PI-0.91
+					g.draw_arc(tip,r,offset-0.61,offset+0.61,14,Color(MINT,0.87*strike),5,true)
 		3:
-			if a=="rise" or a=="sa1":
-				var source:Vector2=d.head if rise else tip
-				var axis:=Vector2(0.54*dir,-0.83) if rise else shift
+			if a=="sa1":
+				_current(tip,dir,age,strike*(1.0-smoothstep(0.0,5.0,age)))
+			elif a=="rise":
+				var source:Vector2=d.head
+				var axis:=Vector2(0.54*dir,-0.83)
 				for j in 4:
 					var u:=fposmod(0.24*j+age*0.073,1.0)
 					var center:=source+axis*(29+u*128)
@@ -378,6 +416,60 @@ func _reticle(pos:Vector2,r:float,col:Color,alpha:float=1.0):
 		g.draw_arc(pos,r,k+0.18,k+1.39,15,Color(col,alpha),4,true)
 	circle(pos.x,pos.y,4,Color(PAPER,alpha))
 
+func _current(tip:Vector2,dir:int,age:float,alpha:float):
+	# Spray follows the outside of the wave. The foam rolls back into it.
+	var forward:=Vector2(dir,0)
+	var blue:=Color("1e87ea",alpha)
+	var foam:=Color("c0fbff",alpha)
+	var cyan:=Color("2ed6ec",alpha)
+	var length:=minf(181,67+age*16)
+	_rim(tip,101,cyan,alpha)
+	for j in range(-2,3):
+		var off:=Vector2(0,27*j)
+		var tail:=tip+off*0.74-forward*(length-24*absf(j))
+		var bend:=tip+off*1.67-forward*length*0.43
+		var front:=tip+off+forward*(33-17*absf(j))
+		_bow(tail,bend,front,47,blue)
+		_bow(tail+Vector2(9*dir,0),bend,front,31,cyan)
+		_bow(tail,bend+Vector2(0,-8+8*sin(age*0.58+j)),front,12,foam)
+	for side in [-1,1]:
+		var crest:=tip+Vector2(-15*dir,side*54)
+		var angle:=0.0 if dir>0 else PI
+		_swoop(crest,48,angle-side*dir*1.0,angle+side*dir*2.36,27,foam)
+		_swoop(crest,37,angle-side*dir*0.7,angle+side*dir*2.75,16,cyan)
+		for i in 6:
+			var u:=fposmod(age*0.066+0.351*i,1.0)
+			var point:=crest-forward*(u*134-14)+Vector2(0,side*(24+sin(PI*u)*(22+16*sin(i*7))))
+			circle(point.x,point.y,9-7*u,foam if i%2 else cyan)
+	_bow(tip+Vector2(-20*dir,-78),tip+forward*94,tip+Vector2(-20*dir,78),23,foam)
+
+func _night_lamp(at:Vector2,lit:bool,tint:Color,opacity:float):
+	var glow:=Color(GOLD if lit else Color("493365"),opacity)
+	var line:=Color(PAPER,opacity)
+	g.draw_line(at-Vector2(0,75),at-Vector2(0,18),line,3.5,true)
+	if lit:
+		_rim(at,58,GOLD,opacity)
+		quad([at.x-16,at.y,at.x+16,at.y,at.x+54,at.y+91,at.x-54,at.y+91],Color(GOLD,opacity*0.21))
+	circle(at.x,at.y+5,15,line)
+	circle(at.x,at.y+5,12,glow)
+	var hood:=PackedVector2Array([at+Vector2(-29,3),at+Vector2(-11,-19),at+Vector2(10,-19),at+Vector2(29,3),at+Vector2(-29,3)])
+	g.draw_colored_polygon(hood,Color(tint if lit else Color("53426c"),opacity))
+	g.draw_polyline(hood,line,3,true)
+
+func _dormitory(here:Vector2,dir:int,age:float,duration:float,f:float):
+	# The lamps hang at the locked target even when the defender moves.
+	var moon:=here+Vector2(108*dir,-95)
+	circle(moon.x,moon.y,34,Color(GOLD,f))
+	circle(moon.x+12*dir,moon.y-11,29,Color("392957",f))
+	for i in 11:
+		var star_:=here+Vector2(sin(7.51*i)*163,-44-91*absf(cos(i*0.98)))
+		shine(star_.x,star_.y,5.0+3.2*sin(age*0.11+i),Color(PAPER,f),i)
+	for i in 3:
+		var x:float=here.x+[-48,64,0][i]*dir
+		var y:float=here.y-[12,42,99][i]
+		var warm:=age<duration*i+5
+		_night_lamp(Vector2(x,y),warm,[PINK,MINT,GOLD][i],f)
+
 func _projectile(shot:Dictionary):
 	var c:int=state.p[shot.owner].c
 	var hue:Color=GOLD if shot.od else CANDY[c]
@@ -400,7 +492,7 @@ func _projectile(shot:Dictionary):
 		var crown:=shadow-Vector2(0,424)
 		if waiting:
 			_bow(crown,crown.lerp(shadow,0.5),shadow,9,Color(alt,0.64))
-			_art("draft",Puppet.trans(crown.x,crown.y+progress*105,13*dir,0.69,0.69))
+			shine(crown.x,crown.y+progress*105,15+12*progress,Color(GOLD,0.9),age*0.11)
 			return
 		# Three page colours arrive on successive beats over the locked position.
 		var amp:=0.51+0.49*sin(PI*clampf(shot.ttl/8.0,0,1))
@@ -442,10 +534,8 @@ func _projectile(shot:Dictionary):
 		shine(pos.x,pos.y,45 if kind=="line" else 25,PAPER,age*0.26)
 		if kind=="line": return
 	if kind=="boom":
-		for j in 4:
-			var origin:=pos-Vector2(dir*(88+j*19),0)
-			_swoop(origin,108+j*7,(-1.06 if dir>0 else PI-1.06),1.06 if dir>0 else PI+1.06,27-j*4,[PAPER,GOLD,Color("fc6240"),Color(hue,0.51)][j])
-		_rim(pos,83,hue,1.21)
+		# Keep the leading edge on the live projectile, even after a cross-up.
+		_current(pos,dir,age,1.0)
 		return
 	if shot.speed>0 and not waiting:
 		var tail:=pos-vel*minf(6,age)
@@ -478,15 +568,23 @@ func _projectile(shot:Dictionary):
 				angle=9*sin(age*0.23)-12
 				size*=1.28
 		"ink","airink","folio":
-			angle*=0.73
-			if shot.cost>0:
+			if kind=="airink":
+				# Night radio travels down the diagonal with the shot.
+				key="radio"
+				angle=24+9*sin(age*0.21)
+				size=1.23 if shot.cost==0 else 1.44
+				for j in 3:
+					var phase:=fposmod(j/3.0+age*0.043,1.0)
+					var offset:=0.72 if dir>0 else PI-0.72
+					g.draw_arc(pos,51+36*phase,offset-0.7,offset+0.7,17,Color(MINT,1-phase),6.0,true)
+			else:
 				key="draft"
-				angle=22*sin(age*0.31)+18
+				angle=17*sin(age*0.24)+11
+				size=0.79 if shot.cost==0 else 1.04
 				if shot.cost>1: _art(key,Puppet.trans(pos.x-24*dir,pos.y,-24,0.93,0.93))
 			if shot.hold>0 and age>=8:
 				_disc(pos,66,dir,age*0.11,Color("d5adff"))
 			if shot.cost>0: _disc(pos,68,dir,age*0.14,PINK)
-			if kind=="airink": size=0.95
 			if shot.alt==0: size*=0.87
 	var frame:=Puppet.trans(pos.x,pos.y,0,dir*size,size)*Puppet.trans(0,0,angle)
 	if kind=="blade": frame*=Puppet.trans(-40,0)

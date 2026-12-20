@@ -104,6 +104,12 @@ func run(scene:Node2D) -> bool:
 		g._process(1.0/60)
 	await snap("fort")
 	check(g.sim.s.p[0].c==7 and g.sim.s.p[1].c==6,"cast")
+	g.sim.s.phase="outro"
+	g.sim.s.winner=0
+	g.sim.s.phase_t=g.R.OUTRO-1
+	g.sim.s.wins=[2,1]
+	g._physics_process(1.0/60)
+	check(g.screen=="result" and g.sound.track=="last" and g.sound.player.playing,"results song")
 	g._select("training")
 	g._click("choose",0)
 	g._click("choose",5)

@@ -215,7 +215,8 @@ func _pose(p:Dictionary) -> Dictionary:
 		if grip.i==p.i:
 			var q:Dictionary=state.p[1-p.i]
 			var target:Vector2=root.affine_inverse()*Vector2(q.x,R.FLOOR-q.y-114)
-			clasp={"lean":grip.lean,"bend":grip.bend,"facing":p.face,"target":target/Puppet.SCALE[p.c],"air":p.y>5}
+			clasp={"lean":grip.lean,"bend":grip.bend,"facing":p.face,"target":target/Puppet.SCALE[p.c],"air":p.y>5,
+				"toss":grip.a=="throw","back":grip.back,"phase":float(grip.tick)/grip.length}
 		elif grip.tick>0:
 			# Rotate around the victim's centre. Rotating the foot origin lets
 			# the entire puppet detach from the opponent during a back throw.
@@ -491,7 +492,7 @@ func _hud():
 		if state.phase=="fight" and state.cut<0:
 			if p.label!="" and p.label_t>0:
 				var u:float=minf(1.0,p.label_t/8.0)
-				var w:float=maxf(181,text_width(p.label,26)+54)
+				var w:float=maxf(181,text_width(p.label,30,TITLE)+54)
 				var xx:float=start+(38+w*0.5-(1-u)*(w+90))*face
 				var bg:Color=GOLD if p.label in ["先手","确反","打康","反迸","精防","精防飞行道具","拆投","破势","撞墙"] else PAPER
 				if p.label in ["绿冲","取消绿冲"]: bg=Color("8cf669")
@@ -561,7 +562,7 @@ func _lesson_bar(p:Dictionary):
 func _training():
 	var p:Dictionary=state.p[0]
 	var q:Dictionary=state.p[1]
-	var title:String=R.move_label(p.c,p.a)
+	var title:String=Throws.title(p) if p.a=="throw" else R.move_label(p.c,p.a)
 	var log:Dictionary=state.review
 	if title=="": title="自由训练"
 	var drill=g.defense_drill
@@ -576,7 +577,7 @@ func _training():
 	elif not log.is_empty():
 		var grade:String={"block":"防住","counter":"打康","punish":"确反","return":"反迸","tech":"拆投","parry":"蓝防","perfect":"精防","deflect":"精防飞行道具","armor":"霸体","crush":"破势"}.get(log.status,"命中")
 		var adv:String="…" if log.adv==999 else "%+d 帧"%log.adv
-		var move:String=R.move_label(p.c,log.a)
+		var move:String=Throws.NAMES[p.c][log.toss] if log.has("toss") else R.move_label(p.c,log.a)
 		slant(486,170,617,50,Color(INK,0.93),12)
 		txt(("OD " if log.od else "")+move,510,194,23,GOLD,0,0,INK,198)
 		txt(grade,790,194,21,PAPER,0.5)

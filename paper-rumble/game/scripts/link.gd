@@ -2,7 +2,7 @@ extends RefCounted
 ## Direct TCP on a LAN or one session through server/relay.py. The game never
 ## listens for connections unless the player explicitly creates a LAN room.
 const PORT:=36143
-const PROTOCOL:="PAPER-6"
+const PROTOCOL:="PAPER-1.0"
 var server:TCPServer
 var peer:StreamPeerTCP
 var state:="off"

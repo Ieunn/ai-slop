@@ -1,4 +1,4 @@
-extends "res://scripts/trails.gd"
+extends "res://scripts/toss_art.gd"
 ## World-space cues. Freeze frames are sampled from the simulation so the
 ## counter-impact, throw and parry poses remain pinned in rollback play.
 const SKY:=Color("59edff")
@@ -130,6 +130,7 @@ func _toss(poses:Array):
 	for side in [-1,1]:
 		var origin:Vector2=other+Vector2.from_angle(spin+PI*0.5)*side*109
 		_shard(origin-Vector2(71*dir,43),origin,10*power,Color(PAPER,0.8))
+	if h.a=="throw": _normal_toss(h,attacker.c,poses[h.i],other)
 	if attacker.c==3 and h.a!="throw" and elapsed>9:
 		var floor_:Vector2=Vector2(other.x,R.FLOOR)
 		set_tf(world*Puppet.trans(floor_.x,floor_.y,0,1,0.18))
@@ -226,6 +227,7 @@ func _event_art(ev:Dictionary):
 				_shard(pos+l*radius,pos+l*(radius+46),10*a,Color(SKY,a))
 		_disc(pos,radius,sign_,u*2.4,Color(SKY,a))
 	if ev.kind=="slam":
+		if ev.a=="throw" and ev.value: _toss_end(ev,pos,u)
 		sharp_splash(pos,147*a+16,GOLD,ev.t*41)
 		set_tf(world*Puppet.trans(pos.x,pos.y,0,1,0.23))
 		ring(0,0,88+224*v,16*a+1,Color(PAPER,a))

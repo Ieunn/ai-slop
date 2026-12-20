@@ -100,6 +100,20 @@ func _resume_input(mask:int) -> int:
 	pending=0
 	return bits
 
+# UI strings may change independently of the simulation. Do not mutate
+# the rollback snapshot, including the label's remaining display time.
+static func checkpoint(state:Dictionary) -> int:
+	var compact:=state.duplicate()
+	compact.p=state.p.duplicate()
+	for i in compact.p.size():
+		var fighter:Dictionary=state.p[i].duplicate()
+		fighter.erase("label")
+		fighter.erase("label_t")
+		fighter.erase("alert")
+		fighter.erase("alert_t")
+		compact.p[i]=fighter
+	return hash(compact)
+
 func tick(mask:int):
 	output.clear()
 	sounds.clear()
@@ -115,7 +129,7 @@ func tick(mask:int):
 	_play(t)
 	var at:=t-WINDOW-2
 	if at>0 and at%120==0:
-		var code:int=hash(history[at])
+		var code:=checkpoint(history[at])
 		checks[at]=code
 		output.append("HASH %d %d"%[at,code])
 		_compare(at)

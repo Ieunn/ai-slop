@@ -11,11 +11,13 @@ from comfy_extras.nodes_model_advanced import ModelSamplingAuraFlow
 
 def render(track):
     name=track['name']
+    if not track.get("sections", "[Instrumental]").startswith("[Instrumental]"):
+        raise ValueError("Expected instrumental arrangement: " + name)
     seconds=track['seconds']
     seed=track['seed']
     started=time.monotonic()
     print("Cooking",name,seconds,seed,flush=True)
-    tokens=clip.tokenize(track["tags"],lyrics=track["lyrics"],bpm=track["bpm"],duration=seconds,timesignature=4,
+    tokens=clip.tokenize(track["tags"],lyrics=track.get("sections", "[Instrumental]"),bpm=track["bpm"],duration=seconds,timesignature=4,
         language=track.get("language","en"),keyscale=track['key'],seed=seed,generate_audio_codes=track.get('codes',True),
         cfg_scale=2.0,temperature=track.get("temp",.83),top_p=.91,top_k=0,min_p=0)
     c=clip.encode_from_tokens_scheduled(tokens)

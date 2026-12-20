@@ -33,14 +33,15 @@ static func take(name_:String,t:float,m:Array,k:float,prep:float,beat:float) -> 
 			rear=Vector2(15,8).lerp(Vector2(-59,-49),release)
 			toe=Vector2(36,103-51*open)
 			scale.y=1-0.19*prep+0.08*open
-		"lancer":
-			roll=-24*prep+7*open+18*push
-			y+=18*k
-			x=25*k
-			heel.x=-79
-			toe.x+=25*k
-			scale.y=1.0-0.13*k
-			scale.x=1.0+0.05*k
+		"farewell":
+			# The first upswing opens the stance. The return cuts down.
+			roll=-19*prep+open*(-13*turn+8)
+			y+=15*prep+11*open-25*swing
+			x=18*open+8*beat
+			heel.x=-71-12*open
+			toe.x+=27*open
+			scale=Vector2(1.0+0.08*open,1.0-0.09*open+0.13*swing)
+			rear=Vector2(-85,-11+42*turn)
 		"dunk":
 			var lift:=sin(PI*beat*0.5)
 			roll=-23*prep-31*lift+25*maxf(beat-1,0)
@@ -88,7 +89,7 @@ static func take(name_:String,t:float,m:Array,k:float,prep:float,beat:float) -> 
 			rear=Vector2(-76,-63)
 			toe.x=72
 			front=Vector2(34,-153).lerp(Vector2(146,-20),release)
-		"publish":
+		"lights_out":
 			var rise:=sin(clampf((age+6)/(last+14),0,1)*PI)
 			roll=9*turn
 			y-=rise*67

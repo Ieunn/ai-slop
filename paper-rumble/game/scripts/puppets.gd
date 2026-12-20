@@ -615,6 +615,9 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 						x+=reach*12
 						sy*=1.0-prep*0.12
 						rear=Vector2(-42,16).lerp(Vector2(18,12),reach)
+						if raw=="rush" and t>m[0]*0.48:
+							mood="panic"
+							angle+=5*sin(t*1.3)
 					elif raw=="dive": angle+=18*reach
 				4:
 					if raw=="skill":
@@ -737,6 +740,35 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 		hand_size=17 if c==3 else 14
 		ground=not clasp.air
 		mood="fight"
+		if clasp.get("toss",false):
+			var phase:float=clasp.phase
+			var peak:=sin(PI*phase)
+			match c:
+				0:
+					if clasp.back and phase>0.55:
+						mood="panic"
+						angle-=25.0*peak
+					elif not clasp.back: y-=21*peak
+				1:
+					mood="happy"
+					angle+=10*sin(phase*TAU*2)
+				2:
+					if clasp.back:
+						mood="happy"
+						angle+=11*peak
+				3:
+					if clasp.back:
+						mood="happy" if phase<0.76 else "fight"
+						sy+=0.07*peak
+					else: angle-=12*peak
+				4:
+					if not clasp.back: mood="panic"
+				6:
+					if clasp.back and not clasp.air:
+						angle+=13*sin(phase*TAU*3)
+						y+=8*sin(phase*TAU*3)
+				7:
+					if clasp.back: mood="happy"
 	if c==7:
 		lean=-7
 		if raw=="dive": far_foot=Vector2(44,83)
@@ -868,14 +900,14 @@ func show(canvas:CanvasItem, c:int, root:Transform2D, action:String="idle", tick
 		var stylus:=torso*trans(fore.x+5,fore.y-4,29+prop_angle)
 		if hands:
 			var aim:float=145 if raw=="rush" else (-88+prep*109+15*reach)
-			if raw=="rise": aim=-143+prep*115
 			if raw in ["dive","trick"]: aim=-41+prep*77
 			if raw=="sa1": aim=-90-33*prep
 			if raw=="sa2": aim=-25+17*sin(beat*PI)
 			if raw=="super": aim=-86+59*cos(beat*PI)-32*prep
 			stylus=torso*trans(fore.x,fore.y,aim-angle)
-		_sprite("stylus",stylus)
-		if raw!="rush" and action not in ["foot","low","sweep"]: trace(stylus,Vector2(0,49),Vector2(0,0))
+		if raw!="rise":
+			_sprite("stylus",stylus)
+			if raw!="rush" and action not in ["foot","low","sweep"]: trace(stylus,Vector2(0,49),Vector2(0,0))
 	if over: _arm(torso,arm_start,fore,fore_bend,hand_size,arm_col)
 	_arm(torso,Vector2(-59,4),rear,rear_bend,hand_size,arm_col)
 	# A sweep extends the leg. Short boots cover the ankle joint.

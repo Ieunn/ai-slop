@@ -8,7 +8,7 @@ import secrets
 import socket
 from dataclasses import dataclass, field
 
-PROTOCOL = b"PAPER-6"
+PROTOCOL = b"PAPER-1.0"
 CODE = re.compile(rb"[0-9]{4,8}")
 FRAME = re.compile(rb"(?:PICK|F|HASH|AGAIN)(?: -?[0-9]{1,16}){1,4}\n")
 HEARTBEAT = re.compile(rb"(?:PING|PONG) [0-9]{1,16}\n")
@@ -180,7 +180,7 @@ class Rooms:
 async def run(host, port):
     rooms = Rooms()
     server = await asyncio.start_server(rooms.accept, host, port, limit=192)
-    print(f"Paper Rumble 4.0 - TCP {host}:{port} - Ctrl+C stops the server", flush=True)
+    print(f"Paper Rumble 1.0 - TCP {host}:{port} - Ctrl+C stops the server", flush=True)
     async with server:
         await server.serve_forever()
 

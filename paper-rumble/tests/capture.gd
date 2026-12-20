@@ -51,7 +51,7 @@ func command_sheet():
 	ink.head("猛男寨",24,42,52,Paint.PAPER,0,6,Paint.INK,2)
 	ink.head("开打！",189,43,52,Paint.GOLD,0,5,Paint.INK,2)
 	ink.head("经典出招表",363,42,51,Paint.PAPER,0,0,Paint.INK,2)
-	ink.txt("CLASSIC   /   4.0",602,46,19,Paint.GOLD)
+	ink.txt("CLASSIC   /   1.0",602,46,19,Paint.GOLD)
 	ink.txt("面朝右",848,44,23,Paint.MINT)
 	ink.arrows(943,44,1,Paint.MINT,10)
 	ink.txt("拳",1001,45,24,Paint.PAPER)
@@ -66,32 +66,40 @@ func command_sheet():
 		var y:=96+(c>>2)*369
 		var hue:=Color(R.ROSTER[c].color)
 		ink.box(x,y,381,355,Color("26213e"))
-		ink.box(x,y,381,79,hue)
-		ink.dots(x,y,381,79,Color(Paint.INK,0.09))
-		ink.quad([x,y+56,x+119,y,x+149,y,x,y+76],Color(Paint.WHITE,0.26))
+		ink.box(x,y,381,70,hue)
+		ink.dots(x,y,381,70,Color(Paint.INK,0.09))
+		ink.quad([x,y+56,x+119,y,x+149,y,x,y+69],Color(Paint.WHITE,0.26))
 		ink.shine(x+24,y+24,9,Paint.PAPER)
 		var size:float=[0.31,0.32,0.258,0.265,0.273,0.304,0.282,0.27][c]
-		ink.portrait(c,x+62,y+77,size,1,"idle",0,{"shadow":true},-4)
-		ink.head(names[c],x+119,y+38,37,Paint.INK,0,0,Paint.INK,2,133)
-		ink.cap(R.ROSTER[c].style,x+260,y+39,104,Paint.INK,Paint.PAPER,36)
+		ink.portrait(c,x+62,y+70,size*0.92,1,"idle",0,{"shadow":true},-4)
+		ink.head(names[c],x+119,y+34,36,Paint.INK,0,0,Paint.INK,2,133)
+		ink.cap(R.ROSTER[c].style,x+260,y+34,104,Paint.INK,Paint.PAPER,36)
 		for j in 8:
 			var action:String=Showcase.LIST[j]
-			var top:=y+80+j*34
+			var top:=y+70+j*31
 			var sa:bool=j>=5
 			var base:=Color("372d4c") if sa else Color("292340")
-			ink.box(x,top,381,34,base.lightened(0.052) if j%2 else base)
+			ink.box(x,top,381,31,base.lightened(0.052) if j%2 else base)
 			if sa:
-				ink.slant(x+10,top+6,39,22,Paint.GOLD,6)
-				ink.head("SA"+str(j-4),x+32,top+17,16,Paint.INK,0.5)
-			else: ink.slant(x+15,top+9,4,16,hue,3)
-			ink.head(R.move_label(c,action),x+(63 if sa else 32),top+16,22,Paint.WHITE,0,0,Paint.INK,0,130 if sa else 156)
-			ink.txt(R.command_text(c,action,false,1),x+366,top+16,21,Paint.GOLD if sa else hue,1.0,0,Paint.INK,170 if sa else 177)
+				ink.slant(x+10,top+5,39,21,Paint.GOLD,6)
+				ink.head("SA"+str(j-4),x+32,top+15,16,Paint.INK,0.5)
+			else: ink.slant(x+15,top+8,4,15,hue,3)
+			ink.head(R.move_label(c,action),x+(63 if sa else 32),top+15,22,Paint.WHITE,0,0,Paint.INK,0,143 if sa else 161)
+			ink.txt(R.command_text(c,action,false,1),x+366,top+15,20,Paint.GOLD if sa else hue,1.0,0,Paint.INK,151 if sa else 167)
+		ink.box(x,y+318,381,34,Color("1f1c36"))
+		var throws:Array=Paint.Throws.NAMES[c]
+		var step:float=375.0/throws.size()
+		for j in throws.size():
+			var left:float=x+8+step*j
+			ink.txt(["前投","后投","空投"][j],left,y+335,15,hue)
+			ink.head(throws[j],left+37,y+335,19,Paint.PAPER,0,0,Paint.INK,0,step-45)
 		ink.box(x,y+352,381,3,hue)
 	ink.cap("F5   看演示",25,862,151,Paint.GOLD,Paint.INK,42)
-	ink.txt("换边时左右反过来",210,862,22,Paint.WHITE)
-	ink.txt("蓄力约半秒",457,862,22,Paint.MINT)
-	ink.txt("两拳或两脚同时按可强化必杀",642,862,22,Paint.WHITE)
-	ink.txt("SA 后的数字是消耗的超杀格数",1013,862,22,Paint.GOLD)
+	ink.txt("换边时左右反过来",200,862,21,Paint.WHITE)
+	ink.txt("蓄力约半秒",405,862,21,Paint.MINT)
+	ink.txt("双拳或双脚强化必杀",560,862,21,Paint.WHITE)
+	ink.txt("轻拳轻脚投，按住后可换边",792,862,21,Paint.GOLD)
+	ink.txt("SA 数字为消耗格数",1098,862,21,Paint.WHITE)
 	ink.txt("C   切换现代",1547,862,22,Paint.PAPER,1.0)
 
 func capture_game():
@@ -103,7 +111,7 @@ func capture_game():
 	var m=match_scene
 	await snap("menu")
 	if request=="title": return
-	if request in ["cinema","throws","systems","finish"]:
+	if request in ["cinema","throws","systems","finish","signatures"]:
 		await new_photos(m)
 		return
 	if request=="guide":
@@ -256,6 +264,33 @@ func _live(m,x:int=0,y:int=0):
 	m.clock+=1.0/60
 
 func new_photos(m):
+	if request=="signatures":
+		for c in [0,2,3,6,7]:
+			m._guide(0)
+			m.guide_index=c
+			m.guide_tab=1
+			m.guide_move=9
+			await snap("list"+str(c))
+			m.nav("esc")
+		for take in [[0,"sa2",2,330],[0,"sa2",8,330],[0,"rise",2,202],[2,"rise",2,201],[2,"sa2",3,597],[2,"sa2",17,578],[2,"super",15,681],[2,"skill",10,605],[3,"sa1",6,512],[3,"rush",-2,458]]:
+			var name_:String=take[1]
+			var s:Dictionary=_new_scene(m,take[0],1,take[3])
+			var p:Dictionary=s.p[0]
+			m.sim._attack(p,name_)
+			var caught:=false
+			for t in 110:
+				_live(m)
+				if s.cut<0 and p.t>=p.m[0]+take[2] and p.a==name_:
+					await snap("play"+str(take[0])+name_+str(take[2]))
+					caught=true
+					break
+			if not caught: push_error("Missed "+str(take))
+		for c in [0,2]:
+			var s:Dictionary=_new_scene(m,c,5)
+			m.sim._attack(s.p[0],"sa2")
+			for t in floori(s.cut_span*0.58): _live(m)
+			await snap("left"+str(c))
+		return
 	if request=="finish":
 		for c in 8:
 			var d:int=[197,194,596,166,230,368,312,451][c]
@@ -304,7 +339,7 @@ func new_photos(m):
 		return
 	if request=="throws":
 		for c in 8:
-			var sheet:=Image.create(4*330,2*277,false,Image.FORMAT_RGB8)
+			var sheet:=Image.create(4*389,2*345,false,Image.FORMAT_RGB8)
 			for side in 2:
 				var s:Dictionary=_new_scene(m,c,(c+3)%8,177)
 				_live(m,R.GRAB|(R.LEFT if side else 0))
@@ -312,7 +347,8 @@ func new_photos(m):
 				for t in 48:
 					_live(m)
 					if not s.grab.is_empty() and s.grab.window==0 and float(s.grab.tick)/s.grab.length>=[0.05,0.36,0.66,0.89][slot]:
-						await collect(sheet,side*4+slot,330,277,Vector2(811,528))
+						await collect(sheet,side*4+slot,389,345,Vector2(831,467))
+						if slot==2: await snap("grip"+str(c)+str(side))
 						slot+=1
 						if slot==4: break
 			sheet.save_png(images_dir.path_join("throws"+str(c)+".png"))

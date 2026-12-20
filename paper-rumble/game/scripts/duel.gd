@@ -356,6 +356,8 @@ func _attack_step(p:Dictionary):
 		if p.a=="sa1" and p.c==1: p.dy=16
 		if p.a=="sa2" and p.c==6: p.dy=16
 		_event("swing",p.i,p.x,p.y,p.a,0,"heavy" if p.a in R.HEAVIES else "")
+	if p.c==0 and p.a=="sa2" and p.t==m[0]+m[13]:
+		_event("swing",p.i,p.x,p.y,p.a,1)
 	if R.ranged(p.c,p.a) and p.fired<m[12] and p.t==m[0]+p.fired*m[13]:
 		Shots.create(p,s.p[1-p.i],s.shots)
 		_event("fire",p.i,p.x,p.y+140,p.a,p.fired)
@@ -611,7 +613,9 @@ func _grabbing():
 		q.x=clampi(int(move_toward(q.x,grip,8)),R.LEFT_WALL,R.RIGHT_WALL)
 		if h.window==0: h.qx=q.x
 		return
-	if Throws.pose(h,p,q): _event("slam",p.i,q.x,6,h.a,1 if h.wait==0 else 0)
+	if Throws.pose(h,p,q):
+		var side:="air" if h.air_toss else ("back" if h.back else "")
+		_event("slam",p.i,q.x,6,h.a,1 if h.wait==0 else 0,side)
 	if h.wait>0: return
 	Throws.finish(h,p,q)
 	s.grab={}
@@ -628,6 +632,7 @@ func _review(h:Dictionary):
 	if s.practice and h.i==0:
 		s.review={"a":h.a,"od":h.od,"status":h.response if h.response!="" else h.grade,
 			"t":s.time,"free":[-1,-1],"adv":999,"damage":0,"type":h.m[10]}
+		if h.a=="throw": s.review.toss=Throws.slot(s.p[h.i])
 
 func _wall(p:Dictionary,q:Dictionary,h:Dictionary):
 	var dizzy:bool=q.burn>0
@@ -739,11 +744,9 @@ func _resolve(h:Dictionary):
 		p.dx=0
 		p.dy=0
 		_act(q,"caught",s.grab.length+s.grab.window)
-		var name_:String=Throws.NAMES[p.c][int(p.back_throw)]
-		if h.air_toss: name_="空投"
-		if h.a!="throw": name_=R.move_label(p.c,h.a)
+		var name_:String=Throws.title(p) if h.a=="throw" else R.move_label(p.c,h.a)
 		_notice(p,name_,38)
-		_event("grab",p.i,h.x,h.y,h.a,0,"back" if p.back_throw else ("command" if h.a!="throw" else "normal"))
+		_event("grab",p.i,h.x,h.y,h.a,0,"air" if h.air_toss else ("back" if p.back_throw else ("command" if h.a!="throw" else "normal")))
 		return
 	_damage(h)
 

@@ -292,8 +292,9 @@ func begin():
 	check(g.playlist==posmod(choice-1,g.Sound.OPTIONS.size()),"music selection")
 	g._pref(5,1)
 	check(g.playlist==choice and g.Sound.song_for(0,1,true)=="tie" and g.Sound.song_for(1,1,true)=="fight1","decider song")
+	check(g.Sound.song_for(0,2,false,true)=="last" and g.Sound.song_for(1,2,false,true)=="fight2","victory song")
 	for i in g.Sound.SCORE.size():
-		check(g.Sound.song_for(i+2,2)==g.Sound.SCORE[i] and g.Sound.song_for(i+2,1,true)==g.Sound.SCORE[i],"fixed track")
+		check(g.Sound.song_for(i+2,2)==g.Sound.SCORE[i] and g.Sound.song_for(i+2,1,true)==g.Sound.SCORE[i] and g.Sound.song_for(i+2,2,false,true)==g.Sound.SCORE[i],"fixed track")
 	tap(g,KEY_RIGHT if before>0 else KEY_LEFT)
 	tap(g,KEY_ESCAPE)
 	tap(g,KEY_ESCAPE)

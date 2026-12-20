@@ -15,8 +15,15 @@ const BACK:=[
 	[23,138,34,188,20,14,132], [20,106,31,280,20,11,130],
 	[21,180,28,260,16,14,126], [21,178,26,278,16,19,127]]
 const NAMES:=[
-	["空接","背身过肩"],["转身换步","反拍换边"],["翻画板","反手落笔"],["举高砸地","背摔"],
-	["拍桌","反手盖章"],["提线","反向牵引"],["抓起急坠","回旋落地"],["甩尾","回头弯"]]
+	["空接","先惊后丢"],["发病小作文","跳楼基"],["棉花糖","贴贴日常"],["包浆","温柔"],
+	["把 P 拿走！","当斩！"],["口住","两边只能活一个"],
+	["多吃烤肠","是是是，对对对","牛郎织女"],["辣条四件套","神 TM 两个只能活一个"]]
+
+static func slot(p:Dictionary) -> int:
+	return 2 if p.c==6 and p.air_throw else int(p.back_throw)
+
+static func title(p:Dictionary) -> String:
+	return NAMES[p.c][slot(p)]
 
 static func begin(p:Dictionary,q:Dictionary,hit:Dictionary) -> Dictionary:
 	var h:Dictionary=hit.duplicate(true)

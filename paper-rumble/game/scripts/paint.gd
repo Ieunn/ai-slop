@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared, resolution-independent pen and lettering for a 1600 × 900 canvas.
 const R=preload("res://scripts/rules.gd")
+const Throws=preload("res://scripts/throws.gd")
 const Puppet=preload("res://scripts/puppets.gd")
 const TITLE=preload("res://fonts/SmileySans-Oblique.ttf")
 const UI=preload("res://fonts/Interface.ttf")

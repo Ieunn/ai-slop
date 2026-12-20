@@ -742,6 +742,7 @@ func _physics_process(_delta:float):
 			else:
 				input.vibrate(0,false,strength*(0.5 if ev.i==(net.seat if mode=="online" else 0) else 1.0))
 	if sim.s.phase=="result":
+		sound.play_music(Sound.song_for(playlist,arena,false,true))
 		cursor=0
 		_screen("result")
 		_next_match()
