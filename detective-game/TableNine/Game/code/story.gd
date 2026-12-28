@@ -465,8 +465,8 @@ func talk_skin():
 			ribbon(Vector2(-46,704),Vector2(957,676),Vector2(274,1028),Vector2(689,434),15,4)
 		elif person=="hero":
 			waves(Vector2(-20,852),Vector2(980,593),Vector2(422,945),Vector2(612,651),RED,17,11)
-	# The white slice is the page edge. The world remains visible on the left.
-	var sh = 84*(1.0-k)
+	# Leave a gutter for the previous line even on the first frame of a cut.
+	var sh = 16*(1.0-k)
 	quad(Vector2(bx+50+sh,0),Vector2(1650,0),Vector2(1650,900),Vector2(bx-16+sh,900),TAR)
 	quad(Vector2(bx+53+sh,0),Vector2(bx+60+sh,0),Vector2(bx+sh,900),Vector2(bx-11+sh,900),c if phantom else MILK)
 	if has_plate("32"):
@@ -476,7 +476,7 @@ func talk_skin():
 		draw_texture_rect_region(border,Rect2(-13,0,29,930),Rect2(0,0,size_b.x*.18,size_b.y),c if phantom else RICE)
 		draw_set_transform(Vector2.ZERO)
 	if phantom:
-		pen(Vector2(bx+43,0),Vector2(bx-12,900),RED,3)
+		pen(Vector2(bx+43+sh,0),Vector2(bx-12+sh,900),RED,3)
 	var x = 953.0
 	var width=553.0
 	var size = [25,28,32][int(quality.font)]
