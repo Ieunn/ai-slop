@@ -86,6 +86,7 @@ func drag(p,q):
 	mouse(p,true)
 	for j in range(8):
 		move(p.lerp(q,(j+1.0)/8))
+		if a.mode in a.CASE_TOOLS:a.case_tick(.016)
 		if a.mode=="fold":
 			a.crease_tick(.016)
 		await frame()
@@ -102,7 +103,7 @@ func fast_read(dest,prefer=[],stop="",capture_id=""):
 	var turns=0
 	while good and a.mode=="talk" and turns<128:
 		turns+=1
-		a.tick_talk(1.75)
+		a.tick_talk(2.45)
 		if stop!="" and a.g.talk==stop:
 			await frame()
 			return
@@ -115,7 +116,9 @@ func fast_read(dest,prefer=[],stop="",capture_id=""):
 						opt=i
 						break
 				if opt>=0:break
-			if opt<0:opt=0
+			if opt<0:
+				check(false,"unexpected choice "+str(a.decisions))
+				return
 			if capture_id!="" and capture_id==a.g.talk:
 				await observe("options_"+capture_id)
 		if opt>=0:
@@ -154,6 +157,8 @@ func save_load():
 	await click("slot.1")
 	if a.modal=="askfile":await click("confirm")
 	if not check(a.modal=="pause","save"):return
+	a.read_slots()
+	if not check(a.seen_slots.has(1),"missing disk save"):return
 	await click("pause.read")
 	await click("slot.1")
 	await click("confirm")
@@ -163,6 +168,7 @@ func save_load():
 	a.msg_time=0.0
 
 func full_pointer():
+	a.simulation_saves=false
 	a.end_instant=true
 	a.quality.pace=true
 	a.quality.font=2
@@ -179,196 +185,145 @@ func full_pointer():
 	await click("habit.nose")
 	await observe("cast")
 	await click("aboard")
-	if not check(a.mode=="rope","cast"):return
-	for i in range(4):
-		await click_pos(Vector2(825,716))
-		a.rope_update(.05)
-	for i in range(18):
-		if a.mode=="rope":a.rope_update(.05)
-	a.tick_talk(.72)
-	await frame()
-	await observe("rescue")
-	if not check(a.g.talk=="rescue","rope"):return
+	if not check(a.mode=="talk" and a.g.talk=="house","cast"):return
 	await save_load()
-	await fast_read("stage",["taste"],"","rescue")
-	await observe("deck")
+	await fast_read("mic")
+	if not good:return
+	await observe("microphone")
+	if variant%2:
+		await click("mic.3")
+	else:
+		await drag(locate("mic.hand"),locate("mic.0"))
+	await fast_read("angle")
+	if not good:return
+	await observe("chair")
+	if variant%2:await click("angle.2")
+	else:await drag(Vector2(622,103),Vector2(294,83))
+	await fast_read("ticket",["guest_yesterday"])
+	if not good:return
+	await click("roll")
+	await click("field")
+	if not check(a.alias_box.has_focus(),"ticket entry"):return
+	a.alias_box.select_all()
+	key(KEY_BACKSPACE)
+	key(KEY_BACKSPACE,false)
+	for ch in "松糕":
+		var e=InputEventKey.new()
+		e.unicode=ch.unicode_at(0)
+		e.device=77
+		e.pressed=true
+		a.get_viewport().push_input(e,true)
+		e.pressed=false
+		a.get_viewport().push_input(e,true)
+	print("CHINESE ",a.alias_box.text," focus ",a.alias_box.has_focus())
+	await frame()
+	key(KEY_ENTER)
+	key(KEY_ENTER,false)
+	await frame()
+	if not check(a.mode=="ticket" and a.alias_box!=null and a.g.tear.is_empty(),"input entered story"):return
+	await observe("new_name")
+	await click("hush" if variant%2 else "name")
+	if not check(a.g.nickname=="松糕","Chinese name"):return
+	await drag(Vector2(890,220),Vector2(939,413))
+	if not check(a.g.tear.size()>4 and not a.valid_half(),"partial tear"):return
+	var edge=a.g.tear.duplicate()
+	await save_load()
+	if not check(PackedFloat64Array(a.g.tear)==PackedFloat64Array(edge),"partial from disk"):return
+	await drag(Vector2(930,399),Vector2(863,650))
+	if not check(a.valid_half(),"tear incomplete"):return
+	edge=a.g.tear.duplicate()
+	await observe("tears")
+	await click("give")
+	await fast_read("stage")
+	if not good:return
+	await observe("first_visit")
+	await travel("guest")
+	await fast_read("matchstub",["know_actor","veil_account","read_test"])
+	if not good:return
+	await drag(locate("stub"),locate("stub")-a.ticket_gap)
+	if not check(a.took_ticket and PackedFloat64Array(a.g.tear)==PackedFloat64Array(edge),"ticket mismatch"):return
+	await save_load()
+	await click("join")
+	await fast_read("stage",["see_me"])
+	if not check(a.test("+request") and a.g.act==2 and a.g.nickname=="松糕","room"):return
 	await click("hud.log")
-	if a.modal!="log":check(false,"where is log");return
+	if not check(a.modal=="log","log"):return
 	await click("back")
 	await click("hud.mind")
-	await observe("table1")
-	await click("card.spoon")
+	await observe("memory")
+	await click("card.stub")
 	await click("origin")
-	if not check(a.excerpt=="spoon" and a.log_text().size()>=3 and a.modal=="log","clue origin"):return
+	if not check(a.excerpt=="stub" and a.log_text().size()>=3 and a.modal=="log","clue origin"):return
 	await observe("quotation")
 	await click("back_quote")
-	if not check(a.modal=="mind" and a.focus_cards==["spoon"],"lost selected card"):return
-	var p=locate("card.spoon")
-	var q=locate("card.line")
-	await drag(p,q)
-	await observe("table2")
-	await click("accept")
-	await fast_read("stage")
-	if not check(a.g.pin.size()==2,"memory not pinned"):return
-	if variant==0:
-		await click("hud.mind")
-		await drag(locate("card.spoon"),locate("card.double"))
-		await click("accept")
-		await fast_read("stage")
-		await travel("bride")
-		await fast_read("stage",["pick_bone"])
-		if not check("bone" in a.g.clues,"second encounter"):return
-		await click("hud.mind")
-		await click("history")
-		await observe("ideas")
-		await click("idea.1")
-		if not check("line" in a.focus_cards and "double" in a.g.pin,"unintended commit"):return
-		await click("accept")
-		await fast_read("stage")
-		if not check("line" in a.g.pin and a.g.ideas.size()==2,"lost idea"):return
-		await save_load()
-		if not check(a.g.quotes.has("bone") and a.g.ideas.size()==2,"lost citations"):return
-	await travel("hall_gate")
-	await fast_read("stage")
-	await observe("hall")
-	await travel("fish")
-	if not check(a.mode=="turn","susan"):return
-	await drag(Vector2(975,487),Vector2(517,418) if variant%2==0 else Vector2(768,676))
-	await save_load()
-	a.turn_update(0.7)
-	await frame()
-	await observe("fish")
-	await click("serve")
-	await fast_read("stage",["palm_script","take_holiday"])
-	if not check(a.g.lost==("bride" if variant%2==0 else "you"),"wrong fish"):return
-	await click("hud.pause")
-	await click("pause.settings")
-	await click("set.hints.1")
-	await click("set.font.2")
+	if not check(a.modal=="mind","lost memory"):return
 	await click("back")
-	await click("pause.resume")
-	await observe("hall2")
-	if variant==3:
-		await travel("cups")
-		await fast_read("cups",["bet_cups"])
-		await observe("three")
-		await click("cup.2")
-		await click("cup.0")
-		await save_load()
-		await click("cup.1")
-		await click("revise.1")
-		await click("cup.0")
-		await observe("arranged")
-		await click("reveal_cup")
-		a.reading_at=1.1
-		await frame()
-		await observe("replied")
-		await click("reveal_cup")
-		await fast_read("stage")
-		if not check(a.flag("cup_witness"),"distinct claim"):return
-	var plan=["arithmetic","switch","location","dive_2","hook","use_lift","look_water","use_tape"]
-	if variant==0 or variant==3:
-		await travel("deck_gate")
-		await fast_read("stage")
-		await travel("sound_gate")
-		await fast_read("stage")
-		await observe("on_set")
-		await travel("spool")
-		await fast_read("tape",plan)
-		await drag(Vector2(633,580),Vector2(802,599))
-		await click("preview")
-		for i in range(157):a.play_tape(.019)
-		await frame()
-		await observe("reel")
-		if not check(a.sample_no==1,"tape"):return
-		await click("keep")
-	elif variant==1:
-		await travel("galley_gate")
-		await fast_read("stage")
-		await travel("cage")
-		await fast_read("lift",plan)
-		await click("dish.2")
-		a.stage_lift=a.lift_aim()
-		await observe("hoist")
-		await click("release")
-	else:
-		await travel("deck_gate")
-		await fast_read("stage")
-		await travel("sea_line")
-		await fast_read("water",plan)
-		await drag(Vector2(423,491),Vector2(763,731))
-		a.water_tick(.7)
-		await frame()
-		await observe("sea")
-		await click("tug")
-	await fast_read("knocks",plan,"","knife_table")
+	await travel("silver")
+	await fast_read("film")
 	if not good:return
-	await click("mute")
-	await click("noisy")
-	await click("noisy")
+	await drag(locate("view.0"),locate("view.1"))
+	if not check(a.film_focus==1,"silver"):return
+	await click("see_shot")
+	await fast_read("stage",["back_hall","delete_print","almost_done"])
+	if not check(a.flag("saw_reflection") and a.g.proof.size()==1,"reflection"):return
 	await save_load()
-	await observe("knocks")
-	await click("ask")
-	await fast_read("stage")
-	if not check(a.flag("readlips"),"ear and eye"):return
-	if variant==3:
-		await travel("monitor")
-	else:
-		await travel(["phone","bell","diving"][variant])
-		await fast_read(["splice","cross","returning"][variant],["take_water","take_radio","take_lift"])
-		await observe("commit_"+str(variant))
-		if variant==1:
-			await click("tip.0")
-		else:
-			await drag(locate("plug"),Vector2(1144,670) if variant==0 else Vector2(777,626))
-		await click("do_test")
-	await fast_read("fold",["mute_room","old_shoes"])
+	await travel("curtain")
+	await fast_read("edit",["showtime","grab_bride","take_table" if variant%2 else "take_screen","resolve_film_a","gown_carry","where_were","ad_lib","last_play","she_stays"])
 	if not good:return
-	await drag(Vector2(360,438),Vector2(758,438))
-	if variant!=1:await click("fold.1")
-	a.crease_tick(.5)
-	await frame()
-	await observe("fold")
-	await click("hold_light")
-	if variant==1:
-		await fast_read("leave",["day_off"],"","proofs")
-		if not good:return
-		await click("day")
-		a.shift_tick(1)
-		await frame()
-		if not check(a.leave_mask()==3,"weak carbon"):return
-		await observe("together")
-		await drag(Vector2(703,412),Vector2(210,413))
-		a.shift_tick(1)
-		await frame()
-		if not check(a.leave_mask()==1,"could not pull carbon"):return
+	await click("claim.1")
+	await drag(locate("aim.0"),locate("aim.2"))
+	await drag(locate("clip"),Vector2(420,600))
+	if not check(a.g.aim=="empty" and a.g.cutline=="late","drag edit"):return
+	await click("audition")
+	for j in 120:a.case_tick(.02)
+	await observe("performance")
+	await save_load()
+	if not check(a.g.aim=="empty" and a.g.cutline=="late","load edit"):return
+	await click("perform")
+	await fast_read("cord")
+	if not good:return
+	await click("string")
+	await click("string")
+	await click("restart")
+	if variant>=2:
+		await click("take_seat")
+		await fast_read("cord",["seat_start"])
+		if not check(a.flag("sitting_in"),"seat switch"):return
+		for t in 68:a.case_tick(.06)
+		if variant==3:
+			for i in 4:await click("string")
+		var when=a.g.chair_seconds
+		var how_many=a.g.pulls
 		await save_load()
-		await observe("apart")
-		await click("night")
-		if not check(a.leave_mask()==2,"second form"):return
-		await click("clear_name")
-		await click("day")
-		await click("file_leave")
-		await fast_read("",["read_he"],"news")
+		if not check(absf(a.g.chair_seconds-when)<.001 and a.g.pulls==how_many,"seat saved"):return
+		await observe("watch")
+		if variant==2:await click("shutter")
+		elif variant==3:
+			for u in 19*30:a.case_tick(1./30.)
+			await frame()
+		await click("rise")
+		var want={2:"seat_still",3:"seat_sworn",4:"seat_early"}[variant]
+		if not check(a.g.talk==want,"own seat"):return
+		await observe("our_photo")
+		await fast_read("gesture",["return_print" if variant==3 else "seat_leave","ask_picture","nobody_knows","story_photo","behind_pay"])
 	else:
-		await fast_read("",["tell_fold","four_stabs" if variant!=3 else "call_blind","read_he"],"news","proofs")
-	await observe("clipping")
-	move(locate("photo.red"))
-	await frame()
-	await observe("glass")
-	await click("photo.red")
-	if variant==1:
-		await click("photo.ear")
-		await click("photo.tape")
-		check(a.flag("saw_ear") and a.flag("saw_tape") and a.g.talk=="news","inspect all details")
+		for i in 3:await click("string")
+		if not check(a.g.pulls==3,"rope pulls"):return
+		if variant==1:await click("string")
+		await click("let_go")
+		await fast_read("gesture",["fetch_her","own_shoe","ask_picture","nobody_knows","story_photo","behind_pay"])
+	if not good:return
+	await click("end.3")
 	await fast_read("finish")
-	if not check(a.g.ending==["tape_c","lift_a","water_a","screen_b"][variant] and a.g.foil==("left" if variant==1 else "both") and a.flag(["paper_witness","he_rest","paper_witness","collected"][variant]) and a.flag("saw_red"),"unexpected ending"):return
-	await observe("news")
+	if not check(a.g.verdict=="portrait" and a.test("+missing"),"verdict"):return
+	await observe("finish")
 	await click("epilogue")
 	if not check(a.modal=="log","post credits log"):return
 	await click("back")
 	await click("credits")
 	if not check(a.mode=="title","credits"):return
+	a.read_slots()
+	await frame()
 	await click("main.continue")
 	check(a.mode=="finish","restore epilogue")
 
@@ -379,7 +334,7 @@ func run(ctx,name):
 	variant=int(name.get_slice("-",1))
 	capture=("-shot" in name)
 	await full_pointer()
-	print("POINTER ",variant," passed=",good," frames=",total," events=",click_no," motion=",motion," screens=",scene_count," trial=",a.g.route," end=",a.g.ending," fold=",a.g.foil)
+	print("POINTER ",variant," passed=",good," frames=",total," clicks=",click_no," motion=",motion," screens=",scene_count," trial=",a.g.route," end=",a.g.ending)
 	if good:
 		await click("rewind")
 		check(a.mode=="talk" and a.g.act==2 and a.decisions.size()>1,"revisit after ending")

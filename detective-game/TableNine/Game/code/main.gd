@@ -1,4 +1,4 @@
-extends "res://code/leave.gd"
+extends "res://code/case.gd"
 
 const PROBE = ["tape","lift","water"]
 const FINAL_TEST = ["cross","splice","returning"]
@@ -56,7 +56,7 @@ func play(id):
 	held=false
 	pressed_id=""
 	match id:
-		"rope","turn":play_game(id)
+		"mic","angle","ticket","matchstub","film","edit","cord","gesture":start_case(id)
 		"fold":begin_fold()
 		"cups":begin_cups()
 		"leave":begin_leave()
@@ -71,6 +71,7 @@ func play(id):
 		_:warn_data("无此动作 "+id)
 
 func on_restore():
+	drop_case()
 	focus_time=0
 	if mode=="talk":
 		seek(true)
@@ -80,17 +81,8 @@ func on_restore():
 		begin_cups(true)
 	elif mode=="leave":
 		begin_leave(true)
-	elif mode=="rope":
-		rope=0
-		rope_t=0
-		hand_hold=false
-		caught_rope=false
-	elif mode=="turn":
-		var i=TABLE_SEATS.find(g.table)
-		spinning=false
-		tray_held=g.table=="cook"
-		angle=0 if i<0 else FISH_DIRECTIONS[i]
-		desired_angle=angle
+	elif mode in CASE_TOOLS:
+		start_case(mode,true)
 	elif mode in PROBE:
 		setup_probe(mode,true)
 	elif mode in FINAL_TEST:
@@ -122,6 +114,8 @@ func _process(dt):
 			swap("error")
 	if not debug_run:
 		cursor=get_global_mouse_position()
+	if alias_box!=null:
+		alias_box.visible=mode=="ticket" and modal==""
 	var d=minf(0.048,dt)
 	time+=d
 	msg_time-=d
@@ -151,8 +145,7 @@ func _process(dt):
 		match mode:
 			"stage":world_time(d)
 			"talk":tick_talk(d)
-			"turn":turn_update(d)
-			"rope":rope_update(d)
+			"mic","angle","ticket","matchstub","film","edit","cord","gesture":case_tick(d)
 			"tape":play_tape(d)
 			"lift":
 				stage_lift=lerpf(stage_lift,lift_aim(),1-exp(-d*10))
@@ -178,13 +171,12 @@ func _process(dt):
 func scene_ink(id,active):
 	match id:
 		"stage","":world(active)
-		"rope":draw_rope(active)
-		"turn":draw_turn(active)
+		"mic","angle","ticket","matchstub","film","edit","cord","gesture":draw_case(id,active)
 		"knocks":draw_knocks(active)
 		"fold":draw_fold(active)
 		"cups":draw_cups(active)
 		"leave":draw_leave(active)
-		"clipping":draw_print()
+		"prologue","borrowed_voice","old_trick","price","chairfall","ledger","torn","fit","selfie","glassbox","below_table","seats","aisle","projection","family","second_print","balcony","playbill":draw_tableau(id)
 		"tape":draw_tape(active)
 		"lift":draw_scale(active)
 		"water":draw_water(active)
@@ -233,7 +225,7 @@ func _draw():
 		var icon_type=Input.CURSOR_ARROW
 		if over_id!="":
 			icon_type=Input.CURSOR_POINTING_HAND
-		if held_card!="" or reel_drag or spinning or big_drag or mouse_setting!="" or move_lens or carbon_grab>=0:
+		if held_card!="" or reel_drag or case_held!="" or big_drag or mouse_setting!="" or move_lens or carbon_grab>=0:
 			icon_type=Input.CURSOR_DRAG
 		elif mode=="stage" and over_id=="" and modal=="":
 			icon_type=Input.CURSOR_ARROW
@@ -247,11 +239,8 @@ func stop_drag():
 	paper_hold=-1
 	held_card=""
 	big_drag=false
-	hand_hold=false
 	move_lens=false
-	if spinning:
-		spinning=false
-		spin_to(roundf(desired_angle/(PI/2))*(PI/2),false)
+	cancel_case_drag()
 	reel_drag=false
 	mouse_setting=""
 	pressed_id=""
@@ -260,6 +249,11 @@ func _input(ev):
 	if not initialized or (debug_run and ev.device!=77):
 		return
 	if ev is InputEventKey:
+		if alias_box!=null and mode=="ticket" and modal=="" and alias_box.has_focus():
+			if ev.pressed and ev.keycode==KEY_ESCAPE:
+				alias_box.release_focus()
+				get_viewport().set_input_as_handled()
+			return
 		if ev.keycode==KEY_SPACE:
 			show_hot=ev.pressed and modal==""
 		if ev.pressed and not ev.echo:
@@ -301,11 +295,12 @@ func pointer_down(p):
 				mouse_setting=pressed_id.get_slice(".",1)
 				slide_setting(p.x)
 		"":
+			if mode in CASE_TOOLS:
+				case_down(pressed_id,p)
+				return
 			match pressed_id:
-				"rescue":pull_once()
 				"fold.0","fold.1":
 					press_paper(int(pressed_id.get_slice(".",1)),p)
-				"rotate":begin_turn(p)
 				"carbon":shift_down()
 				"scrub":
 					reel_drag=true
@@ -336,20 +331,14 @@ func pointer_up(p):
 		mouse_setting=""
 		option_changed()
 		return
-	if spinning:
-		if p.distance_to(HUB)>42:
-			spin_to((p-HUB).angle(),false)
-		spinning=false
-		spin_to(roundf(desired_angle/(PI/2))*(PI/2))
+	if case_held!="" and modal=="":
+		case_release(id,p)
 		return
 	if paper_hold>=0:
 		release_paper(p)
 		return
 	if big_drag:
 		release_test()
-		return
-	if hand_hold:
-		hand_hold=false
 		return
 	if reel_drag:
 		tape_scrub(p.x)
@@ -382,7 +371,7 @@ func dispatch(id,p=Vector2(800,450)):
 		"casting":cast_pick(id)
 		"stage":start_walk(id,p)
 		"talk":handle_talk(id)
-		"turn":click_turn(id)
+		"mic","angle","ticket","matchstub","film","edit","cord","gesture":case_pick(id)
 		"knocks":knock_press(id)
 		"cups":offer_pick(id)
 		"leave":leave_pick(id)
@@ -479,9 +468,8 @@ func keyboard(key):
 					focus_item=traits.lesson.size()
 				elif k.begins_with("habit.") and new_habits.size()==2 and new_lesson!="":
 					focus_item=cast_keys().size()-1
-		"rope":
-			if key==KEY_SPACE or yes:
-				pull_once()
+		"mic","angle","ticket","matchstub","film","edit","cord","gesture":
+			case_key(key,dx,dy,yes)
 		"talk":
 			if decisions.size()>0 and dy!=0:
 				focus_item=wrapi(focus_item+dy,0,decisions.size())
@@ -500,11 +488,6 @@ func keyboard(key):
 				cycle_near(dy)
 			elif yes or key==KEY_E:
 				stage_focus()
-		"turn":
-			if dx or dy:
-				spin_to(desired_angle+(dx+dy)*PI/2)
-			if yes:
-				commit_fish()
 		"knocks":
 			if dx:
 				knock_press("mute" if dx<0 else "noisy")
@@ -552,7 +535,5 @@ func wheel(up):
 	elif modal=="mind":
 		mind_hit("shelf.prev" if up else "shelf.next")
 	elif modal=="":
-		if mode=="turn":
-			spin_to(desired_angle+(-1 if up else 1)*PI/2)
 		if mode=="talk" and up:
 			open_log()

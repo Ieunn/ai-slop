@@ -6,19 +6,20 @@ var audit
 var failed=0
 
 func ready_state():
+	game.drop_case()
 	game.init_state()
 	game.g.lesson="audio"
 	game.g.habits=["nose","drift"]
 	game.g.act=2
-	game.g.room="deck"
-	game.g.x=831
+	game.g.room="hall"
+	game.g.x=662
 	game.g.dir=-1
-	game.g.flags={"in_hall":true,"in_deck":true,"dinner_call":true,"in_galley":true,"in_sound":true,"after_deck":true}
-	game.g.table="groom"
-	game.g.lost="groom"
-	game.g.note="桥那头有人喊新娘已经上船了。那我刚才拽出来的是谁？"
-	game.g.clues=["line","spoon","yellow","double","fish","script","pot","order","knife","phone"]
-	game.g.log=[["n","满叔伸手到后脖子，掏出一个调羹。"],["cook","我能不能先去厨房里说。"],["you","怎么，厨房没鱼？"],["cook","我那儿有刀，整整一排。"],["dir","你今天手怎么这么凉？"],["you","别紧张，贺导。咱们只拍一条。"]]
+	game.g.nickname="郑午"
+	game.g.tear=[0,3,5,1,-8,-11,-18,-26,-25,-17,-12,-18,-12,1,2,7,11,18,14,9,19,22,10,9,1,-6,-4,-14,-17,-2,-5,-2,0]
+	game.g.flags={"met_he":true,"in_hall":true,"in_deck":true,"in_galley":true,"in_sound":true,"guest_written":true}
+	game.g.note="唐俏想知道，何鹭在水里等他的时候，邵白在做什么。七年前的录像还在放。"
+	game.g.clues=["request","four","return","pan","foot","sugar","wait","heel","receipt","stub","tub"]
+	game.g.log=[["he","我从水里拉了三下绳子。那头是谁回了我四下？"],["n","邵白坐了下去。"]]
 	game.g.roll=0
 	game.mode="stage"
 	game.display_base="stage"
@@ -36,6 +37,7 @@ func ready_state():
 	game.pad_help=false
 	game.boot=3.0
 	game.end_instant=true
+	game.simulation_saves=true
 
 func snap(name):
 	var g=game
@@ -51,16 +53,39 @@ func snap(name):
 		var err=target.save_png(path)
 		print("FRAME ",name," ",target.get_size()," ",err)
 
+
+func frame_talk(id,step=0,base="stage"):
+	var a=game
+	a.talk(id,base)
+	for i in step:
+		if a.mode=="talk" and a.decisions.size()==0:a.advance(-1,true)
+	a.tick_talk(10.)
+	a.reveal=9999
+
 func test_frame(id):
 	ready_state()
 	var a=game
 	match id:
+		"sneer","cold","doubt","figure","runner","newho","chef","director","actress","man","audition":
+			var mask={"sneer":"grin","cold":"pale","doubt":"scared","figure":"hero","runner":"you","newho":"he","chef":"cook","director":"dir","actress":"bride","man":"groom","audition":"nose"}[id]
+			a.g.act=2
+			frame_talk("met_groom",1,"prologue" if id!="figure" else "stage")
+			a.g.face=mask
+			a.g.hue=mask
+			a.says.id=mask
+			a.last_face=mask
+			a.previous_face=""
+			a.g.view=[]
+			if mask=="hero":a.display_base="stage"
+			if mask=="nose":a.display_base="seats"
+		"acceptname":
+			a.g.tear=[]
+			a.play("ticket")
+			a.cursor=Vector2(512,763)
 		"title","resume":
 			a.mode="title"
-			if id=="title":
-				a.seen_slots.clear()
-			else:
-				a.seen_slots[0]=a.g
+			a.seen_slots.clear()
+			if id=="resume":a.seen_slots[0]=a.g
 		"casting","blank":
 			a.begin_cast()
 			if id=="casting":
@@ -68,107 +93,125 @@ func test_frame(id):
 				a.new_habits=["nose","drift"]
 		"deck","hall","sound","galley":
 			a.g.room=id
-			if id=="deck":
-				a.g.act=1
-			if id=="sound":
-				a.g.x=618
-			if id=="galley":
-				a.g.x=786
-		"hover":
-			a.g.room="hall"
-			a.g.act=1
-			a.g.x=721
-			a.cursor=Vector2(760,522)
-		"walk":
+			if id=="sound":a.g.x=573
+			if id=="galley":a.g.x=786
+		"walk","walk1","walk2","walk3","walk4","walk5","walk6","walk7","walk8":
+			a.g.room="deck"
 			a.anim_hold=1.0
-			a.walk_beat=0.1
+			a.walk_beat=3.1 if id=="walk" else float(id.substr(4).to_int()-1)+.1
 			a.g.x=656
 			a.g.dir=1
-		"chat","chat2","chat3","chat4","chat5","chat6","chat7":
-			var my_shot=["chat","chat2","chat3","chat4","chat5","chat6","chat7"].find(id)
-			a.g.room=["hall","deck","sound","galley","deck","galley","hall"][my_shot]
-			a.g.act=1 if my_shot==4 else 2
-			a.g.x=[1300,1041,720,719,435,551,518][my_shot]
-			var scene=["groom","dir","lu","cage","coat","cook","tea"][my_shot]
-			a.desired=scene
-			a.arrive()
-			if my_shot==6:
-				a.advance(-1,true)
-			a.tick_talk(2.2)
-			a.cursor=Vector2(-40,-111)
-		"duty0","duty1","duty2","duty3":
+		"mic","angle","reach","rewind":
+			a.play("mic" if id in ["mic","reach"] else "angle")
+			if id=="reach":a.cursor=Vector2(250,310)
+			if id=="rewind":
+				a.pointer_down(Vector2(531,100))
+				a.case_held="reach"
+				a.pressed_id="angle.1"
+				a.drag_start=Vector2(531,100)
+				a.cursor=Vector2(172,103)
+		"firstroam":
+			a.g.x=493
+			a.g.clues=["woman","four","chair","wait"]
+		"cover","intro","haunt","opening","lore","tank","fees","waits":
+			a.g.act=1
+			frame_talk("house",{"cover":0,"intro":2,"haunt":5,"opening":13,"lore":10,"tank":11,"fees":13,"waits":16}[id])
+		"fall","fall2":frame_talk("chair_drop",2 if id=="fall" else 4)
+		"ledger":frame_talk("open_guest",3,"ledger")
+		"fit":frame_talk("stub_match",0,"fit")
+		"selfie":frame_talk("second_call",2,"selfie")
+		"glassbox":frame_talk("double_bride",1)
+		"balcony":frame_talk("balcony",0)
+		"floor":frame_talk("fetch_her",3,"below_table")
+		"hundreds":frame_talk("end_ticket",4,"fit")
+		"gown":frame_talk("gown_carry",1,"glassbox")
+		"family":frame_talk("cord_final",14,"family")
+		"filled":frame_talk("story_photo",2,"family")
+		"tornpaper":frame_talk("torn",0,"torn")
+		"oldpaper":frame_talk("fit_stub",0,"fit")
+		"playbill":frame_talk("balcony",7,"playbill")
+		"chat","portrait","thought":
+			if id=="chat":
+				a.look_here=Vector2(373,581)
+				frame_talk("bride_speak",3)
+			elif id=="portrait":frame_talk("met_groom",3)
+			else:frame_talk("parliament",1)
+		"ticket","tear","torn","matchstub","matched","film","view","cord","edit","done","gesture":
+			if id in ["ticket","tear","torn"]:
+				a.g.tear=[]
+				a.play("ticket")
+				if id!="ticket":a.commit_alias(true)
+				if id=="tear":a.tear_to(Vector2(941,410))
+				if id=="torn":a.tear_rest()
+			else:
+				a.play({"matched":"matchstub","view":"film","done":"edit"}.get(id,id))
+				if id=="matched":a.dock_ticket()
+				if id=="view":a.select_shot(1)
+				if id=="cord":
+					for i in 3:a.tug_once()
+				if id=="done":
+					a.set_claim(0)
+					a.set_spot(1)
+					a.set_time(1)
+		"chair_choice","seat_zero","seat_live","seat_chime","seat_absent","seat_double","seat_seated","seat_mine":
 			a.g.act=3
-			a.g.room="hall"
-			a.begin_leave()
-			var which=int(id[-1])
-			if which==1:a.move_carbon(false)
-			if which>0:a.leave_pick("night" if which==2 else "day")
-			a.shift_tick(1)
-		"clip":
-			a.g.room="hall"
-			a.talk("obituary","stage")
-			a.advance(-1,true)
-			a.tick_talk(3.7)
-		"cup0","cup1","cup2","cup3","cup4","cup5":
-			a.g.room="hall"
-			a.g.stance="kin" if id!="cup5" else "work"
+			if id=="chair_choice":a.play("cord")
+			else:
+				a.g.flags.sitting_in=true
+				a.play("cord")
+				if id in ["seat_zero","seat_live","seat_chime"]:
+					a.case_tick({"seat_zero":0.,"seat_live":12.15,"seat_chime":19.}[id])
+					if id=="seat_live":a.tug_once()
+				else:
+					a.case_tick(7.)
+					if id=="seat_seated":
+						for k in 4:a.tug_once()
+					if id!="seat_absent":a.case_tick(19.)
+					a.close_chair()
+					for k in 12:
+						if a.display_base=="second_print" or not a.decisions.is_empty():break
+						a.advance(-1,true)
+					a.reveal=10000
+		"cups","cupend":
+			a.g.opponent="kin"
 			a.begin_cups()
-			var step=int(id[-1])
-			for i in range(mini(step,3)):
-				a.cup_select(i)
-			if step>=4:
+			if id=="cupend":
+				for i in 3:a.cup_select(i)
 				a.cup_reply()
 			a.reading_at=1.55
-			a.cursor=Vector2(1249,492)
-		"knocks","fold","folded","flap":
-			if id=="knocks":
-				a.play("knocks")
-				a.g.other.ring=3
-				a.g.other.silent=2
-			else:
-				a.play("fold")
-				if id!="fold":
-					a.g.other.creased=[1.,1. if id=="folded" else 0.]
-					a.crease_tick(1)
-		"move":
-			a.play("water")
-			a.point_lens(Vector2(776,685))
-			a.water_tick(1.0)
-		"low","water","tape","turn","rope","lift","cross","splice","returning","bin","snip","ring":
-			var s={"low":"lift","bin":"cross","snip":"splice","ring":"returning"}.get(id,id)
+		"knocks","fold","leave","folded","move","water","tape","listen","lift","cross","splice","returning":
+			var s={"move":"water","folded":"fold","listen":"tape"}.get(id,id)
 			a.g.route={"splice":"tape","cross":"lift","returning":"water"}.get(s,"tape")
 			a.play(s)
-			if id=="low":
-				a.add_ware(1)
-				a.stage_lift=a.lift_aim()
-			if id=="rope":
-				a.rope_t=4.4
-			if id in ["bin","snip","ring"]:
-				a.test_item(0)
-		"mind","mind2":
+			if id=="move":
+				a.point_lens(Vector2(776,685))
+				a.water_tick(1.0)
+			if id=="folded":
+				a.g.other.creased=[1.,1.]
+				a.crease_tick(1.)
+			if id in ["splice","cross","returning"]:a.test_item(0)
+			if id=="listen":
+				a.tape_scrub(802.)
+				a.preview_tape()
+				for i in 260:a.play_tape(.01)
+		"mind","link","archive":
 			a.open_mind()
-			a.mind_t=1.0
-			if id=="mind2":
-				a.focus_cards=["knife","phone"]
+			a.mind_t=1
+			if id=="link":
+				a.focus_cards=["receipt","stub"]
 				a.update_link()
+			if id=="archive":
+				a.g.ideas=[["pan","heel"],["receipt","stub"]]
+				a.past_ideas=true
 		"pause","settings","files","help","log":
 			a.modal=id
 			a.seen_slots[0]=a.g
 		"finish":
-			a.g.ending="water_c"
+			a.g.ending="mic"
+			a.g.act=4
 			a.mode="finish"
 		_:
-			var sp=id
-			a.mode="talk"
-			a.g.room="hall"
-			if id=="he":
-				a.g.room="galley"
-			a.g.log.append([sp,""])
-			a.enter_speech(["line","",sp,"小祝，别忙着往上拉。你低头看一眼，她那只手牵着谁？她为什么一直不肯松手？"],true)
-			a.beat_age=1
-			a.face_age=1
-			a.reveal=200
-			a.decisions=[["先把人拉上来。",""],["我抓着绳子，探出头去看看。",""],["「你先告诉我，你怎么会在这儿？」",""]]
+			a.warn_data("Unknown frame "+id)
 	await snap(id)
 
 func run(ctx,request,where):
@@ -176,6 +219,7 @@ func run(ctx,request,where):
 	destination=where
 	if not where.is_empty():
 		DirAccess.make_dir_recursive_absolute(where)
+	ctx.simulation_saves=true
 	print("READY ",game.nodes.size()," ",game.warnings)
 	if request.begins_with("frames-"):
 		for t in request.trim_prefix("frames-").split(","):
@@ -194,6 +238,12 @@ func run(ctx,request,where):
 	if not ctx.warnings.is_empty():
 		print("CONTENT PROBLEMS ",ctx.warnings)
 		failed+=ctx.warnings.size()
+	if not game.plate_index.is_empty():
+		var unused=[]
+		for k in game.plate_index:
+			if k not in game.plate_usage and game.plate_index[k].begins_with("private_"):unused.append(k)
+		print("ALTERNATES ",game.plate_index.size()," walk=",game.private_walk," unused=",unused)
 	print("CLOSED ",request," result=",failed)
 	ctx.sim=null
-	ctx.get_tree().quit(mini(failed,1))
+	ctx.simulation_saves=true
+	ctx.quit_game(mini(failed,1))

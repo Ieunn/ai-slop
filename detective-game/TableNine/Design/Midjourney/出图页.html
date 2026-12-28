@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';img-src blob: data:;connect-src 'none';form-action 'none';base-uri 'none';object-src 'none'">
+<title>死者免票　｜　私稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 'Microsoft YaHei UI',sans-serif;background:#f8f1df;color:#191824}header,main,footer{max-width:1180px;margin:0 auto;padding:26px 5vw 8px}h1{font:900 48px/1.1 KaiTi,serif;margin:12px 0 14px;letter-spacing:.04em}h1 b{color:#be281a;font:600 18px/1.2 'Microsoft YaHei UI';margin-left:22px;display:inline-block;transform:rotate(-6deg);border:2px solid;padding:6px}header p{max-width:52em;margin:6px 0}small, .dim{color:#635a54}nav{position:sticky;top:0;background:#191824;color:white;z-index:3;margin:15px 0 0}#filters{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;padding:8px 5vw;align-items:center;gap:12px}button{background:#191824;color:#fff9e8;border:1px solid #191824;cursor:pointer;padding:9px 15px;font:inherit;font-weight:bold;white-space:nowrap;}button:hover,button:focus-visible,.current{background:#bb291b;color:#fff}strong{color:#ad2116} article{display:grid;grid-template-columns:minmax(170px,23%) 1fr;gap:22px;padding:22px 0 28px;border-top:2px solid #191824}article:first-child{border:0}h2{font-size:25px;line-height:1.24;margin:2px 0 10px}u{text-decoration:none;font:italic bold 38px/1 Georgia;color:#be281a;display:block;margin-bottom:8px}.guide{margin:2px 0 12px;max-width:54em;line-height:1.65}.copy{background:#ba281b;border-color:#ba281b}textarea{width:100%;height:auto;resize:none;border:1px solid #b9afa0;border-left:3px solid #191824;background:#fffdf6;color:#2a2531;font:16px/1.46 'Segoe UI',sans-serif;display:block;padding:12px;margin-bottom:13px}label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}input{accent-color:#bc2417;width:18px;height:18px}div.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.copynote{color:#185c48;font-weight:600}.working{display:flex;align-items:center;gap:12px;flex-wrap:wrap}footer{padding-bottom:3em;font-size:15px}.tag{font:700 13px/1.8 Consolas;color:#91482d;letter-spacing:.09em}#count{margin-left:auto;font:600 16px Consolas;white-space:nowrap}.file{display:block;color:#4e4a4a;margin-top:5px;word-break:break-all}#wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;padding:16px 0}figure{margin:0;text-align:center}img{width:100%;max-height:330px;object-fit:contain;display:block;filter:inherit}.mono img{filter:grayscale(1)}.mono figcaption{visibility:hidden}details{margin:14px 0}summary{cursor:pointer;font-weight:bold}kbd,code{font:600 14px Consolas;background:#ede4cf;padding:2px 5px}@media(max-width:780px){article{grid-template-columns:1fr;gap:4px}h1{font-size:38px}u{display:inline-block;font-size:28px;margin-right:12px}h2{display:inline-block}#filters{gap:2px;padding:6px 3vw}#filters button{padding:5px 8px;font-size:14px}button{padding:7px 9px}body{font-size:15px}textarea{font-size:15px}}
+</style>
+<header>
+<div class="tag">TABLE NINE &nbsp; · &nbsp; ADMIT ONE</div>
+<h1>死者免票<b>私稿</b></h1><p><a href="剪贴间.html" style="color:inherit;text-decoration-thickness:2px;text-underline-offset:5px">进剪贴间，预览并导出游戏替换包 ↗</a></p>
+<p><strong>先在网页 Create 确认 Stealth 已开启。</strong> 这需要 Pro 或 Mega。看不到或无法确认时请停在这里。不要在共享频道提交。每条末尾都保留 <code>--stealth</code>。</p>
+<p>先试 01、03、05 和 09。把脸上的发型、首饰和颜色遮住，三个人还分得出来，再往下做。每条单独复制，一次只选一张满意的原图。不要拼成四宫格。</p>
+<p class="dim">选定的原图在本地按编号保存，例如 01.png。备选可命名为 03-a.png。在剪贴间里选定要保留的版本。勿把私稿放进公开仓库。此页不联网，不读取账号状态，不替你提交。</p>
+<details><summary>人物参考、场景构图和单独补图</summary>
+<p>每换一个人都先清掉上一个人的人物参考。选 02 时可以把 01 设为 Omni Reference。其他人的脸先独立画。画同一人的全身、动作、表情时才把各自那张放到人物参考位。V7 可以使用这种参考。想让笔触一致，优先拿没有脸的 09 作 Style Reference。注意不要沿用会把脸画得很像的个人风格设置。</p>
+<p>场景要给人物留地。器物和立绘要能完整剪出来。标题、手写台词和线索由游戏排。多件道具若画在一起，尽量挑彼此隔得开的版本。42 至 64 对应《死者免票》专用镜头。w1 至 w8 是逐帧补画选项。复选框只在本机记录你的勾选。</p>
+</details>
+<details><summary>把几张候选图摆在一起看看</summary><p>选本机文件后，可以先看去色校样。刷新页面就会清空预览。</p><div class="working"><button id="pick">选择候选图</button><input type="file" hidden multiple id="files" accept="image/png,image/jpeg,image/webp"><label><input type="checkbox" id="mono">去色，遮住名字</label></div><div id="wall"></div></details>
+</header>
+<nav><div id="filters"></div></nav><main id="deck"></main><footer>提示词随项目发布。此页不会上传你的原画、校样或选片进度。「已选」只是一枚铅笔记号，不代表游戏已导入或官网任务已转为私密。</footer>
+<script>
+'use strict';
+const sets={
+ "人像": [
+  [
+   "01",
+   "祝好",
+   "主角半身像，封面和内心",
+   "瞥向左下，抬一边眉毛。脸不用对称。留出头顶和两侧肩线。",
+   "One striking young adult Cantonese woman, slim and androgynous, gothic street magician poise, twisting at the waist to look down over her shoulder toward the left, amused at a lie she has just caught. Short windblown black bob with two flicked points by the ear, choppy fringe, low heavy eyelids, one sharply raised brow, crooked dark plum lips, tiny beauty mark under her left eye. Loose black suit, bone white raised collar, narrow vermilion tie. Waist-up with clear white margins around hair and shoulders. Hand-drawn American indie comic with Japanese cartoon acting, lively brush pen on paper, broken tapered black contours, thin dry-brush flyaways, a few scratchy nib lines, decisive pools of black, flat lavender shadows, sparse red, unprinted white background --ar 4:5 --v 7 --raw --s 150 --no lettering, border, gradient, gloss, 3d --stealth"
+  ],
+  [
+   "02",
+   "小祝",
+   "剧务，开场和对话",
+   "延续 01 的左眼小痣、两绺翘起的鬓发和鼻尖。换成滑下来的大眼镜，镜腿一边缠胶布。笑的时候想藏一藏。",
+   "A young adult Cantonese woman working as the film crew runner. Tucked chin, shoulders up to her ears, a catlike sidelong look over slipping oversized round black glasses. Freckled cheeks, two flicks of short black hair beside the ears, long unruly fringe almost covering eyebrows. Tiny mole under left eye. Bulky bone white work jacket, skinny red tie, black headphones on neck. Shy half-smile. One waist-up figure facing right, all hair and both shoulders inside frame, flat lilac shadows. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "03",
+   "唐俏",
+   "婚宴替身，开场便装下穿婚纱",
+   "01 的颧骨尖，03 的脸要宽，眼尾垂下去，一笑只有一边有酒窝。抓一把腰侧的裙子，试着够后背。她现在身上是干的。",
+   "A Cantonese wedding double aged thirty, a soft round face with full apple cheeks, downturned wide-set eyes, compact upturned nose, one deep dimple, bitten vermilion lower lip. Eyes rolling to her right, corner of her mouth open mid joke. Imperfect short black finger waves, one red camellia pin, short white veil, scalloped ivory wedding dress. One shoulder cocked, reaching behind for a zipper that is just out of reach. One waist-up portrait with air around hair and shoulders. Ivory, red, blue-grey shadow. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "04",
+   "邵白",
+   "新郎",
+   "长脸、弯鼻、招风耳。想撑住笑，眼睛却一直往旁边看。",
+   "Lanky thirty-something Cantonese groom in a midnight tuxedo, small red boutonniere. Very long face, protruding ears, long convex nose, apologetic deep-set eyes, receding wavy bleached white hair brushed back. His crooked polite smile has gone flat on one side. Leaning sideways to see past someone on the left. One man, waist up, white margins around his silhouette. Flat cobalt blue and jet black. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "05",
+   "何鹭",
+   "死者，观众席",
+   "把 03 和 05 的头发遮住，唐俏脸更圆，何鹭脸宽在颧骨，笑时能看见缺角的门牙。她在等回复，没扮鬼。",
+   "One athletic Cantonese bride in the audience in her late twenties grinning impatiently to the right. Suntanned angular diamond face, strong high cheekbones, broad flat nose, exceptionally wide grin showing one chipped upper front tooth. Square white plaster on one cheek. A single long heavy black braid over her shoulder, unzipped canary yellow raincoat with hood down over a black striped sailor shirt, a brown paper bag of roast chestnuts at the crook of her elbow. Waist-up with margin around silhouette. Black, ochre, yellow. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "06",
+   "陆岑",
+   "录音师",
+   "平眉、下颌宽、眼皮肿、压着火气。身上别出现祝好的衣服或何鹭的辫子。",
+   "A Cantonese location sound recordist, woman aged 36. Squared lower jaw, compact face, heavy straight eyebrows, puffy tired monolids and a broad nose bridge. Bright tomato-red cropped curls and shaved sides. One large earphone pressed to her ear, coiled cable, black work vest over pale blue t-shirt. Leaning in leftward, eyes narrowed, deeply unimpressed while listening. One waist-up figure with space around head and arms. Red and pale cyan. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "07",
+   "满叔",
+   "酒楼师傅",
+   "有分量的脖颈、八字胡、笑眼。看见有人把自己的刀当成了道具。",
+   "A burly Cantonese seafood chef around sixty, prominent jowls, barrel neck, enormous rounded nose, tiny smiling eyes under heavy lids, graying bald crown and a drooping two-stroke moustache. He has just stopped laughing and is turning to his right to scold a regular. White short-sleeve cook jacket, dark green apron, yellow tea towel on shoulder. One waist-up silhouette, spare space all around his head and shoulders. Black and moss green. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "08",
+   "贺绣",
+   "导演",
+   "削长脸、瘦鼻、细眉、法令纹。她让别人等她补完口红。",
+   "A very poised Cantonese woman film director in her late fifties. Narrow wedge face, fine arching eyebrows, deep smile folds, long elegant bony nose, thin precisely painted crimson lips. Thick silver streak in sculptural black hair rolled up in a high twist. Narrow spectacles on a neck cord, severe black mandarin collar jacket. Head tipped back slightly, looking past the viewer to the left, interrupted mid command. One waist-up portrait, space around her silhouette. Ink black, warm grey, vermilion. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 145 --no text, lettering, border, gradients, 3d, airbrush, beauty filter, gloss --stealth"
+  ]
+ ],
+ "场景": [
+  [
+   "09",
+   "后甲板",
+   "横向探索、封面底景",
+   "最左是上楼的铁梯，右边的门通宴会厅。中间站人。让一轮低低的太阳和一片黑色楼群把空间撑起来。",
+   "Wide side view from the rear deck of a moored floating Cantonese restaurant, old Hong Kong harbor. A black iron staircase cut off by the far LEFT edge, cream cabin with one open black door at the far RIGHT. A single crooked rail low across the harbor. Huge off-center pale sun, black tenement roofs cut into a flat vermilion sky, two sagging wires. Bottom quarter is one continuous empty plank floor for walking. Lopsided and human, a gull's scratch. Hand drawn American alternative comic interior panel, large planes of one flat color, spare uneven brush contours and broad quiet negative space, unruly tapered brushwork, crisp negative spaces, few sparse dry nib marks, only a few tiny sharp nib accents. Stage extends edge to edge. --ar 16:9 --v 7 --raw --s 135 --no people, text, letters, border, screen interface, photorealism, glow, gradient, 3d --stealth"
+  ],
+  [
+   "10",
+   "宴会厅",
+   "九号桌，放婚礼录像",
+   "桌前留空地，中央转盘只留椭圆。游戏会加银壶、礼金簿、倒扣的杯子和左侧幕。别把它们再画在底图里。",
+   "Wide frontal stage in an old Cantonese wedding restaurant inside a ferry. A single broad round table with a bare lazy susan, front edge ellipse slightly below the image center. Empty chair facing away. Huge cropped paper lantern at top center, tiny round brass porthole to its right. Far left and far right two deep black curtained exits. One whole strip of empty floor across bottom quarter. Black shadows engulf yellow gold wallpaper, two vermilion tufts. Simple and bold, quietly festive. Hand drawn American alternative comic interior panel, large planes of one flat color, spare uneven brush contours and broad quiet negative space, unruly tapered brushwork, crisp negative spaces, few sparse dry nib marks, only a few tiny sharp nib accents. Stage extends edge to edge. --ar 16:9 --v 7 --raw --s 135 --no people, text, letters, border, screen interface, photorealism, glow, gradient, 3d --stealth"
+  ],
+  [
+   "11",
+   "后厨",
+   "厨房、传菜梯",
+   "左边有锅，中央偏右有个方洞，右边是圆窗和门帘。台面下方要能走人。",
+   "Wide straight-on side-scroll stage, tiny galley inside a Cantonese restaurant ship after service. Tall black doorway at extreme left, stock pot sending up ONE looping trail of white steam above the left stove. A square dumbwaiter hatch just right of center, small porthole further right, white curtain at far right. Long counter at waist height, clear unbroken floor across bottom quarter. Luminous chartreuse wall, ink black overhang and porcelain white. A single slash of hot yellow. Hand drawn American alternative comic interior panel, large planes of one flat color, spare uneven brush contours and broad quiet negative space, unruly tapered brushwork, crisp negative spaces, few sparse dry nib marks, only a few tiny sharp nib accents. Stage extends edge to edge. --ar 16:9 --v 7 --raw --s 135 --no people, text, letters, border, screen interface, photorealism, glow, gradient, 3d --stealth"
+  ],
+  [
+   "12",
+   "录音间",
+   "电话、磁带",
+   "左端能进出。开盘机在左三分之一，屏幕和电话在右边。青色留白让一根黑线绕过地板。",
+   "Wide straight front elevation of an improvised analog recording booth on an old ferry. A doorway at far left. Two giant reels of an open reel tape recorder left of center, a low mixing desk in the middle, a single black CRT monitor with blank screen on the right and a tiny vivid red telephone at the right edge. A headphone cable loops down. Long empty strip of floor below, nobody here. Pale turquoise and dense black shadow, a spare lonely red accent. Hand drawn American alternative comic interior panel, large planes of one flat color, spare uneven brush contours and broad quiet negative space, unruly tapered brushwork, crisp negative spaces, few sparse dry nib marks, only a few tiny sharp nib accents. Stage extends edge to edge. --ar 16:9 --v 7 --raw --s 135 --no people, text, letters, border, screen interface, photorealism, glow, gradient, 3d --stealth"
+  ],
+  [
+   "13",
+   "海底的婚宴",
+   "水下调查、散场",
+   "沿用 10 的桌子造型。斜着从上方看，水流往上带起了桌布和头纱。光只落在几处。",
+   "Looking down from an impossible balcony into a submerged Chinese wedding banquet. A single round banquet table centered seen from above and slightly sideways, five empty chairs, one of them overturned. A white veil drifts upward at upper left into a stream of round air bubbles. Deep ultramarine blue field, one enormous black shadow, knife-edge white ripples, a tiny single vermilion thread curling off to the right. Unsettling, oddly ordinary. Large fields of silence. Hand drawn American alternative comic interior panel, large planes of one flat color, spare uneven brush contours and broad quiet negative space, unruly tapered brushwork, crisp negative spaces, few sparse dry nib marks, only a few tiny sharp nib accents. Stage extends edge to edge. --ar 16:9 --v 7 --raw --s 135 --no people, text, letters, border, screen interface, photorealism, glow, gradient, 3d --stealth"
+  ]
+ ],
+ "全身": [
+  [
+   "14",
+   "小祝 · 全身",
+   "对应 02 的站姿",
+   "用 02 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a slim adult film runner with a hunched catlike stance, tousled black short bob and long fringe, big round glasses, freckles, black headphones at collar, ivory oversized work jacket, thin red tie, high waisted wide black trousers and cream sneakers. Holding a roll of red tape awkwardly at her hip. Weight on her back foot, chin forward. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "15",
+   "唐俏 · 全身",
+   "对应 03 的站姿",
+   "用 03 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a Cantonese bride with a round face, short finger waves and single red camellia, holding a bunched up ivory wedding dress a little off the ground, worn white pumps visible. Shoulders drawn up, leaning to ask a favor, short veil pinned behind one ear. One wrist behind her back. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "16",
+   "邵白 · 全身",
+   "对应 04 的站姿",
+   "用 04 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a tall bony groom with a long face, big ears and slicked-back bleached white hair, black tuxedo and vermilion boutonniere, long straight legs. He is tugging awkwardly at his collar, leaning away from the viewer, knees slightly bent. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "17",
+   "何鹭 · 全身",
+   "对应 05 的站姿",
+   "用 05 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a strong young ferry woman in canary yellow raincoat over a striped top, black shorts, black knee high rain boots. An exceptionally long single black braid dangling down the front, a square white patch on her cheek. Whistle. Both hands in pockets, legs planted wide, impatient grin. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "18",
+   "陆岑 · 全身",
+   "对应 06 的站姿",
+   "用 06 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a square-jawed wiry middle-aged woman with close-cropped curly red hair, large studio headphones, black utility vest, seafoam t-shirt, charcoal cropped work pants and flat trainers. Stooping slightly to listen to a small portable field recorder on her belt, one finger on earcup. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "19",
+   "满叔 · 全身",
+   "对应 07 的站姿",
+   "用 07 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a short and stout older Cantonese cook with sparse gray hair, broad nose, jowls, drooping moustache, white cook jacket, dark olive apron and black rubber clogs, wiping a plate with a yellow towel, one shoulder raised, belly thrust forward. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "20",
+   "贺绣 · 全身",
+   "对应 08 的站姿",
+   "用 08 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a tall unsmiling woman film director in her late 50s, long face, elegant sharp hooked nose, black high twisted bun streaked silver. Long black mandarin collar jacket, crimson cuffs, narrow slacks and kitten heels. One elbow cradled in her palm, rolled script in other hand, head high. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ],
+  [
+   "21",
+   "祝好 · 全身",
+   "对应 01 的站姿",
+   "用 01 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。",
+   "Single full length standing figure of a sleek androgynous young woman detective with a short ruffled jet black bob, hooded eyes and dark plum lipstick, bone white high collar, red necktie, fitted black suit, long loose black slacks and polished oxfords. Sly and relaxed, chin tilted down, hands in pockets, one knee bent, leaning toward an unseen mark. Three-quarter view facing right. Visible soles and headroom. Isolated with white space on all sides. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 120 --no scenery, floor, ground shadow, text, panel, 3d, airbrush, beauty filter, gloss --stealth"
+  ]
+ ],
+ "动作": [
+  [
+   "22",
+   "小祝 · 跨步",
+   "行走 1 至 4",
+   "用 02 或 14 作人物参考。每人都朝右，第一幅右脚在前，第四幅左脚即将落地。若人数不准或重叠，请用后面的单帧词。",
+   "A traditional animator's walk cycle key pose line-up, exactly FOUR full body side profiles spaced evenly side by side on one baseline. Same adult woman walks right in EVERY pose. right heel lands far forward and left heel raised behind / weight sinks onto right leg / left foot swings past planted right foot / rising up as left knee leads forward. Black messy bob, big round black glasses, ivory work jacket, small red tie, black headphones at neck, baggy black pants, white sneakers. Consistent size, opposing arm swing, visible space around each silhouette. Black brush line and flat colors, American indie comic character acting, pure white paper. --ar 3:1 --v 7 --raw --s 65 --no labels, frame, text, ground shadows, floor --stealth"
+  ],
+  [
+   "23",
+   "小祝 · 换脚",
+   "行走 5 至 8",
+   "同样保持朝右，左脚在前，依次接下一步。不要让她跑起来。",
+   "A traditional animator's walk cycle key pose line-up, exactly FOUR full body side profiles spaced evenly side by side on one baseline. Same adult woman walks right in EVERY pose. left heel lands far forward and right heel raised behind / weight sinks onto left leg / right foot swings past planted left foot / rising up as right knee leads forward. Black messy bob, big round black glasses, ivory work jacket, small red tie, black headphones at neck, baggy black pants, white sneakers. Consistent size, opposing arm swing, visible space around each silhouette. Black brush line and flat colors, American indie comic character acting, pure white paper. --ar 3:1 --v 7 --raw --s 65 --no labels, frame, text, ground shadows, floor --stealth"
+  ]
+ ],
+ "物件": [
+  [
+   "24",
+   "有线话筒",
+   "手递话筒",
+   "直立，网头在上。线从插头由程序接出。缩小仍能看出中间是开关。",
+   "One upright battered dark blue handheld stage microphone. A big round mesh head with an offset crosshatch, a tiny gold glint, a rectangular vermilion on-off switch in the middle of a tapered black shaft, exposed cable socket at bottom, no cable. Straight on, vertical, centered. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 1:2 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "25",
+   "老藤椅",
+   "投影里的一层",
+   "朝左，前腿在左，椅背在右。独立于 29，倒带要能单独搬走。",
+   "A single old blue bamboo and rattan armchair in left-facing side profile. An oval bent cane back rises at the RIGHT, long seat projects to the LEFT. Two thin armrests, clear gaps and four angled feet. Indigo, pale blue and black. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 5:4 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "26",
+   "茶具",
+   "杯、碗、壶",
+   "杯、碗、银壶，左右不要换，三件中间留白。壶身要有一块不画纹样的亮面，能容下桌底的倒影。",
+   "Three separate Cantonese banquet objects in ONE horizontal row, side view. Far left one small handleless tall porcelain teacup with a cobalt stripe. Center one broad open soup bowl. Far right one round silver teapot with arching handle and curved spout. Isolated with generous white gaps and edges, cobalt and cold pale grey ink. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 3:1 --v 7 --raw --s 110 --no lettering, border, captions, gradients, photorealism, 3d --stealth"
+  ],
+  [
+   "27",
+   "桌边和耳机",
+   "调羹、红绳、耳机",
+   "三个道具之间留出一指宽。勺尖朝左，绳子打个圈，耳机上缠一小片纸胶带。",
+   "Three isolated props evenly spaced in ONE horizontal row. Left: Chinese white porcelain soup spoon tilted diagonally holding a drop of dark red vinegar. Center: a thick vermilion rescue rope coiled with a large loose loop. Right: old over-ear black studio headphones with a red tape patch on the wire. White space between all three. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 3:1 --v 7 --raw --s 110 --no lettering, border, captions, gradients, photorealism, 3d --stealth"
+  ],
+  [
+   "28",
+   "反扣的杯子",
+   "三杯试探",
+   "杯口在下，底在上，杯身留白。梅花、鱼、月牙由游戏添加，避免图案和选择打架。",
+   "One upside down Chinese porcelain teacup seen slightly from above, small foot ring pointing up and wider rim flush on ground. Handleless, smooth blank cream body, two uneven ultramarine bands on rim, black shadow shape on left side. Large unmarked area across front. Full isolated silhouette with whitespace. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 1:1 --v 7 --raw --s 110 --no lettering, border, captions, gradients, photorealism, 3d --stealth"
+  ],
+  [
+   "29",
+   "邵白 · 悬空",
+   "录像在动，人没动",
+   "人物参考 04。身子朝左，屁股落在空中，膝盖弯到九十度。整张画里不要有椅子。",
+   "One lanky Cantonese stage magician with receding bleached forelock, long convex nose, protruding ears, black dinner suit and red carnation. Full figure left-facing profile, caught sitting on an INVISIBLE chair, spine slightly leaning back, elbows propped in midair, knees bent, one black dress shoe tilted up. A look of polite surprise. Feet and entire seat of trousers visible, absolutely empty space under him. White paper cutout. Japanese cartoon acting in a hand-drawn American indie comic, flat spot color, dry broken brush pen edges, solid black shapes, a few wiry construction marks. Isolated on pure white paper, entire silhouette within the page. --ar 4:5 --v 7 --raw --s 115 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, frame, background scene, ground shadow, furniture, chair --stealth"
+  ],
+  [
+   "30",
+   "何鹭 · 桌布底下",
+   "七年前的新娘",
+   "人物参考 05。颧骨、辫子和那颗门牙都在。头纱卷起塞进领口。不要把她画成 03，不要画桌子和蛋糕。",
+   "One athletic Cantonese bride, tanned angular cheekbones, broad flat nose, chipped tooth, square plaster on one cheek, long heavy black braid. Crouching and looking up as if somebody has crawled in next to her. One eyebrow raised, finger at lips holding back laughter. An ivory scalloped wedding gown, long veil comically rolled up and stuffed into neckline. Waist-up. Japanese cartoon acting in a hand-drawn American indie comic, flat spot color, dry broken brush pen edges, solid black shapes, a few wiry construction marks. Isolated on pure white paper, entire silhouette within the page. --ar 4:5 --v 7 --raw --s 135 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, frame, background scene, ground shadow --stealth"
+  ]
+ ],
+ "界面": [
+  [
+   "31",
+   "页边的记号",
+   "眼睛、书页、暂停",
+   "只要黑白轮廓。缩到 22 像素时三个符号仍要区分得开。",
+   "THREE separate bold black pictograms arranged in one horizontal row, each isolated on pure white with ample whitespace. On the LEFT a wide open almond eye with a round black pupil, at CENTER a single dog-eared sheet of paper with two ink strokes, on the RIGHT two upright thick parallel bars for pause. Broad brush ink with organic edges, confident cartoon shapes, iconic black silhouettes, readable at tiny size. --ar 3:1 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "32",
+   "画格边",
+   "对白和节目单",
+   "四边完整，黑线只擦着纸边走。中间留白。缩小仍要像同一支笔画出来的。",
+   "One tall empty RECTANGULAR comic panel frame. A single uneven black loaded brush stroke down each side and flicked ends at the four corners, blank untouched white center. All four edges surrounded by a narrow plain white margin. Black india ink on white paper. Restless, thin to thick, one dry end. Bare minimalist drawing. --ar 4:5 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "33",
+   "一笔带过",
+   "选中、压线、手帐划线",
+   "只有一笔，保留起止端。悬停与强调的颜色交给程序。",
+   "A single horizontal swipe from left to right of a fat black calligrapher brush, rounded inky start, jagged bristles lifting at right tip leaving two thin dry streaks. Isolated on absolutely blank white paper, complete black shape centered, plenty of white edges. --ar 5:1 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "34",
+   "说话的气泡",
+   "开场、隔空喊话、水下",
+   "里面要完全空白，尾巴短，边缘有钢笔粗细变化。",
+   "A single empty broad oval comic speech balloon, slightly squared, hand drawn uneven black nib outline on pure white. Very wide blank central area, short tapered tail pointing down to lower right. Single enclosed empty contour, wholly inside page. --ar 2:1 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "35",
+   "记忆卡",
+   "桌面回想",
+   "单张横向老酒楼订位卡，别画字，中央要空，左侧一块浅印。",
+   "An isolated one old horizontal cream colored Cantonese restaurant place card on pure white. Folded lower right corner, bold hand-inked black cut line along edges, tiny off-register vermilion fish stamp in extreme top left, the entire center of the card is blank cream. Sparse scratchy dip pen edges and flat tones, slightly irregular rectangle, overhead view. --ar 3:2 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "36",
+   "异色",
+   "脑内对白与回想",
+   "保留黑色底稿的笔锋，游戏会让颜色从说话人身边穿过去。",
+   "Single twisting horizontal ribbon of black india ink suspended on a white ground. Two elegant abrupt folds and varying pressure, wide black pools turning into a thin strand with a few stray pen flicks, Japanese brush meets underground American comic art. Full silhouette within the page. --ar 4:1 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "37",
+   "小祝的工牌",
+   "开局登记和存档页",
+   "破一个挂绳孔，留出面孔和名字的位置。不要有真实的身份证件内容。",
+   "A single blank cream film crew pass with roughly clipped corners, horizontal slot at the top, small vermilion knot dangling through the slot. Barely a hint of pale pencil registration marks in corners. Broad empty untouched central face. Hand drawn rich black nib contour, off-register vermilion edge on ivory paper. Plain white background, front view. --ar 3:4 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ],
+  [
+   "38",
+   "纸条",
+   "演员表和复写纸",
+   "纸条横放，不印文字，不要把复写纸、签字格或道具画上去。",
+   "One long blank wide horizontal off-white sheet torn from a stage manager's carbon copy pad with indigo stains along one edge. Viewed straight overhead. Off-white stock, perforations at the short edges. Two faint old vertical folds dividing into three equal thirds. Empty center, hand inked black edges and sparse blue carbon stains in corners only. Pure white backdrop. --ar 3:1 --v 7 --raw --s 65 --no lettering, words, numbers, people, landscape, gradients, 3d --stealth"
+  ]
+ ],
+ "加画": [
+  [
+   "39",
+   "祝好 · 笑",
+   "表情替换",
+   "用 01 维持身份。没有单画这张时，沿用同一个人的新半身像。",
+   "Single waist-up portrait, young adult Cantonese woman. A sly delighted lopsided grin with lips just parting, tilting her head down to call a bluff. Sharp dark plum lips, black short bob with flicked tips, black suit high white collar and narrow red tie. Air around head and shoulders. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 120 --no text, border, gradient, 3d --stealth"
+  ],
+  [
+   "40",
+   "小祝 · 浸水",
+   "表情替换",
+   "用 02 维持身份。没有单画这张时，沿用同一个人的新半身像。",
+   "Single waist-up portrait, young adult Cantonese woman. Shaken at the sight of someone who looks exactly like her. Wet black fringe, freckles, nose marks where round glasses were removed, damp ivory work jacket and narrow red tie. Face pale in reflected sea light. Air around head and shoulders. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 120 --no text, border, gradient, 3d --stealth"
+  ],
+  [
+   "41",
+   "何鹭 · 心虚",
+   "表情替换",
+   "用 05 维持身份。没有单画这张时，沿用同一个人的新半身像。",
+   "Single waist-up portrait, young adult Cantonese woman. Catching her breath, cheek muscles tight, a drop of water on her wide lip, eyes suddenly afraid. Square white plaster on cheek, long single black braid, canary yellow raincoat unzipped, striped t-shirt. Air around head and shoulders. Hand-inked indie American comic, Japanese cartoon acting and asymmetrical caricature, irregular dry strokes left visible. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 4:5 --v 7 --raw --s 120 --no text, border, gradient, 3d --stealth"
+  ],
+  [
+   "w1",
+   "小祝 · 补第 1 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, right heel strikes the ground far in front, left toes at rear still touching ground, left arm forward. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w2",
+   "小祝 · 补第 2 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, right foot flat in front and knee bent taking weight, left heel lifted behind the body. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w3",
+   "小祝 · 补第 3 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, right foot planted directly under hips and left knee passing, arms almost beside body. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w4",
+   "小祝 · 补第 4 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, on ball of right foot and left knee advancing forward, right arm swinging forward. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w5",
+   "小祝 · 补第 5 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, left heel touches floor far in front, right toe behind still touching ground, right arm forward. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w6",
+   "小祝 · 补第 6 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, left foot flat and knee bent taking weight, right heel lifted behind. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w7",
+   "小祝 · 补第 7 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, left foot planted directly under hips and right knee passing the stationary leg. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ],
+  [
+   "w8",
+   "小祝 · 补第 8 帧",
+   "仅在 22、23 画不齐时补缺",
+   "14 作人物参考。每次只补需要重画的那一帧。",
+   "One adult film crew runner walking to the RIGHT, strict profile view. Natural stride, on ball of left foot and right knee advancing forward, left arm swinging forward. Messy short black bob, round glasses, headphones around neck, ivory work jacket, thin red necktie, wide black trousers and white sneakers. One single full body side silhouette, hands and both shoes in frame. Hand-drawn American indie comic with Japanese cartoon acting. Lively brush pen on paper, broken tapered black contours, scratchy nib accents, pools of black, bold flat spot color. Unprinted white background. --ar 2:3 --v 7 --raw --s 85 --no text, floor, shadow, border, scenery --stealth"
+  ]
+ ],
+ "戏院": [
+  [
+   "42",
+   "何鹭 · 遗照",
+   "帷幕后头两米高的相片",
+   "05 作人物参考。像被别人选中的那张证件照。头发收好，没贴创可贴，收着嘴笑。",
+   "Formal head and shoulders memorial portrait of an athletic young Cantonese woman. A long thick black braid tucked behind one shoulder, pronounced high cheekbones, diamond face and broad flat nose, lips pressed together in an awkward closed smile, square shoulders under a neat ivory sailor collar. Staring directly ahead. Cropped at mid chest. Black ink and muted cold grey only. Japanese cartoon acting in a hand-drawn American indie comic, flat spot color, dry broken brush pen edges, solid black shapes, a few wiry construction marks. Isolated on pure white paper, entire silhouette within the page. --ar 4:5 --v 7 --raw --s 126 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, frame, background scene, ground shadow --stealth"
+  ],
+  [
+   "43",
+   "观众席",
+   "话筒递出之前",
+   "只画空剧场。海报、帷幕和观众由前景层接上。投影正中偏左，画面右侧在对白时会被裁掉。",
+   "View from inside a small empty Cantonese floating theatre. A proscenium with a huge blank indigo projection area on the upper left, one diagonal ivory shaft of light. A few red seat backs silhouetted along the bottom. Empty stage, deep plum shadows, broad uneven planes of oxblood red. Hand inked alternative American graphic novel panel, diagonal composition, two flat inks and black on uncoated paper. Large near-monochrome silhouettes with uninterrupted negative space, broken brush contour, a few scratchy accents. Image bleeds to all edges. --ar 16:9 --v 7 --raw --s 126 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, actors, people, borders --stealth"
+  ],
+  [
+   "44",
+   "二楼还有一排",
+   "隔墙的掌声",
+   "观众席向上弯，像一排排牙齿。画到边，不需要在背景里画人。",
+   "A dizzy view from the side of an empty stage UP into an implausibly immense two-tier auditorium. The oval balconies curve up sharply like two rows of teeth, pale hard edges in a solid near-black field and a huge area of flat scarlet. Many tiny unoccupied red seats far away, grazing one side. No spotlights at center. Hand inked alternative American graphic novel panel, diagonal composition, two flat inks and black on uncoated paper. Large near-monochrome silhouettes with uninterrupted negative space, broken brush contour, a few scratchy accents. Image bleeds to all edges. --ar 16:9 --v 7 --raw --s 159 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, actors, people, borders --stealth"
+  ],
+  [
+   "45",
+   "唐俏 · 第二个她",
+   "玻璃里的新娘",
+   "参考 03，嘴刚张开，右边的耳环晃起来，姿势和头发受水推。水箱、波纹、气泡另画。",
+   "One adult Cantonese bride with full round cheeks, downturned wide-set eyes, deep dimple and small upturned nose. Short black finger waves and a red camellia lift upward underwater. Her eyelids are opening, lips just parted, right pearl earring swings free. Ivory scalloped wedding dress, both hands suspended, one squeezing a thin thread. Waist-up. Blue and vermilion. Japanese cartoon acting in a hand-drawn American indie comic, flat spot color, dry broken brush pen edges, solid black shapes, a few wiry construction marks. Isolated on pure white paper, entire silhouette within the page. --ar 4:5 --v 7 --raw --s 147 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, frame, background scene, ground shadow --stealth"
+  ],
+  [
+   "46",
+   "空婚纱",
+   "解开拉链以后",
+   "参考 03 的扇贝领。留意左右袖口，里面看不到皮肤，裙子里没有衣架。",
+   "An empty scallop-neck ivory wedding gown standing upright by itself, hollow opening, crescent-shaped slit where the back zipper opened, one side slightly rising as if drawing breath. An uneven full skirt swept to the right, cold blue brush shadows and touches of rose, crisp dark edge. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 4:5 --v 7 --raw --s 118 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "47",
+   "新郎手里的花",
+   "婚礼录像，画面最左",
+   "捧花完整，下面有一小段柄。花别挡住脸。",
+   "A single dense round bridal posy of seven exuberantly drawn vermilion camellias, several black leaves, short stems bound in a thin black band. Heads face viewer, small asymmetric nicks, scarlet and hot pink. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 1:1 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "48",
+   "银茶壶 · 特写",
+   "桌下的倒影",
+   "只画器物，反光留在肚子下半边。不要画手、腿、字和玻璃珠。壶嘴朝右，壶把在上。",
+   "Single very round old Cantonese silver tea kettle with a thin arched top handle, black lid knob and a short upturned spout on the right. Wide blank oval lower belly catching cool blue light, one spare white arrow of specular reflection on its outer edge. Flat silver, indigo and pale cyan. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 5:4 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "49",
+   "铜托盘",
+   "四响和鞋跟",
+   "轻微俯视，最宽点在正中。只画椭圆轮廓，鞋印由游戏控制。",
+   "One tarnished oval brass restaurant tray, low oblique view presenting a wide flat top. Rolled black rim with a small dent, a few tiny scratches, warm ochre and cream. Empty center. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 3:1 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "50",
+   "少了铃舌的铃",
+   "传菜口右边",
+   "完整的提梁，从稍低处看见中空的下沿。铃舌不要画进去。",
+   "One small brass ship service bell hanging from a worn loop, seen slightly from below. Open empty black mouth at the bottom, missing the clapper. Thick dipping rim, mustard yellow, ink black and a single pale blue nick. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 1:1 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "51",
+   "桌布里侧",
+   "钻到桌子下面",
+   "从地板往外看，褶子只在上缘。腿、蛋糕和人留给另外几层。中央偏左是何鹭的脸。",
+   "Inside the hollow space under an enormous round wedding table. View at floor level through a gap below a white hanging tablecloth, a long mustard strip of light, a dark blue lino floor, large square seams running away diagonally. Ivory cloth lifts along the upper edge. The entire center empty. Hand inked alternative American graphic novel panel, diagonal composition, two flat inks and black on uncoated paper. Large near-monochrome silhouettes with uninterrupted negative space, broken brush contour, a few scratchy accents. Image bleeds to all edges. --ar 16:9 --v 7 --raw --s 140 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, actors, people, borders --stealth"
+  ],
+  [
+   "52",
+   "舅舅的生日蛋糕",
+   "桌布下的礼物",
+   "恰好两朵糖花，别画蜡烛和字。被吃掉的版本用剧情说。",
+   "A single large old fashioned Hong Kong birthday cake. White whipped icing, flat pink sides, two oversized scarlet icing peonies well separated on top. Low three-quarter view, blank between the two flowers, sweetly absurd private joke. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 2:1 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "53",
+   "七年前的礼金簿",
+   "桌上打开的一页",
+   "四边完整、平视纸面，靠左一排装订孔。中央不画格子。姓名与金额由游戏排。",
+   "Single open page of a square Cantonese wedding gift register, seen flat straight down. Perfectly plain buff paper, red cloth binding peeking out at left, irregular black loops, a tiny bent upper corner. An expanse of warm empty unmarked paper. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 6:5 --v 7 --raw --s 68 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "54",
+   "给死者的戏票",
+   "两边的底纹",
+   "比率 5∶2，左右各一枚圆缺口。边角画一朵朱红木棉，其余尽量素。这张只用作纸面衬底。",
+   "Flat front view of one long blank cream admission ticket from an old floating theatre. A very small faded red ink kapok flower at outermost left, a tiny indigo anchor on outermost right, warm paper and midnight blue ink with a broken frame. The entire middle is a completely empty warm white field. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 5:2 --v 7 --raw --s 65 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "55",
+   "到场的四位家人",
+   "全家福 · 四张分开用",
+   "按从左到右检查人数。第一位戴眼镜，第二位头顶平，第三位留小卷，最后一位戴珍珠。程序把他们放到两排。",
+   "Four isolated chest-up silhouettes of older Cantonese relatives, separated by generous white gutters, each the same size in ONE horizontal row. Far left balding uncle with small ROUND GLASSES, then a cousin with square flat-top hair, then a stocky aunt with tiny round curls, far RIGHT elderly mother with a tight bun, round pearl earrings and pearl necklace. Warm faces with minimal black eyes, wide unalike noses, ink black clothing, one red mark each. They are having a group photo taken, expressions range from exuberant to uneasy. People do not touch. Japanese cartoon acting in a hand-drawn American indie comic, flat spot color, dry broken brush pen edges, solid black shapes, a few wiry construction marks. Isolated on pure white paper, entire silhouette within the page. --ar 4:1 --v 7 --raw --s 105 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, frame, background scene, ground shadow --stealth"
+  ],
+  [
+   "56",
+   "剪下来的一小条胶片",
+   "上边和下边",
+   "黑色墨块，白色齿孔。中间部分横着重复。",
+   "Narrow horizontal strip along the edge of an old movie negative, a single irregular row of twelve square white sprocket holes in solid black ink, blank ends. Uneven pressure of real black brush pen on pure white paper, flat graphic shape, generous margins, isolated. --ar 7:1 --v 7 --raw --s 49 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "57",
+   "从幕布边伸进来的手",
+   "最后的袖口",
+   "手指向右，只截在手腕处。不要多出手指。",
+   "A single elegant hand of a stagehand reaching from the left toward the right, thumb and index finger about to pinch a sleeve. Short bitten nails, one tiny cut on index finger. Arm cropped at frayed ivory shirt cuff, extreme side view. Flat cream, black, one vermilion scratch. Japanese cartoon acting in a hand-drawn American indie comic, flat spot color, dry broken brush pen edges, solid black shapes, a few wiry construction marks. Isolated on pure white paper, entire silhouette within the page. --ar 2:1 --v 7 --raw --s 108 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, frame, background scene, ground shadow --stealth"
+  ],
+  [
+   "58",
+   "开盘机的卷轴",
+   "录音间 · 能转动",
+   "严格正面，圆心在正中，轴孔要准。画一只就够。",
+   "A single circular old metal reel from a reel-to-reel field recorder, perfectly straight on, center hole visible, three large curved cutouts, small vermilion paper sticker, ink black tape and cold blue metal, clean circle. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 1:1 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "59",
+   "红幕侧边",
+   "宴会厅左侧",
+   "布从顶上垂下来，靠左收到一起，下面两道褶子，带子松开一截。右侧由游戏翻转。",
+   "One tall narrow sweep of tied-back vermilion stage curtain. Knot at the left edge, heavy cloth falling from top, two elongated black pleats, short loose ribbon dangling. Uneven bottom hem, black ink and flat scarlet only. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 1:4 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "60",
+   "穿过走廊的鞋",
+   "舅舅的那只托盘旁",
+   "新郎的右脚，带一截裤腿，鞋尖朝左，鞋带露在上方。不要连红绳。",
+   "Close up side profile of ONE man's black formal oxford shoe pointing left, white sock and short black dinner trouser cuff. Untidy lace knot with two loose ends, sharp cream reflections, a hair-thin brass heel plate. The heel hovers slightly above the ground. A single cutout for an American indie comic panel. Thick spontaneous black brush line, small broken nib marks and large flat ink fills. Entire object isolated with clear white space all around, pure white background. --ar 5:4 --v 7 --raw --s 90 --no text, lettering, numerals, watermark, airbrush, gradient, glossy 3d, photorealism, person, shadows, background scene --stealth"
+  ],
+  [
+   "61",
+   "戏院的秒表",
+   "换位试演",
+   "正面。只留圆壳，表面空白。表环、刻度、指针和时间由游戏画。",
+   "One perfectly front-facing circular brass stopwatch case with an empty ivory clock dial. Flat ring of yellow brass with a black outer silhouette, one dry nick near four o'clock. The blank cream disk fills ninety percent of the entire circle. Isolated circular shape, centered, pure white background, keep the rim fully in view. Hand-drawn independent American comic, expressive Japanese cartoon simplification, uneven black brush-pen edges, one dry scratch, flat spot colors. --ar 1:1 --v 7 --raw --s 85 --no letters, words, text, watermark, digits, gradients, glossy 3d, photorealism, hands, clock markings, numbers, shadows, chain, loop --stealth"
+  ],
+  [
+   "62",
+   "借来的嘴",
+   "台下听人说起老规矩",
+   "横着放。红唇，露出上排牙。别画整张脸，也别加彩线。",
+   "One enormous graphic speaking mouth seen straight on, one comic panel cutout, parted flat scarlet lips, a row of uneven oversize paper-white upper teeth, one solid ink-black shape of negative space inside, slightly crooked cheeky grin. Swooping thick to thin lip line, clean silhouette in the middle of a pure white page, white margin all around. Hand-drawn independent American comic, expressive Japanese cartoon simplification, uneven black brush-pen edges, one dry scratch, flat spot colors. --ar 2:1 --v 7 --raw --s 85 --no letters, words, text, watermark, digits, gradients, glossy 3d, photorealism, skin, face, tongue, nose, eyes, bubbles --stealth"
+  ],
+  [
+   "63",
+   "九号桌的票价",
+   "戏院票与工钱对照",
+   "横向宽票。浅米色，左右有细小齿孔，中间保持完整空白，不要把票额画进去。",
+   "A single wide horizontal blank cream theater ticket. Minimal old red and black hairline trim only along the very edges. Tiny perforated notches at both ends. Flat front view, straight edges, the whole inside of the ticket is unprinted cream, centered on pure white with clean margin. Hand-drawn independent American comic, expressive Japanese cartoon simplification, uneven black brush-pen edges, one dry scratch, flat spot colors. --ar 2:1 --v 7 --raw --s 85 --no letters, words, text, watermark, digits, gradients, glossy 3d, photorealism, icons, shadows, signatures, objects --stealth"
+  ],
+  [
+   "64",
+   "临时演员的工钱",
+   "小祝的出勤单",
+   "一张黄纸，比例与 63 不一样。名字、数字、印章和分隔线都由游戏画。",
+   "One small rectangular mustard yellow payroll slip printed on pulpy cheap paper. Two tiny staple holes at upper right, uneven torn bottom edge, plain wide yellow field all the way across for the handwriting that will be added later. Straight-on orthographic view on unprinted pure white paper, entire slip visible. Hand-drawn independent American comic, expressive Japanese cartoon simplification, uneven black brush-pen edges, one dry scratch, flat spot colors. --ar 2:1 --v 7 --raw --s 85 --no letters, words, text, watermark, digits, gradients, glossy 3d, photorealism, rules, seals, signatures, icons, shadows, objects --stealth"
+  ]
+ ]
+};
+const $=id=>document.getElementById(id),el=(k,s,c)=>{let a=document.createElement(k);if(s!=null)a.textContent=s;if(c)a.className=c;return a};
+let done=new Set(),active='全部',urls=[];
+try{done=new Set(JSON.parse(localStorage.getItem('tickets-roughs-02')||'[]'))}catch{}
+let all=Object.values(sets).flat(),rows=[];
+function count(){$('count').textContent=all.filter(a=>done.has(a[0])).length+' / '+all.length}
+function size(){for(let a of rows){if(!a.offsetWidth)continue;a.style.height='1px';a.style.height=(a.scrollHeight+5)+'px'}}
+function show(key){
+ active=key; for(const btn of $('filters').querySelectorAll('button'))btn.classList.toggle('current',btn.textContent===key);
+ const deck=$('deck');deck.replaceChildren();rows=[];
+ for(let a of (key==='全部'?all:sets[key])){
+ let [id,person,role,guide,prompt]=a;if(!prompt.endsWith('--stealth')||/--public/i.test(prompt))throw Error('隐私参数异常');
+ let unit=el('article');unit.id='n'+id;let hd=el('div');hd.append(el('u',id),el('h2',person),el('div',role,'dim'),el('code',id+'.png','file'));let b=el('div');b.append(el('div',guide,'guide'));
+ let area=el('textarea');area.value=prompt;area.setAttribute('aria-label',person+'提示词');area.readOnly=true;area.spellcheck=false;rows.push(area);b.append(area);
+ let bar=el('div',null,'tools');let btn=el('button','复制提示词','copy'),note=el('span','','copynote'),flag=el('input');flag.type='checkbox';flag.checked=done.has(id);
+ let label=el('label');label.append(flag,document.createTextNode('已选'));flag.onchange=()=>{flag.checked?done.add(id):done.delete(id);count();try{localStorage.setItem('tickets-roughs-02',JSON.stringify([...done]))}catch{}};
+ btn.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(prompt);ok=true}catch{area.focus();area.select();try{ok=document.execCommand('copy')}catch{}}note.textContent=ok?'已复制，含 --stealth':'请按 Ctrl + C 复制选中的文字';setTimeout(()=>note.textContent='',3800)};
+ bar.append(btn,label,note);b.append(bar);unit.append(hd,b);deck.append(unit)}
+ count();size()
+}
+for(let key of ['全部',...Object.keys(sets)]){let e=el('button',key);e.onclick=()=>{show(key);window.scrollTo(0,$('filters').parentElement.offsetTop)};$('filters').append(e)}
+$('filters').append(el('span'));$('filters').lastChild.id='count';show('全部');
+window.addEventListener('resize',size);$('pick').onclick=()=>$('files').click();
+$('mono').onchange=()=>{ $('wall').classList.toggle('mono',$('mono').checked)};
+$('files').onchange=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('wall').replaceChildren();for(const f of $('files').files){if(!['image/png','image/jpeg','image/webp'].includes(f.type))continue;let p=el('figure'),img=el('img');img.src=URL.createObjectURL(f);urls.push(img.src);p.append(img,el('figcaption',f.name));$('wall').append(p)}};
+</script></html>

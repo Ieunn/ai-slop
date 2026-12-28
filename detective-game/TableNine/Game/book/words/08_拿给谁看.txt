@@ -1,0 +1,150 @@
+[empty_interest]
+?coin_played @goto|chair_again
+n|你拉开那把空椅子。座上有一枚一毛钱。你每往后拉一点，它就打着转往前滚一点，好像底下还坐着个人。
+hero|谁想跟我赌一把？赢了钱全归你。输了，替我办件事。
+n|空椅子没人吭声。可你一把那三只花色不一样的茶杯倒扣在桌上，旁边的人就全凑过来了。
+?stance= >招呼舷窗边那个穿黄雨衣的。|seat_sea
+?stance= >让唐俏坐到你对面。|seat_kin
+?stance= >朝后厨的传菜口喊一声。|seat_work
+?stance= >按住耳机，“有人想挣我一毛钱吗？”|seat_show
+?!stance= >“我知道找谁了，来。”|cup_rules
+?!stance= >换个人跟我赌。|pick_guest
+
+[pick_guest]
+n|你把钱往上一抛，落下来，顺势摁到手背上。
+>找舷窗边的何鹭。|seat_sea
+>让唐俏坐我对面。|seat_kin
+>朝后厨喊一声。|seat_work
+>找耳机里的陆岑。|seat_show
+
+[seat_sea]
+@value|opponent=sea
+@goto|cup_rules
+
+[seat_kin]
+@value|opponent=kin
+@goto|cup_rules
+
+[seat_work]
+@value|opponent=work
+@goto|cup_rules
+
+[seat_show]
+@value|opponent=show
+@goto|cup_rules
+
+[cup_rules]
+?opponent= @value|opponent={stance}
+?opponent=sea n|舷窗外，一只手把玻璃上的雾擦掉了一小块，露出何鹭一双很亮的眼睛。
+?opponent=kin bride|我赢了你给我买瓶汽水。带颗玻璃珠的那种，回头我教你怎么把珠子弄出来。
+?opponent=work cook|我哪有空坐？我就站后厨看。快啲，一会儿又叫我去端菜了。
+?opponent=show lu|我这儿只有一台能用的，画面慢半拍。等一下啊。好了，来吧。
+hero|现在你看着我藏钱。等我一拉帘子，可就不一定在原来那只杯子底下了啊。最后我还会在耳机里报一只杯子。信不信随你。
+?trick trick|最舒服的是让他们自己选错。你连手脚都不用动，人家还能心甘情愿再输一把。
+@play|cups
+
+[tip_sea]
+n|窗子让人从外头推开了。一只手从窗缝里伸进来，直奔{举杯}。
+he|我眼神儿好。你才抬手我就瞧见啦。
+@set|window_gaze
+@goto|cup_result
+
+[tip_kin]
+n|唐俏呼地一下揭开{举杯}。一只手还朝你摊着，等着你给她点汽水钱。
+bride|你捂住嘴说的我也听见了。我赌你头一回没骗我。
+@set|window_gaze
+@goto|cup_result
+
+[tip_work]
+n|有人从传菜口递来一只长得出奇的铁勺，够住{举杯}，往旁边一拨。
+cook|你把帘子拉上有鬼用？你小时候偷东西吃就顾着挡前面，你背后那口锅，擦得能照见人哪。
+?+hatch hero|满叔，厨房里那扇窗不是看不见桌面吗？
+?+hatch cook|对呀。锅盖照得见。你把你后头那口锅给我端走，我就瞧不见了。
+@goto|cup_result
+
+[tip_show]
+n|耳机里有人轻轻笑了一声。紧接着，唐俏替陆岑伸手，把{举杯}给揭了。
+lu|她还说她只听你的话呢。我说回头借她两只话筒去唱歌，她把你底裤什么颜色都告诉我了。
+@goto|cup_result
+
+[cup_result]
+?coin_three n|窗前摆的是{窗前}，帘后换到{桌下}，你嘴里报了{耳语}。三条消息指向三只不同的杯子。
+?!coin_three&!coin_clear n|你让同一只杯子露了不止一次脸。谁是看见的，谁是听来的，单凭这一次还分不清。
+?!coin_three&coin_clear n|你把{举杯}单独留给一条消息。来拿钱的手，一下子就找到了它。
+?coin_clear&opponent=show you|你信耳机里那句，连画面也不看。
+?coin_clear&opponent=show lu|是啊。你说的时候我没看画面。我正忙着把话转给她。
+?coin_clear&window_gaze you|你信自己第一眼看见的。我要是趁关帘子的时候把人换了呢？
+?coin_clear&window_gaze n|大家都笑起来。唐俏没笑。她盯着那几只杯子，往后退了两步，像是不知不觉让你问到了什么。
+?coin_clear&opponent=work you|你从后头看得到帘子里头。那晚拉帘子的时候也一样？
+?coin_clear&opponent=work n|满叔没回答。铁勺还在你眼前悬着，轻轻颤了一下。
+?coin_real @clue|coin
+?coin_real n|那枚一毛钱让人拿走了。你刚要认输，桌底下又有人把钱塞回你手里，还用力握了握。
+?!coin_real n|杯子底下什么也没有。你收走那枚硬币，好让大伙儿死心。偏偏有个人把手伸出来，说好了，愿赌服输，要我做什么？
+?coin_real >把钱摁回去。“那你也帮我个忙。”|ask_coin
+?!coin_real >“我想请你坐到新郎边上，帮我看着他的脚。”|watch_coin
+>把三只杯子都揭开，给大家看清楚。|all_cups
+
+[ask_coin]
+hero|一会儿灯一黑，你往桌子底下看。要是看见他的脚动了，替我喊一声。
+?opponent=work cook|行。今天要是让我老伴儿看见我趴在地上盯着人家的鞋，我可得说，是你花钱请我的。
+?opponent=kin bride|我不喊。我直接踩住他，好不好？我怕我一喊，他就不动了。
+?opponent=sea he|嗯。我坐在他边上，他一动我就叫你。
+?opponent=show lu|成，我把那台能用的机器挪低一点。你也再往前面坐坐，别一伸脚，把它又踹坏了。
+@set|watched
+@clue|ally
+@back
+
+[watch_coin]
+?opponent=work cook|赌个一毛钱，倒给自己赌出一份差事来。得，我叫人给我留个座。
+?opponent=kin bride|我跟你打个商量。我想把自己那只脚从他身上挪开，你给我换个坐的地方。
+?opponent=sea he|我哪儿敢坐他边上啊。我坐你边上行不行？就刚才那个位子。
+?opponent=show lu|你算准了我会输是不是？你等着。我去拿机器，给你架在桌子底下。
+@set|watched
+@clue|ally
+@back
+
+[all_cups]
+@set|all_cups
+n|一毛，一毛，一毛。三只杯子底下各有一枚，正面朝上，连磨得看不见的那半个字都一样。
+n|这一下，轮到你自己很想知道，你究竟是怎么办到的。
+?trick trick|我知道怎么变。三枚一样的硬币嘛。可昨晚咱们就剩三毛，今早还拿两毛给楼下小孩坐摇摇车了呀。
+@clue|morecoin
+@back
+
+[chair_again]
+n|椅子上那块坐垫还往下陷着。你试探着朝前推了一把，隔着桌子，唐俏轻轻叫了声“哎哟”。
+?count>0 >“都坐吧，咱们开场。”|showtime
+>去看一眼桌上的茶杯。|tea
+>松手。|back_hall
+
+[idea_sea]
+?first.soft friend|假如这就是她最后一天，咱俩能不能先别跟她讲明白？我怕她连这口饭都吃不好。
+?first.nose wife|你想过没有，咱们在这儿想方设法证明她是个鬼，她那边也许正忙着证明你是个鬼呢。
+?first.guard aunt|你小时候拿着鱼食逗金鱼，说你看，它跟我亲。我把那盒鱼食端走，你蹲那儿等到晚上都没等来一条。
+?first.win teacher|你先别急着跟人家较劲儿。拿张纸写下来，你希望她真是何鹭，还是个来骗你的？写好了我替你保管。
+?first.drift son|妈，要是我昨晚说了句明天见，我今天没去学校，老师会不会一整天都在等着我啊？
+@back
+
+[idea_kin]
+?first.soft friend|我真烦别人说为了你好。我倒愿意听他们说，我怕你以后不睬我了，你今天放我一马吧。这样我多半儿会答应。
+?first.nose wife|我妈到现在还留着你的碗。上回我带个人回去，她先去厨房给人家拿了个新的。你听懂了吧？当时我可没听懂。
+?first.guard aunt|一家人有个好处。只要谁先掉两滴眼泪，以后就没人敢当着他的面问那件事了。
+?first.win teacher|我赶你出师门那天，你还记不记得谁过来给你求情？你当然不记得。是我自己去求你师娘把你叫回来的。
+?first.drift son|家长会只能来一个。你们俩坐一张凳子上都不行吗？我问过老师了，她说你们先答应肯坐一起，她再想办法。
+@back
+
+[idea_work]
+?first.soft friend|你说要是我在这上班，一辈子都没摔过盘子，有一天摔了一只，偏偏砸死人了。人家还会记得我端得很稳吗？
+?first.nose wife|事故报告写“当时没人上班”。我跟他们说我在呢。他们哦了一声，给我补了半天工资，又把那行字抹了。
+?first.guard aunt|一桌人吃饭，你看哪个人到散席都不敢坐下来。他知道的事往往最多。你喊他过来坐，他还不肯。
+?first.win teacher|人家跟你说没有办法，那你就请他再做一遍。一边做一边说给你听。别打断。你会看见他自己停下来的。
+?first.drift son|妈，今天老师让写长大了想干什么。我说我想做那种出事以后把经过画给别人看的。她问我能不能画个不出事的。
+@back
+
+[idea_show]
+?first.soft friend|上台前换衣服，她说你替我演得漂亮点。我演完她又怪我，怎么把她演得一点儿也不难过。唉，你说我怎么演啊？
+?first.nose wife|你看着他笑，先别说话。人家摸不准你知道多少，有时自己就往下说了。你第一次逮着我撒谎，不就是这么逮的嘛。
+?first.guard aunt|找个你想问的人，跟他讲错一个地方，别多了。错得太多，人家就只当你是个没看过戏的。
+?first.win teacher|你给人变了个戏法，人家没鼓掌，坐底下琢磨半天，你该高兴。哪天你一抬手人家就知道该鼓掌，那才叫完了。
+?first.drift son|我上次演一棵树，演到一半打了个喷嚏。导演没让我下来。她说这树从今天开始，跟我们班的人一样也会过敏。
+@back

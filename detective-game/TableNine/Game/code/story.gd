@@ -124,10 +124,8 @@ func real_id(id):
 func expand(t):
 	if not "{" in t:
 		return t
-	var victim = actor(g.lost)
-	t=t.replace("{客人}",victim).replace("{那个人}",book_ui.on_set.me if g.lost=="you" else victim).replace("{客人称呼}",book_ui.on_set.you if g.lost=="you" else victim)
-	t=t.replace("{他}",book_ui.on_set.he if g.lost in ["groom","cook"] else book_ui.on_set.she)
-	t=t.replace("{新名}",book_ui.on_set.new if g.lost!="you" else book_ui.on_set.miss_zhu)
+	t=t.replace("{等了}",str(int(g.get("chair_seconds",0.))))
+	t=t.replace("{下数}",str(house.cord.numerals[clampi(int(g.pulls),0,9)]))
 	t=t.replace("{明}",str(int(g.other.get("silent",0)))).replace("{暗}",str(int(g.other.get("ring",0))))
 	t=t.replace("{甲}",memory.get(g.pin[0],[""])[0] if g.pin.size()==2 else "")
 	t=t.replace("{乙}",memory.get(g.pin[1],[""])[0] if g.pin.size()==2 else "")
@@ -135,13 +133,24 @@ func expand(t):
 		var token=["{窗前}","{桌下}","{耳语}","{举杯}"][index]
 		if token in t:
 			t=t.replace(token,call("offer_name",index))
-	for k in ["lost","room","route","trail","lesson","ending","stance","foil","hand","witness","why","main","send","table"]:
+	for k in ["stance","room","route","trail","lesson","ending","foil","hand","witness","why","main","send","table"]:
 		t = t.replace("{"+k+"}",str(g.get(k,"")))
-	return t
+	return t.replace("{化名}",g.nickname) if "{化名}" in t else t
+
+func remember(id,reflection=false):
+	var original=memory[id][3 if reflection else 1]
+	var note=g.noticed.get(id,[])
+	if note.size()==2:return note[1 if reflection else 0]
+	return expand(original)
 
 func clue(id):
 	if memory.has(id) and id not in g.clues:
 		g.clues.append(id)
+		var detail=memory_sources.get(g.talk,[])
+		if detail.size()==3 and detail[0]==id:
+			g.noticed[id]=[expand(detail[1]),expand(detail[2])]
+		else:
+			g.noticed[id]=[expand(memory[id][1]),expand(memory[id][3])]
 		# Freeze only lines the player actually heard. These fragments survive log rotation.
 		g.quotes[id]=g.log.slice(maxi(0,g.log.size()-4))
 		g.pending[id]=3 if g.log.size()<2 else 2
@@ -182,7 +191,7 @@ func talk(id,base=""):
 		g.view=[look_here.x,look_here.y] if look_here.x>=0 and mode=="stage" else []
 		look_here=Vector2(-1,-1)
 		g.talk_from=mode
-		display_base = base if not base.is_empty() else (mode if mode in ["rope","turn","tape","lift","water","abyss","splice","cross","returning"] else "stage")
+		display_base = base if not base.is_empty() else (mode if mode in ["tape","lift","water","abyss","splice","cross","returning"] else "stage")
 		if base=="stage":
 			g.talk_from="stage"
 		g.face=""
@@ -353,7 +362,7 @@ func advance(which=-1,immediate=false):
 			reveal=10000
 			return
 		var answer=decisions[which]
-		if g.act==2 and answer[1] in ["take_radio","take_lift","take_water","darkroom","mute_room"]:
+		if g.act==2 and answer[1] in ["take_radio","take_lift","take_water","take_screen","take_table"]:
 			# Keep this investigation, including its false leads, with its own save.
 			g.erase("reserve")
 			g.mode=mode
@@ -384,6 +393,8 @@ func witness_frame(person,hue,phantom,v):
 	if person=="" or ink_face(person)=="":
 		return
 	var src=ink_face(person)
+	var plate=plates.faces.get(src,"")
+	if has_plate(plate):src=plate_index[plate]
 	var key=src.get_slice(":",0)
 	var tex=pic(key)
 	var base=Rect2(Vector2.ZERO,tex.get_size())
@@ -406,7 +417,9 @@ func witness_frame(person,hue,phantom,v):
 	blob(Vector2(0,0),size*0.39,BLUE if phantom else MILK)
 	sprite(key,bounds,crop,Color(1,1,1,0.7+0.3*v))
 	draw_set_transform(Vector2.ZERO)
-	if phantom:
+	if phantom and has_plate("36"):
+		lay("36",Rect2(336,231,583,234),GOLD,true)
+	elif phantom:
 		waves(Vector2(432,379),Vector2(900,33),Vector2(685,247),Vector2(956,517),GOLD,11,7)
 
 func talk_skin():
@@ -423,12 +436,13 @@ func talk_skin():
 	var h=865
 	var bx=837
 	var mx = 530 if not phantom else 505
-	if display_base in ["tape","lift","water","turn","rope","splice","cross","returning","abyss"] and sp in ["n","call","sea","wire","record"] and person in ["","n"]:
-		person=""
+	var scenic=display_base not in ["stage",""]
 	var big = phantom or person in ["hero","grin","pale"]
 	if big:
 		h = 1060
-	if close_scene():
+	if scenic:
+		call("panel_face",person,c,phantom,v)
+	elif close_scene():
 		witness_frame(person,c,phantom,v)
 	elif person in ["you","hero","grin","pale","scared","groom","lu","cook","dir","bride","coat","he"] or is_thought(person):
 		box(0,0,1600,900,Color(TAR,0.23*k))
@@ -455,6 +469,12 @@ func talk_skin():
 	var sh = 84*(1.0-k)
 	quad(Vector2(bx+50+sh,0),Vector2(1650,0),Vector2(1650,900),Vector2(bx-16+sh,900),TAR)
 	quad(Vector2(bx+53+sh,0),Vector2(bx+60+sh,0),Vector2(bx+sh,900),Vector2(bx-11+sh,900),c if phantom else MILK)
+	if has_plate("32"):
+		var border=use_plate("32")
+		var size_b=border.get_size()
+		draw_set_transform(Vector2(bx+54+sh,-7),.078)
+		draw_texture_rect_region(border,Rect2(-13,0,29,930),Rect2(0,0,size_b.x*.18,size_b.y),c if phantom else RICE)
+		draw_set_transform(Vector2.ZERO)
 	if phantom:
 		pen(Vector2(bx+43,0),Vector2(bx-12,900),RED,3)
 	var x = 953.0
@@ -514,14 +534,6 @@ func talk_skin():
 		warn_data("文字越界 "+g.talk+" "+str(g.index)+" y="+str(y))
 
 func handle_talk(id):
-	if id.begins_with("photo.") and display_base=="clipping":
-		var detail=id.get_slice(".",1)
-		if not flag("saw_"+detail):
-			fx("page",0.56)
-			g.flags["saw_"+detail]=true
-		g.other.pictured=detail
-		reveal=10000
-		return
 	if id.begins_with("choose."):
 		advance(int(id.get_slice(".",1)))
 	else:

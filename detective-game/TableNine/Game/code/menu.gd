@@ -99,7 +99,13 @@ func start_story():
 	modal=""
 	track="below"
 	fx("thud",0.81,0.86)
-	play_game("rope")
+	g.act=1
+	g.room="hall"
+	g.flags.in_hall=true
+	g.x=722.0
+	g.dir=1
+	reset_motion()
+	talk("house","prologue")
 
 func cast_keys():
 	var keys=[]
@@ -119,7 +125,10 @@ func casting():
 	waves(Vector2(-72,725),Vector2(623,623),Vector2(295,625),Vector2(218,814),AQUA,20,11)
 	quad(Vector2(0,745),Vector2(613,657),Vector2(580,900),Vector2(0,900),INK)
 	pen(Vector2(0,749),Vector2(611,663),MILK,2.5)
-	text_at(p.more.runner,59,744,63,MILK,BRUSH)
+	if has_plate("37"):
+		lay("37",Rect2(26,726,416,153),MILK,true)
+		text_at(p.more.runner,59,744,63,TAR,BRUSH)
+	else:text_at(p.more.runner,59,744,63,MILK,BRUSH)
 	text_at(p.more.job,225,777,23,RED,heavy)
 	pen(Vector2(204,784),Vector2(205,818),RED,2)
 	quad(Vector2(676,0),Vector2(1610,0),Vector2(1614,914),Vector2(517,912),MILK)
@@ -268,6 +277,7 @@ func files_draw():
 		var on=enabled and hot("slot."+str(i),Rect2(409,yy-6,813,116))
 		if on:
 			skew(389,yy-4,814,114,TAR,12,-5)
+		if not on:lay("37",Rect2(330,yy+21,57,79))
 		var fg= (MILK if on else (TAR if enabled else Color("#977e6d")))
 		var label=p.save[0] if i==0 else p.more.slot+" "+str(i)
 		text_at(label,425,yy+7,22,fg,heavy)

@@ -1,0 +1,284 @@
+[groom_speak]
+?!+request&!:groom_early @goto|groom_early
+?dinner_call&!invited @goto|groom_act
+?!:met_groom @goto|met_groom
+?+heel&!shoe_asked @goto|shoe_asked
+?+mother&!mom_asked @goto|mom_asked
+?+nineteen&!time_asked @goto|time_asked
+?+mute&!mute_asked @goto|mute_asked
+@goto|again_groom
+
+[groom_early]
+groom|你等一下。你刚才旁边坐的那位，真跟你说话了？
+>“她嫌我台词念得不好。你呢？”|met_groom
+>“你俩什么时候结的婚？我想看一眼礼金簿。”|gather_guest
+>摇摇头，去看他一直盯着的那段录像。|film
+
+[met_groom]
+n|有人给邵白递了块冰。他拿餐巾裹起来，轻轻按在后腰上。
+?reverse groom|人摔下来的时候，好歹给我留两秒，让我有个准备。你那五秒倒得也太实在了。
+?!reverse groom|真有点坐不住了。你们贺导这阵子老让我跪着跟她说话。我刚才一起身，腰又扭了。
+n|他腾出一只手，跟你握了握。
+groom|你好，正式认识一下。我叫邵白。
+>“你好，我是你老婆。咱们刚刚才说过话。”|meet_widow
+?+request >“你好。唐俏想知道你那天为什么一直坐着。”|meet_later
+?!+request >“你说没听见铃。那会儿你在干什么？”|groom_alibi
+>“既然头一回见，能给我变个魔术吗？”|meet_coin
+
+[meet_widow]
+?private groom|你要真拿我当傻子，我就去问问刚才坐你边上那位，我跟她到底谁娶的谁。
+?!private groom|我这辈子就结过一回婚，今天光太太就来了三位。我这福气是不是有点儿大？
+hero|四位。有个男的在洗手间排队，改天我介绍你们认识。
+n|他憋了一下，没憋住，笑得冰块都掉了。
+groom|你等着。一会儿你就知道，这事还真不稀奇。
+@goto|groom_alibi
+
+[meet_later]
+groom|哎哟，她肯问就好。头几年她见了我就躲，后来一见我就要来扇我一巴掌。
+you|现在呢？
+groom|现在她拿钱扇我。比以前好多了，一天只扇一次。礼拜一休息。
+@goto|groom_alibi
+
+[meet_coin]
+n|他请你往纸牌背面写句话。什么都行，写好了把牌撕碎。你趁他没注意，还往自己袖口里藏了一小片。
+groom|来，拿你手机，给自己打个电话。
+n|你拨了自己的号码。电话居然通了。那头有个女的懒洋洋地“喂”了一声。
+call|红桃七。写的“等会儿给我买个蛋挞”。你跟他说要酥皮的，凉透了的不要。
+n|你把碎片摊开，补上袖口里那一片。一字不差。你特意在“蛋挞”外面画了一圈酥皮，那头连这个也知道。
+?trick trick|偷看你写字那一下，我倒是瞧见了。可电话里那个女的……我说话有这么欠揍吗？
+?guard&!trick guard|他根本没碰过你手机。等等。你再摸摸，你外套兜里的那只又是谁的？
+groom|我太太教的。刚学的时候，我一晚上给自己打了二十多个。她嫌我烦，拔了电话线。照样能通。
+@clue|card
+@goto|groom_alibi
+
+[groom_alibi]
+groom|我就坐这儿，手里捧着花，等伴娘掀头纱。小鹭在水里要是有事，绳子一拉，我跟前的铃就响。
+groom|录音你听过吧？十几桌人吃东西，嗑瓜子儿的声音都有。你听见铃响了吗？
+>“我问你在等什么，谁问你铃响没响了？”|ask_wait
+>“满叔说，那只铃压根儿就响不了。”|ask_bell_lie
+>“你把那束花拿起来，我自己看。”|flower
+
+[ask_wait]
+groom|等这一桌人坐齐。我们结婚那天，有的人从早忙到晚，过了十二点才吃上第一口东西。
+n|他往空椅子面前的小碟子里夹了半块烧鹅。你注意到他把所有的皮都留在了外头。
+groom|我妈就爱吃脆的。她牙不行，整块咬不动。
+@clue|mother
+@goto|show_film
+
+[ask_bell_lie]
+?+mute n|你拿筷子比画了一下，告诉他那只铃里头是空的。
+?!+mute n|你不知道满叔能不能帮你把这个谎圆过去。好在邵白连头都没抬。
+groom|东西归他管。真要是坏了，也该是我上去跟他说，满叔，修一修。哪儿轮得到你问这个？
+@set|mute_asked
+?guard&!+mute aunt|别眨了，他该看出来了。小时候你管我要钱买练习本，回回都这么眨。
+@goto|show_film
+
+[flower]
+n|他照你说的，双手捧起花，一动不动。过了大概十秒钟，你搁在桌边的那杯茶泼了你一身。
+groom|对不住。桌子腿有点瘸。
+?trick hero|再来一次。这回劳驾您两只脚都抬起来。
+?trick n|他很干脆地把花放下了。
+@clue|foot
+@goto|show_film
+
+[show_film]
+@clue|hands
+@note|邵白让我看婚礼录像。他说镜头一直拍着他的两只手。我想看看别的地方。
+groom|你看头上。摄影师那天盯了我一晚上。我在哪儿，跟谁在一起，两只手在干什么，他都拍得清清楚楚。
+>把投影停在他接到捧花的地方。|film
+>“好。我有空慢慢看。”|back_hall
+
+[again_groom]
+groom|还想看什么？
+?!+card >“再变个魔术。”|meet_coin
+?!+hands >“你去把那束花捧起来。”|flower
+?!+mother >“你在等谁？”|ask_wait
+>“我自己看录像。”|film
+>“没事。借过。”|back_hall
+
+[shoe_asked]
+@set|shoe_asked
+you|结婚那天那双鞋呢？
+groom|在我脚上。
+n|他把右腿伸出来让你瞧。鞋后跟钉了块月牙形的薄铁片，边都磨圆了。
+groom|想听听什么动静？录音间那位问过我好多遍了。拿只托盘来，我敲给你听。
+you|好啊。谁跟你说是托盘的？
+n|他一弯腰，把鞋带重新系了一遍。那两根带子半分钟前还好好的，蝴蝶结都没散。
+@clue|pan
+@back
+
+[mom_asked]
+@set|mom_asked
+you|那天你妈妈怎么上船的？
+groom|我背着她上来的。婚庆那帮人还劝我别带她来，说老人家坐不住。你说，我结婚，哪儿有把我妈留在家里的道理？
+you|那后来呢？
+groom|后来是俏俏背她下去的。你别看那姑娘细胳膊细腿的，劲儿大着呢。
+@clue|mother
+@back
+
+[time_asked]
+@set|time_asked
+n|你把手机秒表打开，推到他面前。
+you|你觉着多久算十九秒？到了就按一下。
+n|他好像真的在心里数。按停的时候，过去了八秒半。
+groom|你还有事要我做吗？只要别叫我坐这儿等了。你自己试试看，眼看着它往前跳，跳得人心烦。
+?soft soft|才八秒半。我也觉得等了挺久的。
+@back
+
+[mute_asked]
+@set|mute_asked
+you|一个没舌头的铃，怎么响？
+groom|拿筷子敲它也响啊。再说了，你今天看见它是空的，就能一口咬定，七年前我明知道她在求救？
+n|他说得有道理。可你明明只问他，一个没舌头的铃怎么响。
+@clue|hands
+@back
+
+[groom_act]
+@set|invited
+groom|小祝，灯光师催了两遍，问九号桌什么时候能坐人。你还要用吗？
+>“等我一起。我坐这桌，看你们怎么演。”|showtime
+>“再借我一会儿。”|groom_resume
+
+[groom_resume]
+groom|行。等你查完了，掀一下桌子旁边的红帘子。我看见了就知道。
+@goto|groom_speak
+
+[bride_speak]
+?!+request @goto|gather_guest
+?+double&!explained_kiss @goto|lips
+?!+double @goto|veil_account_again
+?+mouth&!kiss_voice @goto|kiss_voice
+?!:name_bride @goto|name_bride
+@goto|bride_more
+
+[veil_account_again]
+bride|你想看大变活人？好，坐这儿。看着我。何鹭进箱子，我把这块纱蒙脸上。
+n|头纱一落下来，她的脸立刻模糊了。你看见她隔着那层薄纱，冲你做了个鬼脸。
+bride|等灯一黑，我就揭开它，亲邵白一下。那天他们可都当我是她。
+@clue|double
+bride|她本来该从后头出来，在厕所等我，把衣服换回去。你猜怎么着？我倒比她到得早。
+>“你当时知道她没出来吗？”|lips
+>“我想问个别的。”|bride_more
+
+[lips]
+@set|explained_kiss
+bride|我以为她出来了。真的。你听我说，当时我耳朵边上有个人说，俏，帮我扶一把老太太。
+you|你认得那个声音？
+bride|她一叫我俏，就跟要吹口哨似的，前头还漏一点气。我俩一块唱了三年和声，谁说话漏气我还听不出来？
+you|你刚才怎么不跟我说？
+bride|我刚跟你说完有个死人蹲那儿给人系鞋带，总得让你缓口气。再多说两句，你该叫车把我送医院了。
+@clue|mouth
+?audio audio|要是她那晚戴着耳机，没准能把这句话找出来。陆岑挺爱留人家唱破音的录音。
+@back
+
+[kiss_voice]
+@set|kiss_voice
+you|她叫你扶老人的时候，你戴着耳机吗？
+bride|没有。当时我两只耳朵上，左边是她借我的珍珠耳环，右边挂着她老公的眼镜。
+n|她把自己的平光眼镜挂到你耳朵上。你一偏头，镜腿就轻轻刮了一下你的脸。
+bride|亲嘴亲得眼镜都搅一块儿了。我们俩想笑，又不大敢。
+?soft friend|她那天一直跟我说她没笑。她来我家住了半年，半夜里说梦话，说得最多的也是这句。
+@clue|glasses
+@back
+
+[name_bride]
+bride|查案查到我头上来了？
+>“祝好，私家侦探。三千块一天，开票另算。”|office_bride
+>“姐，你认错人了。我是昨天帮你改裙子的。”|dress_bride
+
+[office_bride]
+bride|前两天你找我借钱，说干这行三个月了，连第一个客户的尾款都没收到。
+n|她从手包里掏出个厚信封，封面上端端正正写着“祝好亲启”。塞得这么满，要里头全是钞票，怎么也得有三千。
+bride|来，物归原主。
+>拆开。|open_money
+>放进自己的口袋。|keep_money
+
+[open_money]
+n|是厚厚一沓你每天晚上都要念的小抄。“我知道你没听见。我原谅你了。”每张下边都签了唐俏的名字。
+bride|我先干了三个月，实在是说不下去了。我一说那句话，我就想起一件事。
+bride|最后是我去认的尸。她那天没戴耳环，两边的耳朵都是空的。
+@clue|glasses
+@back
+
+[keep_money]
+@set|pocket
+n|你把信封拍平，塞进衣服里。她欲言又止。最后只说了句“别让水给泡了”。
+?win win|收到尾款这件事先别往家里说。明早路过银行，咱俩去开个单独的户头。
+@back
+
+[dress_bride]
+bride|那正好，你昨天把我腰收得太紧了。你看，我从下午四点饿到现在，就吃了两颗润喉糖，肚子一点都不敢往外放。
+n|你替她把背后的别针解开。她深深吸了一口气，又深深吸了一口。
+bride|我原来怎么没发现，这条船上全是蛋挞味儿啊？
+?dine dine|第一炉刚好。满叔做的那种，端出来敲一下碟子，里头的蛋奶还在晃。
+@set|dress
+@back
+
+[bride_more]
+?count>0 bride|我都准备好了。你去把红帘子掀起来，我就过去。你别真坐我腿上就行。
+?!count>0 bride|别光顾着看我，天花板上放录像呢。你看见邵白右手边那只银水壶了没有？我在里头，胖得可喜庆了。
+?count>0 >“来吧，我陪你走一遍。”|showtime
+>“我看看那把壶。”|film
+>“待会儿见。”|back_hall
+
+[film]
+?!:film_ready @goto|film_ready
+@play|film
+
+[film_ready]
+n|旧录像投在戏院的天花板上。一桌子人倒过来，低头看你。
+n|你拿茶壶的时候，墙上的光斑也跟着晃了晃。对面随即响起一句很不客气的“劳驾，别照我眼睛”。
+?trick trick|盯着他的手看最省心。他早替你挑好了，哪根指头动，哪根不动，连你什么时候眨眼都有人算过。
+@play|film
+
+[film_hands]
+n|镜头里，邵白两手捧花。你看着他从大拇指开始，一根一根地把手指放松，又攥紧。
+?:met_groom n|台下的邵白跟着做了一遍。餐巾里的冰早化了，水顺着他的小拇指往下滴。
+?!:met_groom n|台下的邵白也跟着做了一遍。看到你在看，转过头去揉了揉手腕。
+groom|你要是找着我松开花的那一帧，麻烦你给我也洗一张。我也想看看。
+@clue|hands
+@goto|film_end
+
+[film_feet]
+@set|saw_reflection
+n|壶面弯得厉害。你得歪着头，才能看清邵白那只右脚让什么东西拽了三回。接着他自己蹬住地，往回勾。
+n|一下，两下，三下。旁边的裙摆晃了晃，又是一下。
+?+four you|你数了没有？
+?+four bride|数了。我以为他那天一直在抖腿。我还踩了他一下，叫他别抖来着。
+@clue|foot
+@clue|heel
+@goto|film_end
+
+[film_mother]
+n|一位老太太从画面外挪进来，身边的人一个接一个地给她让位子。
+?+mother n|就是邵白他妈。她在录像里已经能走了，右腿还不大敢着地。
+?!+mother bride|这我婆婆。呸呸呸，戏里的婆婆。她右腿不好使，嫌走路不好看，不肯让人拍。我哄半天才哄过来。
+n|新郎朝镜头摆摆手，指了指旁边的空椅子。摄影师好像听懂了。他没按快门。
+@clue|mother
+@goto|film_end
+
+[film_empty]
+n|桌边有把没坐人的椅子。一个穿雨衣的姑娘从镜头前经过，挡住画面。等她一走，椅子上多了只手。
+n|那只手朝你勾了勾。你举起手，跟它打了个招呼。
+n|它也举起来。晚了半拍。
+?drift son|妈，你别动。让我也玩一下嘛。
+@clue|hand
+@goto|film_end
+
+[film_end]
+@evidence|film
+?saw_reflection @note|录像看不见桌下，可银壶里照出了邵白的鞋。要听当年的声音，得去后甲板另一头的录音间。
+?!saw_reflection @note|这段录像只有画面。要听当年的声音，得去后甲板另一头的录音间。
+n|放映机咔哒一响。新郎又把花捧起来。短短一截录像，已经循环到开头了。
+>换一处看。|film
+>把壶放下。|back_hall
+
+[back_hall]
+@back
+
+[window]
+n|玻璃上映着你的脸。头发刚剪过，眼窝里那圈黑色是你拿眼线笔一点点描出来的。
+n|你抬起手，推了一下鼻梁上往下滑的眼镜。玻璃上的人没戴眼镜，摸了摸鼻子，有点尴尬地朝你笑了一下。
+?first.guard guard|等等。你刚才是用哪只手推的？
+@clue|mirror
+@back

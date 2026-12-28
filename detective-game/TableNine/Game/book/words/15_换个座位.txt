@@ -1,0 +1,130 @@
+[borrow_seat]
+@base|stage
+hero|咱俩换换。我想坐你这儿试试。
+groom|好。那我演谁？
+hero|何鹭啊。来，邵老师，您把手机掏出来。搁我这儿，省得进水。
+n|邵白连皮带都解了一半。你没忍住笑了。
+hero|您还真去呀？
+he|他不行。他洗澡都得拿条干毛巾，洗一回脸擦一回。
+n|何鹭把包交给邵白，接过你手里那头绳子。她从桌布底下钻了进去。你想伸手去扶，她在下面啪地拍了你一下。
+he|等会儿我叫你。你愿意来就来，不愿意来，我自己有腿。
+>把红绳套在脚上，坐下来。|seat_start
+>“算了。我还是想看他自己怎么做。”|seat_back
+
+[seat_back]
+n|你把椅子递还给邵白。他忙着系皮带，腾不出手，只好拿屁股去接。
+@play|cord
+
+[seat_start]
+@set|sitting_in
+@fx|rope
+n|一下。两下。三下。你那只脚快让她拽离地了。
+record|先别拍，等我妈过来。
+n|有人在找眼镜，有人从五六步开外招手，问能不能把他也算上。唐俏伸手替你理了理衣领。
+bride|快点儿啊，嘴角沾了点东西。我给你擦。
+@play|cord
+
+[seat_result]
+@clear|sitting_in
+@set|tested_seat
+?stood_up @goto|seat_early
+?pulls=4 @goto|seat_sworn
+?pulls=0 @goto|seat_still
+?pulls=3 @goto|seat_sos
+@goto|seat_invent
+
+[seat_early]
+@base|stage
+?!seat_under_one n|你坐了{等了}秒就站了起来。唐俏没来得及收手，纸巾擦过你的耳朵，留下一股橘子味。
+?seat_under_one n|屁股刚挨着椅子，你就站了起来。唐俏没来得及收手，纸巾擦过你的耳朵，留下一股橘子味。
+call|新郎官！往哪儿走哇？新娘子在你边上呢！
+?!seat_late n|以前你坐在台下看，不明白这么近，他能耽搁什么。原来从椅子边上走出两步，就得甩开三只热心的手。
+?seat_late n|快门就在你站起来那一刻响了。你从三只热心的手底下挣开，摸到桌布下面。
+?pulls=4&seat_reply_late he|哎哟，这么急。我一听见你回我，就知道你要来。别磕着头。
+?pulls=4&!seat_reply_late he|刚才你回我那一下，手心里痒得很。以前他一拉，我就想挠。
+?!pulls=4 he|你怎么连个招呼都不打？我还以为桌底下摸我手的是谁呢。
+@base|second_print
+@fx|pick
+n|相纸从机器里慢慢往外吐。新郎的位子空着，老太太把手搭在椅背上，像是怕有人把这张椅子搬走。
+bride|你看，不等新郎，也能拍嘛。
+@clue|printtest
+@goto|keep_print
+
+[seat_sworn]
+@base|second_print
+n|相纸上，你跟唐俏挨得很近。你嘴角还沾着她没擦掉的那点东西。
+n|唐俏还在琢磨你们俩的脸谁更上镜。你低头看了眼桌子底下。
+@base|stage
+you|何鹭？
+he|哎。
+you|你怎么还没上来？
+he|你回了我四下啊。
+n|桌布下面伸出一只摊开的手。你握住它，等了好久，也没等来一点回握的力气。
+you|可我知道你在桌子底下，又不会淹死。
+he|嗯。他那天也知道我不会淹死。
+@clue|printtest
+@goto|keep_print
+
+[seat_still]
+@base|second_print
+n|照片上有两个新娘。一个替你擦嘴。另一个从桌布底下钻出来，正好赶上了，笑得前仰后合。
+@base|stage
+he|我就说吧，没人理我，我就自己出来。
+hero|那七年前，他要是也不理你……
+he|那可说不好。
+n|她坐到你旁边，把你刚才压皱的那半张相纸，轻轻往反方向卷了卷。
+he|今天我一睁眼就知道我会死。那天早上我醒了，想的是我要结婚了。
+@clue|printtest
+@goto|keep_print
+
+[seat_sos]
+@base|stage
+n|你也回了三下。何鹭掀开桌布一把抓住你的脚脖子。椅子往前一歪，你连人带椅摔了进去。
+you|哎哟！你干吗？
+he|你刚才不是叫我来救你吗？
+you|你救人的办法就是把人家一块儿拽下来？
+he|上头有什么好的。你看你坐那儿，笑都笑不出来。
+@base|second_print
+n|唐俏把拍好的照片递到桌布下面。她一个人坐在那儿，笑得别提多灿烂了。
+bride|洗三张啊。我坐这儿结了八十几回婚，头一次有这么宽敞。
+@clue|printtest
+@goto|keep_print
+
+[seat_invent]
+@base|second_print
+?pulls=2 he|我还以为你问我抽不抽烟呢。没带火，你有吗？
+?pulls=5 he|我知道你脚麻了。可我蹲着也麻呀。
+?!pulls=2&!pulls=5 he|你一共拉了{下数}下。我没听明白。要不给我再来一遍？
+n|她说这话时，已经挤进了镜头，胳膊撑在你膝盖上。照片里能看见她被桌角压红了的半边脸。
+@base|stage
+hero|有意思。听不明白，你就得自己上来问。那天你偏偏听得明白。
+@clue|printtest
+@goto|keep_print
+
+[keep_print]
+@base|stage
+n|邵白从你肩膀后头探出头来。手里捧着何鹭的包，两只手都托在底下。
+groom|这张能给我看看吗？
+>把照片给他。请他坐回去，照当年那样回一遍。|return_print
+>把照片揣起来。“我试我自己的事。今晚不用你再演了。”|seat_leave
+
+[return_print]
+n|邵白看完，把相纸递还给你。他没问哪张拍得更好。
+groom|你站到那头去。就拉三下。
+n|你照做了。他低头看着自己的鞋，像是第一次看见似的。接着，绳子在你手里紧了四回。
+@set|seat_shared
+@goto|cord_answered
+
+[seat_leave]
+@set|kept_print
+hero|照片是我坐你那张椅子拍的。我说我当时想什么，谁信都行。我说你当时想什么，连我自己都不信。
+groom|那你忙活这么半天干什么？
+hero|你昨晚问我要原谅，前晚也是。我想知道，要是坐在那儿的人是我，我敢不敢跟别人要。
+groom|敢吗？
+hero|敢啊。我脸皮厚多了。
+@base|family
+n|陆岑把当年那张合影也洗了出来。老太太在前排，唐俏紧挨着邵白。桌布底下，有个人拿两根手指比了个耶。
+@clue|picture
+@note|试拍的照片在我口袋里。那十九秒我亲自过了一回。邵白当时怎么想，我没叫他解释。
+@base|stage
+@goto|reporter

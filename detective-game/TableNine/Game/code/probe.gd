@@ -1,7 +1,7 @@
 extends "res://code/table.gd"
 
 const LENS_SPOTS=[Vector2(443,442),Vector2(792,371),Vector2(775,704),Vector2(1179,515)]
-const TAPE_MARKS=[0.29,0.395,0.65]
+const TAPE_MARKS=[0.264,0.375,0.474,0.712]
 const SCALE_WEIGHTS=[1,2,4]
 var shift=-0.207
 var playing=-1.0
@@ -116,7 +116,7 @@ func play_tape(dt):
 		return
 	var old=playing
 	playing+=dt
-	for i in range(3):
+	for i in range(TAPE_MARKS.size()):
 		var zone=TAPE_MARKS[i]*2.54
 		if zone>=old and zone<playing:
 			fx("thud",0.50,0.89+i*0.08)
@@ -135,6 +135,11 @@ func play_tape(dt):
 
 func reel(p,r,rev=false):
 	var t=tick*0.13 if playing<0 else tick*3
+	if has_plate("58"):
+		draw_set_transform(p,t*(-1 if rev else 1))
+		lay("58",Rect2(-r,-r,r*2,r*2))
+		draw_set_transform(Vector2.ZERO)
+		return
 	blob(p,r+13,TAR)
 	blob(p,r,MILK)
 	blob(p,r*0.92,INK)
@@ -160,7 +165,7 @@ func wave(pos,delta,hue):
 	for i in range(count):
 		var progress=float(i)/count-delta
 		var high=0.0
-		for j in range(3):
+		for j in range(TAPE_MARKS.size()):
 			var diff=progress-TAPE_MARKS[j]
 			var scale_v=0.56+j*0.18
 			if diff>0:

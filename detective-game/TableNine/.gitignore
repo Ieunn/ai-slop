@@ -6,3 +6,17 @@ Game/.idea/
 Build/
 Thumbs.db
 *.log
+
+# Local, unpublished art stays out of Git. Only the prompt kit is shared.
+Game/book/private/
+Game/book/raw/
+Game/book/incoming/
+Design/Midjourney/*
+!Design/Midjourney/README.md
+!Design/Midjourney/出图页.html
+!Design/Midjourney/剪贴间.html
+!Design/Midjourney/所有提示词.txt
+*.zip
+*.avi
+*.mp4
+*.webm

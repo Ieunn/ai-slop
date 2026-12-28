@@ -107,6 +107,7 @@ func draw_token(id,pos,active,drag=false):
 	box(-96,-55,206,122,TAR)
 	box(-105,-63,210,126,tone if on else TAR)
 	box(-101,-59,202,118,col)
+	lay("35",Rect2(-101,-59,202,118),Color(col,.92),true)
 	box(-98,-54,196,5,tone)
 	pen(Vector2(-82,34),Vector2(80,34),Color(TAR,0.4),1.4)
 	if info[2]=="sea":
@@ -263,10 +264,10 @@ func mind_right():
 		var color=STAIN[info[2]]
 		text_at(info[0],x,102,39,MILK,heavy)
 		pen(Vector2(x,181),Vector2(1496,172),color,5)
-		var y=para(expand(info[1]),x,217,w,fs+2,RICE)
+		var y=para(remember(selected_card),x,217,w,fs+2,RICE)
 		var by=maxf(y+38,486)
 		text_at(actor(lead_actor),x,by,26,ink(g.habits[0]),heavy)
-		para(expand(info[3]),x,by+51,w,fs,NOTE)
+		para(remember(selected_card,true),x,by+51,w,fs,NOTE)
 		if not g.quotes.get(selected_card,[]).is_empty():
 			link("origin",book_ui.notes.from,x,694,23,AQUA)
 		if g.pin.size()==2:
@@ -392,7 +393,7 @@ func draw_log():
 	var headline=book_ui.mind[5] if excerpt=="" else memory[excerpt][0]
 	text_at(headline,123,48,40 if headline.length()<=9 else 32,TAR,BRUSH)
 	var fs=23+2*int(quality.font)
-	var body=expand(g.note if excerpt=="" else memory[excerpt][1])
+	var body=expand(g.note) if excerpt=="" else remember(excerpt)
 	if body=="":
 		body=book_ui.extra.no_log
 	var y=para(body,123,155,383,fs,TAR,heavy)
@@ -452,7 +453,10 @@ func icons(eye_ok):
 		if on:
 			tint=RICE
 		blob(p,22.5,RED if on else Color(TAR,0.89))
-		if key=="pause":
+		var own=lay(plates.icons[key],Rect2(p-Vector2(13,13),Vector2(26,26)),tint)
+		if own:
+			if (key=="log" and flag("update")) or (key=="mind" and flag("fresh")):blob(p+Vector2(13,-13),4,GOLD)
+		elif key=="pause":
 			for dy in [-4,4]:
 				pen(p+Vector2(dy,-8),p+Vector2(dy,8),tint,3)
 		elif key=="log":

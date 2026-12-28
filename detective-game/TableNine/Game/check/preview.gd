@@ -7,7 +7,7 @@ var fps=30.0
 var fast=false
 
 func pause_for(n):
-	var count=roundi(n*fps)
+	var count=maxi(1,roundi(n*fps*(.23 if fast and n>.45 else 1.)))
 	for i in range(count):
 		await a.get_tree().process_frame
 		frames+=1
@@ -15,7 +15,11 @@ func pause_for(n):
 func location(id):
 	for pair in a.regions:
 		if pair[0]==id:
-			return pair[1].get_center()
+			var cell=pair[1]
+			for uv in [Vector2(.5,.5),Vector2(.2,.4),Vector2(.8,.7),Vector2(.6,.27)]:
+				var p=cell.position+cell.size*uv
+				if a.touched(p)==id:return p
+			return cell.get_center()
 	printerr("Missing input ",id," in ",a.mode," / ",a.modal)
 	tr.failed+=1
 	return Vector2(-50,-50)
@@ -74,7 +78,27 @@ func cut_to(node="",preferred=[]):
 	a.cut=.20
 
 func shot(id):
+	if not fast:return
 	await tr.snap(id)
+
+func at_mode(expected):
+	if a.mode==expected:return true
+	printerr("PREVIEW expected ",expected,", got ",a.mode,"/",a.g.talk)
+	tr.failed+=1
+	return false
+
+func tell(to="",preferred=[]):
+	var i=0
+	while a.mode=="talk" and (to.is_empty() or a.g.talk!=to) and i<90:
+		i+=1
+		var n=a.says.body.length()
+		if not a.decisions.is_empty():n+=38
+		print("LINE ",frames," ",a.g.talk," ",a.g.index," ",a.says.id," ",n)
+		await pause_for(maxf(1.10,.58+n/10.5))
+		if fast and i in [1,4,7,13,16]:await shot(a.g.talk+str(i))
+		advance_silently(preferred)
+		if a.mode=="talk":await pause_for(.07)
+	if i==90:tr.failed+=1
 
 func run(ctx,request):
 	tr=ctx
@@ -82,7 +106,7 @@ func run(ctx,request):
 	a.simulation_saves=true
 	fast=request=="preview-check"
 	a.end_instant=false
-	a.quality={"sound":0.86,"score":0.78,"font":1,"motion":true,"full":false,"hints":false,"pace":true}
+	a.quality={"sound":0.79,"score":0.74,"font":1,"motion":true,"full":false,"hints":false,"pace":true}
 	a.g.flags.clear()
 	a.seen_slots.clear()
 	a.pad_help=false
@@ -92,114 +116,85 @@ func run(ctx,request):
 	a.mode="title"
 	a.quiet=fast
 	a.cut=.19
-	await pause_for(.69)
+	await pause_for(1.56)
 	await shot("01-cover")
-	await pause_for(1.36)
 	await press("main.new")
 	await press("lesson.trick")
 	await press("habit.nose")
 	await press("habit.soft")
-	await pause_for(.43)
+	await pause_for(.52)
 	await shot("02-character")
-	await pause_for(1.18)
+	await pause_for(1.35)
 	await press("aboard")
-	await pause_for(1.15)
-	await shot("03-line")
-	await slide(Vector2(837,707),Vector2(865,205),1.08)
-	await pause_for(1.66)
-	if a.mode!="talk":tr.failed+=1
-	await shot("04-bride")
-	await pause_for(1.55)
-	advance_silently()
-	await pause_for(1.48)
-	advance_silently()
-	await pause_for(2.39)
-	cut_to("",["grip"])
-	await pause_for(.5)
-	await shot("05-deck")
-	await pause_for(.53)
-	await toward("coat")
+	if not at_mode("talk"):return
+	await tell()
+	if not at_mode("mic"):return
 	await pause_for(1.42)
-	await shot("06-talk")
-	advance_silently()
-	await pause_for(1.45)
-	cut_to("",["guess_name"])
-	await pause_for(.3)
-	await press("hud.mind")
-	await pause_for(.54)
-	await slide(location("card.double"),location("card.spoon"),.91)
+	await shot("03-microphone")
+	await slide(location("mic.hand"),location("mic.0"),.79)
+	if not at_mode("talk"):return
+	await tell()
+	if not at_mode("angle"):return
+	await pause_for(1.26)
+	await shot("04-choose")
+	await slide(Vector2(622,103),Vector2(266,86),.91)
+	if not at_mode("talk"):return
+	await tell("cut_house")
+	await tell("wedding_invite",["guest_yesterday"])
+	await tell()
+	if not at_mode("ticket"):return
+	await pause_for(.7)
+	await press("field")
+	a.alias_box.text="常"
+	a.alias_box.caret_column=1
+	await pause_for(.23)
+	a.alias_box.text="常乐"
+	a.alias_box.caret_column=2
+	await pause_for(.68)
+	await press("hush")
 	await pause_for(.58)
-	await shot("07-thought")
-	await pause_for(1.66)
-	await press("accept")
-	cut_to()
-	await pause_for(.38)
-	await toward("hall_gate")
-	await pause_for(1.5)
-	advance_silently()
-	await pause_for(2.71)
-	cut_to()
-	await pause_for(.6)
-	await shot("08-banquet")
-	await toward("fish")
-	await pause_for(.44)
-	await shot("09-fish")
-	a.cursor=a.HUB+Vector2(200,1)
-	a.pointer_down(a.cursor)
-	for n in range(45):
-		var alpha=smoothstep(0.0,1.0,float(n+1)/45.0)
-		a.cursor=a.HUB+Vector2.from_angle(-PI*alpha)*208
-		await pause_for(1/fps)
-	a.pointer_up(a.cursor)
-	await pause_for(.55)
-	await press("seat.1")
-	await pause_for(.82)
-	await press("serve")
-	await pause_for(2.13)
-	cut_to("take_holiday",["take_holiday"])
-	await pause_for(1.30)
-	await shot("10-goodbye")
-	cut_to("trace",["palm_script"])
-	await pause_for(2.82)
-	await shot("11-wife")
-	cut_to()
-	await pause_for(.4)
-	await toward("cups")
-	cut_to("",["bet_cups"])
+	await slide(Vector2(890,220),Vector2(930,413),.55)
+	await slide(Vector2(930,411),Vector2(877,653),.65)
 	await pause_for(.64)
-	await press("cup.2")
-	await pause_for(.59)
-	await press("cup.0")
-	await pause_for(.49)
-	await press("cup.1")
-	await pause_for(.78)
-	await shot("12-wager")
-	await press("reveal_cup")
-	await pause_for(.78)
-	await press("reveal_cup")
+	await shot("05-ticket")
+	await press("give")
+	await pause_for(2.4)
 	cut_to()
-	await pause_for(.26)
-	await toward("deck_gate")
+	if not at_mode("stage"):return
+	await pause_for(.83)
+	await shot("06-foyer")
+	await toward("guest")
+	if not at_mode("talk"):return
+	await pause_for(1.5)
+	cut_to("open_guest",["book_snatch"])
+	await tell("read_test",["read_test"])
 	cut_to()
-	await pause_for(.27)
-	await toward("sea_line")
-	cut_to("",["look_water"])
-	await pause_for(.6)
-	await slide(Vector2(637,530),Vector2(778,352),1.03)
-	await pause_for(.61)
-	await shot("13-sea")
-	await pause_for(1.36)
-	a.mode="title"
-	a.cut=.23
-	a.track=""
-	a.cursor=Vector2(-70,-30)
-	await pause_for(1.62)
-	for n in range(15):
-		a.cut=(n+1)*0.015+0.04
-		a.quality.score*=0.75
-		a.quality.sound*=0.75
-		await pause_for(1/fps)
-	a.stop_voices()
-	a.cut=1.0
-	await pause_for(.18)
-	print("TEASER ",frames," frames, ",float(frames)/fps," seconds, failures ",ctx.failed)
+	if not at_mode("matchstub"):return
+	await pause_for(.74)
+	var stub=location("stub")
+	await slide(stub,stub-a.ticket_gap,1.23)
+	await pause_for(1.07)
+	await shot("07-joined")
+	await press("join")
+	if not at_mode("talk"):return
+	await tell("see_me",["see_me"])
+	cut_to()
+	if not at_mode("stage"):return
+	await pause_for(.52)
+	await press("hud.mind")
+	await pause_for(.77)
+	await press("card.stub")
+	await pause_for(.73)
+	await press("card.receipt")
+	await pause_for(2.21)
+	await shot("08-memory")
+	await press("back")
+	await pause_for(.55)
+	await toward("silver")
+	cut_to()
+	if not at_mode("film"):return
+	await pause_for(.82)
+	await slide(location("view.0"),location("view.1"),1.23)
+	await pause_for(1.56)
+	await shot("09-pot")
+	print("PREVIEW ",frames," frames, ",frames/fps," seconds, issues=",tr.failed)

@@ -68,9 +68,7 @@ func launch_test():
 	talk("resolve_"+g.main,"stage")
 
 func thought_banner(x,y,w):
-	var full=g.why
-	if full=="":
-		full=book_ui.moves[g.route].opening
+	var full=book_ui.moves[g.route].opening
 	var fs=24
 	para(full,x,y,w,fs,MILK,serif,36)
 

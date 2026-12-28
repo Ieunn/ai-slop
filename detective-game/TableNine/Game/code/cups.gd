@@ -9,7 +9,7 @@ var reading_at=0.0
 
 func begin_cups(old=false):
 	if not old:
-		g.experiment={"step":0,"marks":[-1,-1,-1],"reply":-1,"path":g.stance}
+		g.experiment={"step":0,"marks":[-1,-1,-1],"reply":-1,"path":g.opponent}
 		swap("cups")
 		display_base="cups"
 		reset_motion()
@@ -220,43 +220,3 @@ func draw_cups(active):
 		link("not_now",ui.leave,1320,780,24,NOTE)
 	elif active:
 		btn("reveal_cup",ui.take if not stopped else ui.finish,1128,773,350,70,not stopped or clock>0.5,RED,RICE,27)
-
-func draw_print():
-	world(false)
-	box(0,0,1600,900,Color(TAR,0.68))
-	waves(Vector2(-81,144),Vector2(1260,799),Vector2(752,-129),Vector2(941,876),RED,117,6)
-	var sheet=Rect2(103,206,684,456)
-	quad(Vector2(53,53),Vector2(809,65),Vector2(838,853),Vector2(63,828),MILK)
-	pen(Vector2(101,179),Vector2(788,179),INK,5)
-	text_at(book_ui.press[0],104,82,63,TAR,BRUSH)
-	text_at(book_ui.press[1],782,127,23,TAR,serif,2)
-	edge(101,204,688,460,INK,4)
-	blit("print",sheet)
-	box(440,206,4,456,Color(TAR,0.24))
-	box(444,206,6,456,Color(RICE,0.32))
-	text_at(book_ui.press[2],104,683,31,INK,serif)
-	pen(Vector2(105,748),Vector2(787,748),TAR,1.6)
-	var ready=not (g.talk=="news" and g.index>0)
-	var line=book_ui.detail.get(g.other.get("pictured",""),book_ui.press[3]) if ready else book_ui.press[3]
-	text_at(line,778,767,21,INK,serif,2)
-	if modal!="" or not ready:
-		return
-	var focus=[Vector2(382,368),Vector2(369,549),Vector2(615,383)]
-	for i in range(3):
-		var at=focus[i]
-		var detail=["ear","red","tape"][i]
-		var h=hot("photo."+detail,Rect2(at-Vector2(54,54),Vector2(108,108)))
-		if not h and not flag("saw_"+detail) and (show_hot or quality.hints or fmod(tick+2.17*i,8.0)<0.9):
-			star(at+Vector2(15,6),10.2,INK)
-			star(at+Vector2(15,6),7.0,RICE)
-		if h:
-			var center_at=at+(cursor-at)*0.3
-			var pts=PackedVector2Array()
-			var uv=PackedVector2Array()
-			for m in range(72):
-				var offset=Vector2.from_angle(TAU*m/72)*122
-				pts.append(center_at+offset)
-				uv.append((center_at+offset*0.455-sheet.position)/sheet.size)
-			draw_polygon(pts,PackedColorArray([Color.WHITE]),uv,pic("print"))
-			ring(center_at,124,TAR,8)
-			ring(center_at,117,RICE,2.5)

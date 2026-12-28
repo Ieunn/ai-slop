@@ -12,11 +12,8 @@
   "sound": "ink/sound.png",
   "galley": "ink/galley.png",
   "deep": "ink/deep.png",
-  "fish": "ink/fish.png",
-  "wrist": "ink/wrist.png",
   "wares": "ink/wares.png",
   "exchange": "ink/exchange.png",
   "aftermath": "ink/aftermath.png",
-  "wagers": "ink/wagers.png",
-  "print": "ink/print.png"
+  "wagers": "ink/wagers.png"
 }

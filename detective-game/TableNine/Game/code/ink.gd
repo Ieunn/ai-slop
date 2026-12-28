@@ -16,7 +16,7 @@ const MIST = Color("#777587")
 const SANS_FILE = preload("res://type/NotoSansSC.ttf")
 const SERIF = preload("res://type/NotoSerifSC.ttf")
 const BRUSH = preload("res://type/MaShanZheng.ttf")
-const SAVE_VERSION = 1
+const SAVE_VERSION = 2
 const TAU_F = 2.0 * PI
 
 var SANS = FontVariation.new()
@@ -32,8 +32,10 @@ var warnings: Array = []
 var fitting = {}
 var txt_lengths = {}
 var room_data = {}
-var memory = {}
+var memory={}
+var memory_sources={}
 var book_ui = {}
+var house = {}
 var tunes = {}
 var soundbank = {}
 var players = []
@@ -132,11 +134,14 @@ func load_core():
 	serif.base_font = SERIF
 	serif.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"):720}
 	library = data("images.json")
+	load_plates()
 	cast = data("cast.json")
 	traits = data("traits.json")
 	room_data = data("places.json")
 	memory = data("clues.json")
+	memory_sources = data("recall.json")
 	book_ui = data("print.json")
+	house = data("house.json")
 	color_sheet = data("colors.json")
 	read_settings()
 	art_pending = library.keys()
@@ -152,6 +157,101 @@ func finish_ink():
 		pic(art_pending.pop_front())
 	else:
 		loaded_ready = true
+
+# Only read explicitly named, local production plates. Raw takes and the
+# optional layout notes are never put into the shipped fallback library.
+var plates={}
+var plate_index={}
+var private_walk=false
+var plate_usage={}
+var fitting_adjust={}
+
+# A bad optional cut must never hide a usable public background or leave
+# the player with only half a walk cycle.
+func stage_local_bitmap(path,name):
+	var file=FileAccess.open(root_dir.path_join(path),FileAccess.READ)
+	if not file or file.get_length()<32 or file.get_length()>67108864:return false
+	file.big_endian=true
+	if file.get_32()!=0x89504e47 or file.get_32()!=0x0d0a1a0a:return false
+	file.seek(16)
+	var w=file.get_32()
+	var h=file.get_32()
+	if w<1 or h<1 or w>8192 or h>8192 or w*h>16777216:return false
+	file.seek(0)
+	var bitmap=Image.new()
+	if bitmap.load_png_from_buffer(file.get_buffer(file.get_length()))!=OK or bitmap.is_empty():return false
+	if maxi(w,h)>2400:
+		var unit=2400./maxi(w,h)
+		bitmap.resize(maxi(1,roundi(w*unit)),maxi(1,roundi(h*unit)),Image.INTERPOLATE_LANCZOS)
+	bitmap.generate_mipmaps()
+	imgs[name]=ImageTexture.create_from_image(bitmap)
+	return true
+
+func load_plates():
+	plates=data("plates.json")
+	plate_index.clear()
+	private_walk=false
+	var considered={}
+	fitting_adjust=plates.get("offset",{}).duplicate(true)
+	const DIR="private/"
+	var local=root_dir.path_join(DIR)
+	if not DirAccess.dir_exists_absolute(local):return
+	if FileAccess.file_exists(local.path_join("layout.json")):
+		var local_layout=JSON.parse_string(FileAccess.get_file_as_string(local.path_join("layout.json")))
+		if local_layout is Dictionary:
+			for id in local_layout:
+				var rule=local_layout[id]
+				if rule is Array and rule.size()==3 and rule.all(func(q):return q is float or q is int):
+					fitting_adjust[id]=rule
+	for meta in plates.assets.values():
+		for id in meta[2]:
+			if id in considered or "/" in id or "\\" in id or ".." in id:continue
+			considered[id]=true
+			var path=DIR+id+".png"
+			if not FileAccess.file_exists(root_dir.path_join(path)):continue
+			var name="private_"+id
+			for k in plates.rooms:
+				if id==plates.rooms[k]:name=k
+			if not stage_local_bitmap(path,name):
+				push_warning("已跳过无法读取的本地图片 "+id)
+				continue
+			library[name]=path
+			plate_index[id]=name
+	private_walk=true
+	for n in range(1,9):
+		if not has_plate("w"+str(n)):private_walk=false
+
+func has_plate(id):
+	return plate_index.has(id)
+
+func use_plate(id):
+	if not has_plate(id):return null
+	if debug_run:plate_usage[id]=true
+	return pic(plate_index[id])
+
+func lay(id,r,tint=Color.WHITE,stretch=false):
+	var tex=use_plate(id)
+	if tex==null:return false
+	var sz=tex.get_size()
+	var rect=r
+	if not stretch:
+		var s=minf(r.size.x/sz.x,r.size.y/sz.y)
+		rect=Rect2(r.get_center()-sz*s*.5,sz*s)
+	if id in fitting_adjust:
+		var q=fitting_adjust[id]
+		var a=rect.size*clampf(q[2],.1,4)
+		rect=Rect2(rect.get_center()-a*.5+Vector2(q[0],q[1]),a)
+	draw_texture_rect(tex,rect,false,tint)
+	return true
+
+func private_person(id,h,tint=Color.WHITE):
+	var tex=use_plate(id)
+	if tex==null:return false
+	var adj=fitting_adjust.get(id,[0.,0.,1.])
+	var sc=(float(h)/tex.get_height())*clampf(adj[2],.1,4)
+	var sz=tex.get_size()*sc
+	draw_texture_rect(tex,Rect2(Vector2(-sz.x*.5+adj[0],-sz.y+adj[1]),sz),false,tint)
+	return true
 
 func pic(id):
 	if not imgs.has(id):
@@ -237,12 +337,21 @@ func mix(delta):
 
 func init_state():
 	last_save = 0.0
-	g = {"v":SAVE_VERSION,"date":"","act":0,"room":"deck","mode":"rope","x":807.0,"dir":1.0,"lesson":"","habits":[],"lost":"groom",
+	g = {"v":SAVE_VERSION,"date":"","act":0,"room":"hall","mode":"talk","x":807.0,"dir":1.0,"lesson":"","habits":[],"lost":"groom",
 	"clues":[],"board":{},"flags":{},"diary":[],"log":[],"trail":"","proof":[],"route":"","foil":"","main":"","pair":[],"pin":[],"send":"",
 	"note":"","why":"","talk":"","index":0,"face":"","hue":"","skip":[],"held":"","tried":[],"fields":{},"seconds":0.0,"table":"groom","scene":"","spoken":[],"last":"","roll":0,"ending":"","stance":"","tunings":{},"used":{},"stage":"","witness":"","hand":"","win":[],"came":"deck","talk_from":"stage","other":{}}
 	track = ""
+	g.nickname=""
+	g.opponent=""
+	g.tear=[]
+	g.claimed=""
+	g.cutline=""
+	g.aim=""
+	g.verdict=""
+	g.pulls=0
 	g.experiment={}
 	g.quotes={}
+	g.noticed={}
 	g.pending={}
 	g.ideas=[]
 
@@ -313,7 +422,7 @@ func readable_slot(q):
 	if not q.get("clues") is Array or not q.get("pin") is Array or not q.get("log") is Array:return false
 	for k in q.clues+q.pin:
 		if not k in memory:return false
-	return q.get("mode","") in ["stage","talk","finish","rope","turn","knocks","water","lift","tape","cups","leave","fold","cross","splice","returning"]
+	return q.get("mode","") in ["stage","talk","finish","mic","angle","ticket","matchstub","film","cord","edit","gesture","knocks","water","lift","tape","cups","leave","fold","cross","splice","returning"]
 
 func read_slots():
 	seen_slots.clear()
@@ -326,6 +435,7 @@ func read_slots():
 			seen_slots[i] = q
 
 func save_to(slot=0):
+	if mode=="ticket":call("stash_ticket")
 	if mode in ["title","casting","error"] or g.lesson.is_empty():
 		return false
 	if mode in ["tape","water","lift"]:call("store_probe")
@@ -348,7 +458,7 @@ func restore(i):
 		return
 	init_state()
 	g.merge(seen_slots[i].duplicate(true),true)
-	for k in ["index","act","roll"]:
+	for k in ["index","act","roll","pulls"]:
 		g[k] = int(g[k])
 	live_time = g.seconds
 	last_save = live_time
@@ -471,6 +581,14 @@ func portrait(id,x,y,h,rev=false,tint=Color.WHITE):
 	var a = ink_face(id)
 	if a=="":
 		return
+	var personal=plates.faces.get(a,"")
+	if has_plate(personal):
+		var asset=use_plate(personal)
+		var span=minf(float(h)*asset.get_width()/asset.get_height(),float(h)*1.08)
+		draw_set_transform(Vector2(x,y),0,Vector2(-1,1) if rev else Vector2.ONE)
+		lay(personal,Rect2(-span*.5,0,span,h),tint)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var key = a.get_slice(":",0)
 	var tex = pic(key)
 	if tex==null:
@@ -489,6 +607,7 @@ func portrait(id,x,y,h,rev=false,tint=Color.WHITE):
 	draw_set_transform(Vector2.ZERO)
 
 func ware(i,p,sz):
+	if lay(plates.ware[i],Rect2(p-Vector2.ONE*sz*.5,Vector2.ONE*sz)):return
 	var areas=[Rect2(91,74,332,380),Rect2(515,107,497,339),Rect2(1035,22,468,461),Rect2(40,535,452,422),Rect2(517,578,477,397),Rect2(1031,514,459,462)]
 	var src=areas[i]
 	var dim=src.size*(float(sz)/maxf(src.size.x,src.size.y))
@@ -498,6 +617,9 @@ func double_body(x,y,h,side,dark,tint=Color.WHITE):
 	var src=Rect2(828,0,304,1024) if dark else Rect2(1160,0,369,1024)
 	var k=h/990.0
 	draw_set_transform(Vector2(x,y),0,Vector2(side,1))
+	if private_person("21" if dark else "14",h,tint):
+		draw_set_transform(Vector2.ZERO)
+		return
 	sprite("exchange",Rect2(-src.size.x*k*0.5,-1010*k,src.size.x*k,src.size.y*k),src,tint)
 	draw_set_transform(Vector2.ZERO)
 
@@ -598,6 +720,7 @@ func btn(id,s,x,y,w,h,active=true,fill=RED,col=MILK,font_size=26):
 	var c = (RICE if fill==RED else RED) if hover else fill
 	var tc = (INK if fill==RED else RICE) if hover else col
 	skew(x,y,w,h,c if active else Color(MIST,0.34),12,-2.0)
+	if hover:lay("33",Rect2(x+3,y+h-17,w-8,19),GOLD,true)
 	center(s,Vector2(x+w/2,y+h*0.49-1),font_size,tc if active else Color(MILK,0.42),heavy)
 
 func close_x(id="back",p=Vector2(1534,62),shade=INK):

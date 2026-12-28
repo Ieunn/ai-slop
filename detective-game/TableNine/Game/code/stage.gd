@@ -58,6 +58,9 @@ func reset_motion():
 func stage_back():
 	if mode!="stage":
 		return
+	if g.act==2 and not test("+request"):
+		save_to()
+		return
 	if g.act==2 and g.proof.size()>=1 and not flag("dinner_call"):
 		g.flags.dinner_call=true
 		talk("midcall","stage")
@@ -93,19 +96,17 @@ func active_points(r):
 	return res
 
 func prominent(id):
-	if g.act==1:
-		return (id=="hall_gate" and g.room=="deck") or (id=="fish" and g.room=="hall")
-	if g.act==2:
-		match id:
-			"cups":return true
-			"spool":return not test("^tape")
-			"sea_line":return not test("^water")
-			"cage":return not test("^lift")
-			"phone":return test("^tape")
-			"diving":return test("^water")
-			"bell":return test("^lift")
-			"sound_gate","galley_gate","deck_gate":
-				return g.room=="hall" and g.proof.size()==0
+	if g.act!=2:return false
+	match id:
+		"guest":return not test("+request")
+		"curtain":return test("+request") and not g.proof.is_empty()
+		"silver":return test("+request") and g.proof.is_empty()
+		"spool":return not test("^tape")
+		"sea_line":return not test("^water")
+		"cage":return not test("^lift")
+		"bell":return not test("+mute")
+		"sound_gate":return g.room=="deck" and not test("^tape")
+		"deck_gate","galley_gate": return test("+request") and g.room=="hall" and g.proof.is_empty()
 	return false
 
 func start_walk(id,pos):
@@ -145,7 +146,7 @@ func arrive():
 		var loc=events[id]
 		if absf(loc.toe-g.x)>45:
 			g.dir=signf(loc.toe-g.x)
-		if not loc.event.begins_with("walk:") and loc.event!="susan":
+		if not loc.event.begins_with("walk:"):
 			look_here=loc.area.get_center()
 		fire(loc.event)
 		look_here=Vector2(-1,-1)
@@ -154,9 +155,6 @@ func fire(event):
 	focus_time=0
 	if event.begins_with("walk:"):
 		var destination = event.get_slice(":",1)
-		if g.act==1 and destination in ["galley","sound"]:
-			talk("gate_"+destination,"stage")
-			return
 		change_room(destination)
 	else:
 		var follow=call("follow_pin",event)
@@ -177,7 +175,7 @@ func change_room(dest):
 	save_to()
 	if not flag("in_"+dest):
 		g.flags["in_"+dest]=true
-		if dest in ["hall","galley","sound"]:
+		if "enter_"+dest in nodes:
 			talk("enter_"+dest,"stage")
 			return
 	if g.act==2 and not flag("after_"+dest):
@@ -230,12 +228,11 @@ func world_time(d):
 		arrive()
 	if mode!="stage":
 		return
-	if g.room=="deck" and g.act==1 and not flag("deck_word") and back_age>5.4:
-		speak_float(book_ui.on_set.deck,Vector2(674,309),4)
-		g.flags.deck_word=true
-	if g.room=="hall" and g.act==1 and not flag("hall_word") and back_age>5.0:
-		speak_float(book_ui.on_set.hall,Vector2(1140,315),4)
-		g.flags.hall_word=true
+	if g.room=="hall" and g.act==2 and back_age>18 and absf(drive)<1.0:
+		var hint="ledger" if not test("+request") else ("miss" if g.proof.is_empty() else "wait")
+		if not flag("whisper_"+hint):
+			g.flags["whisper_"+hint]=true
+			speak_float(house.pauses[hint],Vector2(735,233),4.0)
 
 func on_ground(p,w=117.0):
 	stage_position(p,0,Vector2(1.0,0.107))
@@ -250,7 +247,18 @@ func figure(key,x,y,h,side,shade=Color.WHITE):
 	var turn=1.0
 	if key=="you" and rot_t>0:
 		turn=1.0-0.19*sin(PI*rot_t/0.105)
-	if key=="coat":
+	var plate=plates.cast.get(key,"")
+	var walking=key=="you" and anim_hold>0 and mode=="stage"
+	if walking and private_walk:plate="w"+str(wrapi(int(walk_beat),0,8)+1)
+	if has_plate(plate):
+		var dip=0.
+		var lean=0.
+		if walking and quality.motion:
+			dip=sin((walk_beat-.35)*PI*.5)*(1.2 if private_walk else 3.5)
+			if not private_walk:lean=sin(walk_beat*PI*.25)*.024
+		stage_position(Vector2(x,y),lean,Vector2(side*turn,1))
+		private_person(plate,h+idle_y-dip,shade)
+	elif key=="coat":
 		stage_position(Vector2(x,y),0,Vector2(side,1))
 		var ss=float(h)/1000.0
 		sprite("keeper",Rect2(-360*ss,-1010*ss,680*ss,1024*ss),Rect2(856,0,680,1024),shade)
@@ -269,6 +277,9 @@ func figure(key,x,y,h,side,shade=Color.WHITE):
 func inverted_cup(i,pos,w):
 	var center_x=[265,767,1270][i]
 	var h=w*1.1
+	if lay("28",Rect2(pos-Vector2(w,h)*.5,Vector2(w,h))):
+		if w>=34:call("draw_emblem",i,pos+Vector2(0,h*.11),w*.18)
+		return
 	sprite("wagers",Rect2(pos-Vector2(w/2,h/2),Vector2(w,h)),Rect2(center_x-245,260,490,539))
 
 func world_shine():
@@ -300,16 +311,9 @@ func world_shine():
 				blob(Vector2(-28,2),7,Color(TAR,0.66))
 			stage_position(Vector2.ZERO)
 		"hall":
-			if g.table!="cook":
-				var r=0.0
-				if g.table=="you":r=PI/2
-				if g.table=="coat":r=-PI/2
-				var f=Transform2D(0.0,Vector2(1,0.36),0.0,Vector2(805,540))
-				draw_set_transform_matrix(stage_lens*f.rotated_local(r))
-				blit("fish",Rect2(-94,-67,188,134),Color.WHITE,g.table=="bride")
-				stage_position(Vector2.ZERO)
+			call("draw_hall_set")
 			if g.act>=2:
-				if g.stance!="" and not flag("coin_played"):
+				if not flag("coin_played"):
 					for i in range(3):
 						inverted_cup(i,Vector2(761+i*47,620-i*2),42)
 				skew(1015,555,80,54,TAR,8,5)
@@ -317,6 +321,7 @@ func world_shine():
 				text_at(book_ui.on_set.double,1041,550,30,MILK,heavy)
 				pen(Vector2(1045,606),Vector2(1102,595),TAR,4)
 		"galley":
+			lay("50",Rect2(1324,433,110,109))
 			for i in range(3):
 				var tt = fmod(tick*0.25+i*0.27,1)
 				var a=Vector2(439+i*17,387-160*tt)

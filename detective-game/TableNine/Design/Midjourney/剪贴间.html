@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>死者免票 ｜ 剪贴间</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8eed8;color:#181623;font:15px/1.6 "Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;--ink:#171524;--hot:#e53927;--paper:#fff9e9;--gold:#ffcf40}
+button,select,input{font:inherit;color:inherit}button,select{border:2px solid var(--ink);background:var(--paper);border-radius:0;cursor:pointer;padding:.48em .9em}button{font-weight:700}button:not(:disabled):hover,button:focus-visible,select:focus-visible{box-shadow:3px 4px var(--hot);outline:0}button:active{transform:translateY(2px)}button:disabled{opacity:.46;cursor:default}input[type=range]{accent-color:var(--hot);display:block;min-width:0;width:100%;margin:.65rem 0}input[type=checkbox]{accent-color:var(--hot);margin:0 6px 0 0}h1,h2,p{margin:0}b{font-weight:800}label,button{user-select:none}a{color:inherit}small{font-size:12px}code{font-family:Consolas,monospace;font-size:1em}header{background:#161321;color:#fff6e4;border-bottom:8px solid var(--hot)}header>div,main,footer{max-width:1500px;margin:auto;padding:18px 3vw}header>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{font-size:28px;line-height:1.3;letter-spacing:.05em;display:flex;align-items:center;gap:.65em}header h1 em{transform:rotate(-6deg);display:inline-block;color:#130e1e;background:var(--gold);padding:3px 10px;font-size:17px}header nav{display:flex;align-items:center;gap:15px;flex-wrap:wrap}header nav a{font-size:14px;text-underline-offset:5px}.solid{background:var(--ink);color:var(--paper)}.gold{background:var(--gold);color:var(--ink)}.top{display:flex;align-items:center;gap:16px;justify-content:space-between;border-bottom:2px solid;padding:4px 0 15px;margin-bottom:20px;flex-wrap:wrap}#prose{max-width:860px;color:#443842}.rack{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,315px);gap:24px;min-height:400px}.screen{position:relative;display:grid;place-items:center;min-height:390px;height:clamp(395px,51vh,610px);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);overflow:hidden;isolation:isolate;background:#26223b}.check{background-image:repeating-conic-gradient(#d5cfc1 0 25%,#f5f3ed 0 50%);background-size:30px 30px}
+.void{color:#f8edda;text-align:center;max-width:90%;background:#201e35;padding:18px 26px;border:1px dashed #746888;transform:rotate(-1.7deg)}.void b{display:block;color:var(--gold);font-size:25px;margin-bottom:10px}
+.screen.over{outline:6px solid var(--hot)}#proof{max-width:100%;max-height:100%;position:absolute;inset:0;margin:auto;object-fit:contain}aside{display:flex;flex-direction:column;gap:13px}aside h2{font-size:22px}aside select{width:100%}aside label{font-size:14px;font-weight:600}#stock{font-size:13px;color:#5f5552;overflow-wrap:anywhere}#spec{font-size:13px;color:#494052}#log{font-weight:700;overflow-wrap:anywhere;min-height:24px}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.badge{font-size:12px;display:inline-block;background:#eee0ca;padding:3px 9px}.controls{margin-top:19px}.controls select{font-size:14px;padding:6px}.controls label{font-weight:600;cursor:pointer}#rackname{font-size:16px;font-weight:800}#parts{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}#parts button{font:600 13px Consolas,monospace;padding:5px 10px}#parts button[aria-pressed=true]{background:var(--gold)}#pool{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#pool button{font:600 14px Consolas,monospace;padding:5px 11px;background:#fce5bd}#pool .dup{color:#ad001e}#split label{display:block}.quiet{font-size:13px;color:#564750}footer{border-top:2px solid var(--ink);margin:26px auto 0;padding-bottom:32px}footer p{max-width:960px}#name{width:min(100%,338px)}[hidden]{display:none!important}
+@media(max-width:760px){.rack{grid-template-columns:1fr}.screen{min-height:220px;height:42vh}header h1{font-size:24px}header nav{gap:8px}nav button{font-size:14px}main,footer{padding-left:5vw;padding-right:5vw}.top{gap:6px}aside{gap:10px}#name{width:100%}}
+</style>
+<header><div><h1>死者免票<em>剪贴间</em></h1><nav><a href="出图页.html">查提示词</a><button id="read" class="gold">打开原图</button><input hidden type="file" id="upload" accept="image/png,image/jpeg,image/webp" multiple><button id="save" class="gold" disabled>导出本地替换包</button></nav></div></header>
+<main>
+<div class="top"><p id="prose">按画面挑位置。原图可以拖进来，文件名以编号开头时自动选位置。只打包你按过「收下」的图。</p><span class="badge">离线使用　｜　原件留在本机</span></div>
+<div class="rack">
+<section>
+<div id="zone" class="screen" tabindex="0"><div class="void" id="empty"><b>把画放在这里</b><p>原图、抠好的透明图或背景都可以。</p><p>支持 PNG、JPEG、WebP</p></div><canvas id="proof" hidden></canvas></div>
+<div class="bar controls"><span id="rackname">原图</span><select id="ground" aria-label="校样底色"><option value="#26223b">暗剧场</option><option value="check">透明格</option><option value="#fff0d2">米白纸</option><option value="#ea332a">红幕布</option></select><label id="passline"><input type="checkbox" id="map" checked>叠上可点位置</label><label><input id="raw" type="checkbox">看原图</label></div>
+<div id="parts"></div>
+<div class="bar"><span id="log" role="status"></span><span id="size" class="quiet"></span></div>
+</section>
+<aside>
+<select id="name" aria-label="候选原图" hidden></select>
+<div><label for="slot">在戏里用在哪儿</label><select id="slot"></select></div>
+<div><span id="stock"></span><p id="spec"></p></div>
+<div><label for="matte">底色处理</label><select id="matte"><option value="cut">抠掉连到四边的白纸</option><option value="ink">黑笔画转成可上色的蒙版</option><option value="keep">保留原色和透明通道</option><option value="bg">按场景比例铺满</option></select></div>
+<div id="tolerance"><label for="white">纸张亮度　<output id="val">226</output></label><input id="white" type="range" min="145" max="254" value="226"></div>
+<div id="focus" hidden><label for="cx">左右取景</label><input type="range" id="cx" value="50"><label for="cy">上下取景</label><input type="range" id="cy" value="50"></div>
+<div id="split"></div>
+<label><input type="checkbox" id="reflect">单张左右翻转</label>
+<button class="solid" id="take" disabled>收下这张</button>
+<p class="quiet" id="advice">白衣服破边，先把亮度往右调。白底和外套连在一块时，换抠好的透明图。</p>
+<button id="next" hidden>下一张原图</button>
+</aside></div>
+<div class="top"><h2>这次收下的图　<span id="count">0</span></h2><small>点编号移出。重复编号需确认替换。刷新会清空，请先导出。</small></div>
+<div id="pool"></div>
+</main>
+<footer><p>解压得到 <code>book/private/</code>。把里面的图片放到游戏旁边同名目录，重开游戏。可以先备份原来的私稿。要恢复默认画面，移走对应图片即可。原图、校样和导出的包都留在自己的电脑上。</p></footer>
+<script>
+"use strict";
+const index={"10":["宴会厅","background",["10"],1.7777777777777777],"11":["后厨","background",["11"],1.7777777777777777],"12":["录音间","background",["12"],1.7777777777777777],"13":["海底的婚宴","background",["13"],1.7777777777777777],"14":["小祝 · 全身","cut",["14"],0.6666666666666666],"15":["唐俏 · 全身","cut",["15"],0.6666666666666666],"16":["邵白 · 全身","cut",["16"],0.6666666666666666],"17":["何鹭 · 全身","cut",["17"],0.6666666666666666],"18":["陆岑 · 全身","cut",["18"],0.6666666666666666],"19":["满叔 · 全身","cut",["19"],0.6666666666666666],"20":["贺绣 · 全身","cut",["20"],0.6666666666666666],"21":["祝好 · 全身","cut",["21"],0.6666666666666666],"22":["小祝 · 跨步","cut",["w1","w2","w3","w4"],3],"23":["小祝 · 换脚","cut",["w5","w6","w7","w8"],3],"24":["有线话筒","cut",["24"],0.5],"25":["老藤椅","cut",["25"],1.25],"26":["茶具","cut",["26-1","26-2","26-3"],3],"27":["桌边和耳机","cut",["27-1","27-2","27-3"],3],"28":["反扣的杯子","cut",["28"],1],"29":["邵白 · 悬空","cut",["29"],0.8],"30":["何鹭 · 桌布底下","cut",["30"],0.8],"31":["页边的记号","ink",["31-1","31-2","31-3"],3],"32":["画格边","ink",["32"],0.8],"33":["一笔带过","ink",["33"],5],"34":["说话的气泡","ink",["34"],2],"35":["记忆卡","paper",["35"],1.5],"36":["异色","ink",["36"],4],"37":["小祝的工牌","paper",["37"],0.75],"38":["纸条","paper",["38"],3],"39":["祝好 · 笑","cut",["39"],0.8],"40":["小祝 · 浸水","cut",["40"],0.8],"41":["何鹭 · 心虚","cut",["41"],0.8],"42":["何鹭 · 遗照","cut",["42"],0.8],"43":["观众席","background",["43"],1.7777777777777777],"44":["二楼还有一排","background",["44"],1.7777777777777777],"45":["唐俏 · 第二个她","cut",["45"],0.8],"46":["空婚纱","cut",["46"],0.8],"47":["新郎手里的花","cut",["47"],1],"48":["银茶壶 · 特写","cut",["48"],1.25],"49":["铜托盘","cut",["49"],3],"50":["少了铃舌的铃","cut",["50"],1],"51":["桌布里侧","background",["51"],1.7777777777777777],"52":["舅舅的生日蛋糕","cut",["52"],2],"53":["七年前的礼金簿","paper",["53"],1.2],"54":["给死者的戏票","paper",["54"],2.5],"55":["到场的四位家人","cut",["55-1","55-2","55-3","55-4"],4],"56":["剪下来的一小条胶片","ink",["56"],7],"57":["从幕布边伸进来的手","cut",["57"],2],"58":["开盘机的卷轴","cut",["58"],1],"59":["红幕侧边","cut",["59"],0.25],"60":["穿过走廊的鞋","cut",["60"],1.25],"61":["戏院的秒表","cut",["61"],1],"62":["借来的嘴","cut",["62"],2],"63":["九号桌的票价","paper",["63"],2],"64":["临时演员的工钱","paper",["64"],2],"01":["祝好","cut",["01"],0.8],"02":["小祝","cut",["02"],0.8],"03":["唐俏","cut",["03"],0.8],"04":["邵白","cut",["04"],0.8],"05":["何鹭","cut",["05"],0.8],"06":["陆岑","cut",["06"],0.8],"07":["满叔","cut",["07"],0.8],"08":["贺绣","cut",["08"],0.8],"09":["后甲板","background",["09"],1.7777777777777777],"w1":["小祝 · 补第 1 帧","cut",["w1"],0.6666666666666666],"w2":["小祝 · 补第 2 帧","cut",["w2"],0.6666666666666666],"w3":["小祝 · 补第 3 帧","cut",["w3"],0.6666666666666666],"w4":["小祝 · 补第 4 帧","cut",["w4"],0.6666666666666666],"w5":["小祝 · 补第 5 帧","cut",["w5"],0.6666666666666666],"w6":["小祝 · 补第 6 帧","cut",["w6"],0.6666666666666666],"w7":["小祝 · 补第 7 帧","cut",["w7"],0.6666666666666666],"w8":["小祝 · 补第 8 帧","cut",["w8"],0.6666666666666666]}, guides={"10":"桌前留空地，中央转盘只留椭圆。游戏会加银壶、礼金簿、倒扣的杯子和左侧幕。别把它们再画在底图里。","11":"左边有锅，中央偏右有个方洞，右边是圆窗和门帘。台面下方要能走人。","12":"左端能进出。开盘机在左三分之一，屏幕和电话在右边。青色留白让一根黑线绕过地板。","13":"沿用 10 的桌子造型。斜着从上方看，水流往上带起了桌布和头纱。光只落在几处。","14":"用 02 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","15":"用 03 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","16":"用 04 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","17":"用 05 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","18":"用 06 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","19":"用 07 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","20":"用 08 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","21":"用 01 作人物参考。每次只画一个人，脸和鞋子都要在画里，轮廓完整。朝向由引擎调整。","22":"用 02 或 14 作人物参考。每人都朝右，第一幅右脚在前，第四幅左脚即将落地。若人数不准或重叠，请用后面的单帧词。","23":"同样保持朝右，左脚在前，依次接下一步。不要让她跑起来。","24":"直立，网头在上。线从插头由程序接出。缩小仍能看出中间是开关。","25":"朝左，前腿在左，椅背在右。独立于 29，倒带要能单独搬走。","26":"杯、碗、银壶，左右不要换，三件中间留白。壶身要有一块不画纹样的亮面，能容下桌底的倒影。","27":"三个道具之间留出一指宽。勺尖朝左，绳子打个圈，耳机上缠一小片纸胶带。","28":"杯口在下，底在上，杯身留白。梅花、鱼、月牙由游戏添加，避免图案和选择打架。","29":"人物参考 04。身子朝左，屁股落在空中，膝盖弯到九十度。整张画里不要有椅子。","30":"人物参考 05。颧骨、辫子和那颗门牙都在。头纱卷起塞进领口。不要把她画成 03，不要画桌子和蛋糕。","31":"只要黑白轮廓。缩到 22 像素时三个符号仍要区分得开。","32":"四边完整，黑线只擦着纸边走。中间留白。缩小仍要像同一支笔画出来的。","33":"只有一笔，保留起止端。悬停与强调的颜色交给程序。","34":"里面要完全空白，尾巴短，边缘有钢笔粗细变化。","35":"单张横向老酒楼订位卡，别画字，中央要空，左侧一块浅印。","36":"保留黑色底稿的笔锋，游戏会让颜色从说话人身边穿过去。","37":"破一个挂绳孔，留出面孔和名字的位置。不要有真实的身份证件内容。","38":"纸条横放，不印文字，不要把复写纸、签字格或道具画上去。","39":"用 01 维持身份。没有单画这张时，沿用同一个人的新半身像。","40":"用 02 维持身份。没有单画这张时，沿用同一个人的新半身像。","41":"用 05 维持身份。没有单画这张时，沿用同一个人的新半身像。","42":"05 作人物参考。像被别人选中的那张证件照。头发收好，没贴创可贴，收着嘴笑。","43":"只画空剧场。海报、帷幕和观众由前景层接上。投影正中偏左，画面右侧在对白时会被裁掉。","44":"观众席向上弯，像一排排牙齿。画到边，不需要在背景里画人。","45":"参考 03，嘴刚张开，右边的耳环晃起来，姿势和头发受水推。水箱、波纹、气泡另画。","46":"参考 03 的扇贝领。留意左右袖口，里面看不到皮肤，裙子里没有衣架。","47":"捧花完整，下面有一小段柄。花别挡住脸。","48":"只画器物，反光留在肚子下半边。不要画手、腿、字和玻璃珠。壶嘴朝右，壶把在上。","49":"轻微俯视，最宽点在正中。只画椭圆轮廓，鞋印由游戏控制。","50":"完整的提梁，从稍低处看见中空的下沿。铃舌不要画进去。","51":"从地板往外看，褶子只在上缘。腿、蛋糕和人留给另外几层。中央偏左是何鹭的脸。","52":"恰好两朵糖花，别画蜡烛和字。被吃掉的版本用剧情说。","53":"四边完整、平视纸面，靠左一排装订孔。中央不画格子。姓名与金额由游戏排。","54":"比率 5∶2，左右各一枚圆缺口。边角画一朵朱红木棉，其余尽量素。这张只用作纸面衬底。","55":"按从左到右检查人数。第一位戴眼镜，第二位头顶平，第三位留小卷，最后一位戴珍珠。程序把他们放到两排。","56":"黑色墨块，白色齿孔。中间部分横着重复。","57":"手指向右，只截在手腕处。不要多出手指。","58":"严格正面，圆心在正中，轴孔要准。画一只就够。","59":"布从顶上垂下来，靠左收到一起，下面两道褶子，带子松开一截。右侧由游戏翻转。","60":"新郎的右脚，带一截裤腿，鞋尖朝左，鞋带露在上方。不要连红绳。","61":"正面。只留圆壳，表面空白。表环、刻度、指针和时间由游戏画。","62":"横着放。红唇，露出上排牙。别画整张脸，也别加彩线。","63":"横向宽票。浅米色，左右有细小齿孔，中间保持完整空白，不要把票额画进去。","64":"一张黄纸，比例与 63 不一样。名字、数字、印章和分隔线都由游戏画。","01":"瞥向左下，抬一边眉毛。脸不用对称。留出头顶和两侧肩线。","02":"延续 01 的左眼小痣、两绺翘起的鬓发和鼻尖。换成滑下来的大眼镜，镜腿一边缠胶布。笑的时候想藏一藏。","03":"01 的颧骨尖，03 的脸要宽，眼尾垂下去，一笑只有一边有酒窝。抓一把腰侧的裙子，试着够后背。她现在身上是干的。","04":"长脸、弯鼻、招风耳。想撑住笑，眼睛却一直往旁边看。","05":"把 03 和 05 的头发遮住，唐俏脸更圆，何鹭脸宽在颧骨，笑时能看见缺角的门牙。她在等回复，没扮鬼。","06":"平眉、下颌宽、眼皮肿、压着火气。身上别出现祝好的衣服或何鹭的辫子。","07":"有分量的脖颈、八字胡、笑眼。看见有人把自己的刀当成了道具。","08":"削长脸、瘦鼻、细眉、法令纹。她让别人等她补完口红。","09":"最左是上楼的铁梯，右边的门通宴会厅。中间站人。让一轮低低的太阳和一片黑色楼群把空间撑起来。","w1":"14 作人物参考。每次只补需要重画的那一帧。","w2":"14 作人物参考。每次只补需要重画的那一帧。","w3":"14 作人物参考。每次只补需要重画的那一帧。","w4":"14 作人物参考。每次只补需要重画的那一帧。","w5":"14 作人物参考。每次只补需要重画的那一帧。","w6":"14 作人物参考。每次只补需要重画的那一帧。","w7":"14 作人物参考。每次只补需要重画的那一帧。","w8":"14 作人物参考。每次只补需要重画的那一帧。"}, rooms={"10":[["后甲板",[0,180,188,582]],["厨房",[1404,190,190,585]],["银茶壶",[638,445,282,140]],["空椅子",[677,618,261,142]],["杯子和调羹",[476,504,132,120]],["婚礼录像",[621,0,350,247]],["礼金簿",[987,542,140,148]],["舷窗",[982,245,171,159]],["侧幕",[224,117,175,273]],["桌下的铜盘",[857,546,119,82]]],"11":[["宴会厅",[0,165,193,588]],["汤锅",[330,332,168,243]],["传菜梯",[832,248,219,245]],["出菜铃",[1312,431,132,118]],["圆窗",[1089,225,306,114]],["刀架",[503,242,252,152]],["白布帘",[1452,120,145,624]]],"12":[["后甲板",[0,147,237,570]],["开盘机",[298,296,286,302]],["监视器",[1033,294,280,237]],["红电话",[1323,458,221,200]],["调音台",[606,523,137,143]],["旧耳机",[1200,619,106,94]]],"09":[["录音间",[4,165,195,563]],["宴会厅",[1393,214,206,525]],["从桌下绕出来的红绳",[740,432,173,205]],["救生圈",[1221,481,150,182]],["对岸",[401,202,197,156]],["湿脚印",[993,680,171,90]],["绳头",[604,399,113,165]]]};
+const $=id=>document.getElementById(id);
+const ids=Object.keys(index).sort((a,b)=>Number(a.replace("w","10"))-Number(b.replace("w","10")));
+const outs=new Map(),files=[],inputs=new Map();
+let serial=0,src=null,parts=[],focus=-1,which=0,chosen="",corners=[],working=false;
+function report(t,bad=false){$("log").textContent=t;$("log").style.color=bad?"#aa1325":"#28213b"}
+function option(key,label){let tag=document.createElement("option");tag.value=key;tag.textContent=label;return tag}
+function canvas(w,h){let c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+for(let id of ids)$("slot").append(option(id,id+"　"+index[id][0]));
+function guess(file) {
+ let m=file.name.match(/^(w[1-8]|[0-9]{1,2})(?=[^0-9]|$)/i);
+ if(!m)return "";
+ let k=m[1].toLowerCase().padStart(2,"0");
+ return index[k]?k:""
+}
+async function openFiles(selected){
+ let accepted=Array.from(selected).filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
+ if(!accepted.length)return report("请选择 PNG、JPEG 或 WebP 原图。",true);
+ let first=files.length;
+ for(let f of accepted){$("name").append(option(String(files.length),f.name));files.push(f)}
+ $("name").hidden=$("next").hidden=files.length<2;
+ await choose(first)
+}
+async function choose(i){
+ let token=++serial;
+ if(src)src.close();
+ src=null;parts=[];which=i;$("name").value=String(i);
+ $("take").disabled=true;
+ let f=files[i];
+ try{
+  let im=await createImageBitmap(f);
+  if(token!==serial){im.close();return}
+  src=im;
+  chosen=inputs.get(i)||guess(f);
+  if(chosen)$("slot").value=chosen;
+  setSlot();
+  if(!chosen)report("文件名里没有位置编号，请先在右边选好位置。",true)
+ }catch(err){report("原图无法解码。请检查文件格式。",true)}
+}
+function setSlot(){
+ let [name,kind,dest,ratio]=index[$("slot").value],k=$("slot").value;
+ $("matte").value=({background:"bg",cut:"cut",ink:"ink",paper:"keep"})[kind];
+ $("raw").checked=false;$("reflect").checked=false;
+ $("white").value=226;$("cx").value=50;$("cy").value=50;
+ $("passline").hidden=!Object.hasOwn(rooms,k);
+ $("stock").textContent=dest.map(d=>d+".png").join("　");$("spec").textContent=guides[k];
+ $("advice").textContent=({bg:"框线只供构图参考，不会画进成品。门和桌沿偏得太远时先换图。",cut:"四边相连的浅色会变透明。白衣服破边，把亮度往右调，或换透明原图。",ink:"游戏会给笔画上色。此处显示白色蒙版，能看清空隙就好。",keep:"纸面保留原色，别把中文、金额、签字或选项画死在上面。"})[$("matte").value];
+ corners=Array.from({length:dest.length-1},(_,i)=>(i+1)/dest.length);
+ $("split").replaceChildren();
+ for(let [i,n] of corners.entries()){
+  let l=document.createElement("label"),r=document.createElement("input");
+  r.type="range";r.min=2;r.max=998;r.value=n*1000;
+  l.textContent="第 "+(i+1)+" 道分隔线";l.append(r);$("split").append(l);
+  r.oninput=()=>{let x=Math.max((corners[i-1]||0)+.022,Math.min((corners[i+1]||1)-.022,+r.value/1000));corners[i]=x;r.value=x*1000;focus=-1;requestPaint()}
+ }
+ focus=-1;render()
+}
+// Flood only the paper that is connected to the outside. White inside an
+// inked shirt or between closed folds in the dress must remain opaque.
+function clean(c,how,threshold){
+ let w=c.width,h=c.height,ctx=c.getContext("2d",{willReadFrequently:true}),pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
+ if(how==="ink"){
+  for(let i=0;i<d.length;i+=4){
+   let darkness=1-(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
+   d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(darkness-.03)/.92)));
+   d[i]=d[i+1]=d[i+2]=255
+  }
+ }
+ if(how==="cut"){
+  let seen=new Uint8Array(w*h),queue=new Uint32Array(w*h),n=0;
+  function visit(i){
+   if(seen[i])return;
+   seen[i]=1;let p=i*4,min=Math.min(d[p],d[p+1],d[p+2]);
+   if(d[p+3]<10||min>=threshold&&Math.max(d[p],d[p+1],d[p+2])-min<38){
+    d[p+3]=0;queue[n++]=i
+   }else if(min>=threshold-26&&d[p+3]>0){
+    let a=(threshold-min)/26;
+    if(a>0&&a<1){
+     for(let ch=0;ch<3;ch++)d[p+ch]=(d[p+ch]-255*(1-a))/a;
+     d[p+3]=Math.round(a*d[p+3])
+    }
+   }
+  }
+  for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
+  for(let y=1;y<h-1;y++){visit(y*w);visit(y*w+w-1)}
+  for(let head=0;head<n;head++){
+   let i=queue[head];if(i%w)visit(i-1);if(i%w+1<w)visit(i+1);if(i>=w)visit(i-w);if(i<w*(h-1))visit(i+w)
+  }
+ }
+ if(how!=="keep")ctx.putImageData(pixels,0,0);
+ let x1=w,y1=h,x2=0,y2=0;
+ for(let y=0;y<h;y++)for(let x=0,p=y*w*4+3;x<w;x++,p+=4)if(d[p]>52){x1=Math.min(x,x1);x2=Math.max(x,x2);y1=Math.min(y,y1);y2=Math.max(y,y2)}
+ if(x2<=x1||y2<=y1)return null;
+ let pad=1;
+ x1=Math.max(x1-pad,0);y1=Math.max(y1-pad,0);x2=Math.min(x2+pad,w-1);y2=Math.min(y2+pad,h-1);
+ let crop=canvas(x2-x1+1,y2-y1+1);
+ crop.getContext("2d").drawImage(c,-x1,-y1);return crop
+}
+function basePart(x,x2,how,k){
+ let sx=Math.round(x*src.width),sw=Math.round(x2*src.width)-sx,sh=src.height,sy=0;
+ if(sw<4||sh<4)return null;
+ let max=k.startsWith("w")||k==="22"||k==="23"?720:k==="31"?320:1600;
+ let scale=Math.min(1,max/Math.max(sw,sh));
+ let out=canvas(sw*scale,sh*scale);
+ if(how==="bg"){
+  let ratio=index[k][3],cutW=Math.min(sw,sh*ratio),cutH=Math.min(sh,sw/ratio);
+  sx+=(sw-cutW)*Number($("cx").value)/100;sy+=(sh-cutH)*Number($("cy").value)/100;
+  sw=cutW;sh=cutH;out=canvas(1600,1600/ratio)
+ }
+ let ctx=out.getContext("2d",{willReadFrequently:true});
+ if($("reflect").checked){ctx.translate(out.width,0);ctx.scale(-1,1)}
+ ctx.imageSmoothingQuality="high";ctx.drawImage(src,sx,sy,sw,sh,0,0,out.width,out.height);
+ return how==="bg"?out:clean(out,how,Number($("white").value))
+}
+function proof(){
+ if(!src)return;
+ let result=$("proof"),useRaw=$("raw").checked,k=$("slot").value;
+ let single=focus>=0&&parts[focus]?parts[focus]:null;
+ let source=useRaw?src:single;
+ let w=source?source.width:Math.min(2000,src.width),h=source?source.height:Math.round(src.height*(w/src.width));
+ let scale=Math.min(1,2000/w,1300/h);result.width=Math.round(w*scale);result.height=Math.round(h*scale);
+ let ctx=result.getContext("2d");ctx.scale(scale,scale);
+ if(source)ctx.drawImage(source,0,0,w,h);
+ else{
+  let bounds=[0,...corners,1];
+  for(let i=0;i<parts.length;i++){
+   let p=parts[i];if(!p)continue;
+   let l=bounds[i]*w,span=(bounds[i+1]-bounds[i])*w;
+   let s=Math.min(span/p.width,h/p.height);
+   ctx.drawImage(p,l+(span-p.width*s)/2,(h-p.height*s)/2,p.width*s,p.height*s)
+  }
+ }
+ if((useRaw||!single)&&corners.length){
+  ctx.fillStyle="#ff4220";
+  for(let x of corners)ctx.fillRect(x*w-1.5/scale,0,3/scale,h)
+ }
+ if(!useRaw&&rooms[k]&&$("map").checked){
+  ctx.save();ctx.scale(w/1600,h/900);
+  ctx.strokeStyle="#50ffe5";ctx.lineWidth=3;ctx.font="bold 25px Microsoft YaHei UI, sans-serif";
+  for(let [name,r] of rooms[k]){
+   ctx.strokeRect(...r);
+   let fx=Math.max(r[0],4),fy=name==="桌下的铜盘"?r[1]+r[3]+44:Math.max(34,r[1]);ctx.fillStyle="#181525";ctx.fillRect(fx,fy-32,ctx.measureText(name).width+20,34);
+   ctx.fillStyle="#70ffe4";ctx.fillText(name,fx+8,fy-6)
+  }ctx.restore()
+ }
+ $("proof").hidden=false;$("empty").hidden=true;
+ $("rackname").textContent=useRaw?"原图":k+"　"+index[k][0];
+ $("size").textContent=parts.map(q=>q?q.width+" × "+q.height:"空白").join("　");
+ $("parts").replaceChildren();
+ if(parts.length>1)for(let i=-1;i<parts.length;i++){
+  let b=document.createElement("button");b.textContent=i===-1?"整排":index[k][2][i]+".png";
+  b.setAttribute("aria-pressed",String(focus===i&&!useRaw));b.onclick=()=>{focus=i;$("raw").checked=false;proof()};$("parts").append(b)
+ }
+}
+let redraw=0;
+function requestPaint(){cancelAnimationFrame(redraw);redraw=requestAnimationFrame(render)}
+function render(){
+ let k=$("slot").value,how=$("matte").value;
+ $("tolerance").hidden=how!=="cut";$("val").textContent=$("white").value;
+ $("focus").hidden=how!=="bg";
+ $("take").textContent=index[k][2].length>1?"收下这一排":"收下这张";
+ if(!src)return;
+ let bounds=[0,...corners,1];
+ parts=index[k][2].map((d,i)=>basePart(bounds[i],bounds[i+1],how,k));
+ let invalid=parts.some(part=>!part);
+ $("take").disabled=invalid||working;
+ if(invalid)report("有一格是空白。调一下分隔线，或换一种底色处理。",true);
+ else report(Object.hasOwn(rooms,k)?"浅绿框只供对位。":parts.length>1?"切之前可以拖动分隔线，确认每一格里只有一个对象。":"");
+ proof()
+}
+function blobPNG(c){return new Promise((resolve,reject)=>c.toBlob(a=>a?resolve(a):reject(Error("PNG 导出失败")),"image/png"))}
+function fillPool(){
+ let list=Array.from(outs.keys()).sort();$("count").textContent=list.length;$("pool").replaceChildren();
+ for(let k of list){let b=document.createElement("button");b.textContent=k+" ×";b.title="从替换包移除 "+k+".png";b.onclick=()=>{outs.delete(k);fillPool()};$("pool").append(b)}
+ $("save").disabled=!list.length||working
+}
+async function take(){
+ if(working||!src)return;
+ cancelAnimationFrame(redraw);render();if($("take").disabled)return;
+ let k=$("slot").value,order=index[k][2],replace=order.filter(s=>outs.has(s));
+ if(replace.length&&!confirm("替换本次校样里的 "+replace.join("、")+" 吗？原始文件不变。"))return;
+ working=true;$("take").disabled=true;$("save").disabled=true;
+ try{
+  let group=await Promise.all(parts.map(blobPNG));
+  for(let i=0;i<order.length;i++)outs.set(order[i],group[i]);
+  report("已收下 "+order.join("、")+"。")
+ }catch(e){report(e.message,true)}
+ finally{working=false;$("take").disabled=false;fillPool()}
+}
+// The Store method keeps the PNG bytes intact. Paths are drawn exclusively
+// from the game's fixed sheet IDs. The archive has no user filenames.
+const crcTable=Array.from({length:256},(_,i)=>{let v=i;for(let k=0;k<8;k++)v=(v>>>1)^((v&1)?0xedb88320:0);return v>>>0});
+function checksum(buf){let v=0xffffffff;for(let a of buf)v=crcTable[(v^a)&255]^(v>>>8);return(v^0xffffffff)>>>0}
+function box(n){let a=new Uint8Array(n),v=new DataView(a.buffer);return [a,(o,x)=>v.setUint16(o,x,true),(o,x)=>v.setUint32(o,x,true)]}
+async function pack(items){
+ let pos=0,add=[],cds=[],cs=0,encoder=new TextEncoder();
+ for(let [id,f] of items){
+  let name=encoder.encode("book/private/"+id+".png"),bytes=new Uint8Array(await f.arrayBuffer()),crc=checksum(bytes);
+  let [a,s,l]=box(30),[b,u,m]=box(46);
+  l(0,0x04034b50);s(4,20);s(12,0x21);l(14,crc);l(18,f.size);l(22,f.size);s(26,name.length);
+  m(0,0x02014b50);u(4,20);u(6,20);u(14,0x21);m(16,crc);m(20,f.size);m(24,f.size);u(28,name.length);m(42,pos);
+  add.push(a,name,f);cds.push(b,name);pos+=a.length+name.length+f.size;cs+=b.length+name.length
+ }
+ let [end,s,l]=box(22);l(0,0x06054b50);s(8,items.length);s(10,items.length);l(12,cs);l(16,pos);
+ return new Blob([...add,...cds,end],{type:"application/zip"})
+}
+async function save(){
+ if(!outs.size||working)return;
+ working=true;$("save").disabled=$("take").disabled=true;
+ try{
+  let local=await pack([...outs]);
+  let a=document.createElement("a");a.href=URL.createObjectURL(local);a.download="TableNine-private.zip";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);report("已准备好 "+outs.size+" 张本地图片。解压到游戏目录后重开游戏。")
+ }catch(e){report(e.message,true)}
+ finally{working=false;$("save").disabled=!outs.size;$("take").disabled=!src||parts.some(p=>!p)}
+}
+$("read").onclick=()=>$("upload").click();
+$("upload").onchange=()=>{openFiles($("upload").files);$("upload").value=""};
+$("name").onchange=()=>choose(Number($("name").value));
+$("next").onclick=()=>choose((which+1)%files.length);
+$("ground").onchange=()=>{let k=$("ground").value;$("zone").classList.toggle("check",k==="check");$("zone").style.backgroundColor=k==="check"?"":k};
+$("slot").onchange=()=>{if(src)inputs.set(which,$("slot").value);setSlot()};
+for(let id of ["cx","cy","white","matte","reflect"])$(id).oninput=requestPaint;
+for(let id of ["raw","map"])$(id).onchange=proof;
+$("take").onclick=take;$("save").onclick=save;
+for(let t of ["drop","dragover","dragleave"])document.addEventListener(t,e=>{e.preventDefault();$("zone").classList.toggle("over",t==="dragover");if(t==="drop")openFiles(e.dataTransfer.files)});
+setSlot()
+</script>
+</html>

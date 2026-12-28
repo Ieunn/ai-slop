@@ -2,10 +2,10 @@
 config_version=5
 
 [application]
-config/name="楼下那桌"
-config/version="1.0.0"
+config/name="死者免票"
+config/version="2.0.0"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="TableNine"
+config/custom_user_dir_name="TableNine/DeadSeat"
 run/main_scene="res://opening.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://eye.svg"

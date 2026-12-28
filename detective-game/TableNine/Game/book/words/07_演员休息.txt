@@ -1,0 +1,225 @@
+[midcall]
+@fx|rings
+wire|小祝，你刚刚是不是到前台来了一趟？
+you|没有。什么事？
+wire|有个跟你长得一模一样的姑娘，把剩下那几张票全包了。说有个朋友今天一定会来，手头紧，叫我别管她要钱。
+?secret wire|对了，她开收据的时候留了个名字，叫{化名}。认识吗？
+?!secret wire|对了，刚才你念的那个名字怎么写？她非要我照着那个开收据。
+n|耳机里传来唐俏的声音。她叫人帮她别好头纱，问楼上的席开了没有。
+dir|小祝，今晚你跟我们坐一桌。你得空了，到九号桌边上把红帘子掀一下。大家吃完了咱们再开场。
+@clue|housebuy
+@note|有人用“{化名}”买光了余票。唐俏在等我入席。宴会厅九号桌旁有道红帘，我掀开它，他们就接着演。
+?first.soft friend|她就是怕那姑娘没钱买票，进不来，对吧？有一年你说你不想看电影，我就信了。看完才知道，你在外头等了我两个钟头。
+?first.nose wife|你再看看自己手机。要是多了两百八，今晚咱们去吃宵夜。要是少了两万八，你自己想想怎么跟银行说。
+?first.win teacher|客人包了场，还在乎你这点时间？有什么放不下的，先去看了。桌上我帮你留双筷子。
+?first.drift son|妈，咱们以前看电影，散了场就往凳子底下一钻，又能白看一场。你那会儿怎么不提醒我一声，下一场放的还是这个呀？
+?first.guard aunt|你先摸摸钱包。人家包场请客，凭什么用你的名字开发票？你那张信用卡呢？
+@back
+
+[second_call]
+n|你掏出手机看时间。屏幕上有张陌生的照片，是刚拍的。
+@base|selfie
+n|照片上，你坐在九号桌。胳膊下面夹着个笑得很开心的女人，穿了件黄雨衣。
+?look_guest n|你还记得她挽住你的时候，头发蹭在你脸上，弄得你有点痒。
+?!look_guest n|你根本没跟何鹭合过影。照片里的你倒是开心，笑得把眼睛都挤没了。
+n|照片右边有人用手指挡住了镜头。那根指头上有一道你很熟悉的小口子，是你昨晚撬汽水盖划的。
+>把自己的手指放到镜头前，比一下。|match_print
+>发给唐俏，问她谁拍的。|send_print
+>把照片删了。|delete_print
+
+[match_print]
+@set|match_print
+n|分毫不差。问题是，这张照片的拍摄角度，差不多得离你有两张桌子那么远。
+?audio audio|这要是张会动的照片就好了。摁住它能听两秒。咱俩凑近点，听听拿手机的那个喘不喘气。
+?trick trick|你在酒吧变牌，有人开着闪光灯拍，你也爱伸手去挡。那几手最怕人家慢放了。
+?dine dine|拍照这人站的地方，正好是满叔摆汤锅的小推车。够胆大的，也不怕烫着屁股。
+@clue|finger
+@goto|photo_back
+
+[send_print]
+@set|send_print
+bride|我啊。你俩挨一块儿，多好看。你非让我再站远点，我都快退到厨房里头去了。
+you|那根手指头是谁的？
+bride|你自己的呀。你站旁边非要拦着，不让我给她们拍。
+n|聊到这儿，对面忽然开始一条一条地撤回消息。最后只剩你自己那半句，挂在空荡荡的屏幕上。
+@clue|finger
+@goto|photo_back
+
+[delete_print]
+@set|deleted
+n|你点了删除。耳机里传来一个女人的声音，没好气地说，她又给我删了。来，大家再往中间靠一靠。
+n|你下意识把头往旁边歪了歪，给她让了半个肩膀。
+@clue|finger
+@goto|photo_back
+
+[photo_back]
+@base|stage
+@note|我的手指挡住了镜头，可我自己也在照片里。下半场还没开始，等我回宴会厅掀开红帘子。
+@back
+
+[last_knock]
+@fx|knock
+n|有人在你耳机里叫了一声祝小姐。很轻，像不确定自己有没有记对。
+call|祝小姐，你查完了没有？
+>“还早着呢。你谁呀？”|not_yet
+>“差不多了。你想知道什么？”|almost_done
+>“把头稍微偏一点，你耳机戴反了。”|swap_ear
+
+[not_yet]
+call|我负责给你鼓掌。你说完最后一句，我就能鼓。可他们今天换了个结尾。姑娘，你最后一句到底说什么啊？
+n|你还想多问两句，他叫人喊走了。耳机里只剩下许多人一起起身，挪动椅子的声音。
+@clue|clap
+@back
+
+[almost_done]
+call|如果你讲完，邵老师还是不肯起来，大家能不能先走？我们住得远。再晚一点，孩子赶不上最后一班船。
+you|你坐在哪桌？
+call|我坐在你后头。你回头看，就那个抱着孩子的。
+n|你回过头。离你最近的座位上，只有一张刚卖出去的戏票，还带着点打印机的余温。
+@clue|clap
+@back
+
+[swap_ear]
+call|哦，好，好。这样呢？
+n|耳机轻轻一震，你刚才一直发痒的左耳舒服多了。
+?guard guard|我就不明白了。你冲谁说的那句话？你是不是早就知道有人戴错了？
+@clue|clap
+@back
+
+[curtain]
+?!+request @goto|curtain_early
+?count>0 @goto|ready_curtain
+n|帘子后头有人在吃饭。你一伸手，一双筷子从里面探出来，轻轻打在你手背上。
+bride|急什么，给我扒两口饭。你答应帮我打听那事，我还没听着下文呢。
+>“那你边吃边帮我认一下画面里的人。”|film
+>“行。先把门敞着，我看看那口箱子。”|look_box
+>端着饭出去转一圈。|back_hall
+
+[curtain_early]
+n|你刚碰到帘子，一只手从里头伸出来，把你拽了过去。
+bride|可逮住你了。来，你过来跟我认个人。九号桌上那本红册子里，有人就出了两毛钱！
+@goto|gather_guest
+
+[look_box]
+n|箱子里头已经收拾干净。你伸出一根手指，往玻璃上划了一道。干的。
+n|你在里面看见九号桌的倒影。六个客人里，有四个在拿手机拍你。
+?first.guard guard|他们几位是不是拿票进来的？有个刚才在领盒饭的队伍里就排咱们前头。
+@clue|dry
+@back
+
+[ready_curtain]
+n|帘缝里透出一点光。两百多号人都坐回了原位，好些人脖子上还系着餐巾。
+dir|小祝？等你掀帘子了啊。
+>掀帘入席。|showtime
+?!coin_played >“等一下。我还想跟她玩点儿别的。”|empty_interest
+>“我还有件事没问完。”|back_hall
+
+[tea]
+?:cup_trick @goto|cup_again
+@goto|cup_trick
+
+[cup_trick]
+n|茶壶底下垫着一小块软布。你拿它裹住调羹的把儿，往杯沿上碰了一下。手上能感觉到，耳朵一点儿也听不见。
+n|空椅子那边传来一句。
+he|一下。
+>请她背过身去。|turn_guest
+>把她面前那只杯子往前推一点。|see_guest
+>“先欠着。一会儿再玩。”|back_hall
+
+[turn_guest]
+@set|hid_knocks
+n|椅子转了过去。对面包厢的玻璃上映出一截黄灿灿的雨衣后领。
+hero|我在桌面上敲，你看不见。我在桌子底下弹杯子，你能听见。来，数数看。
+@play|knocks
+
+[see_guest]
+@clear|hid_knocks
+hero|你别动，就坐这儿。我有两只杯子。一只拿给你看，一只我放在桌布底下。看看你听见几下。
+@play|knocks
+
+[cup_again]
+he|上回你说只玩一把，玩到后半夜输了两百多。我可都记得啊。
+>“这次你背过去。”|turn_guest
+>“看着我的手。”|see_guest
+>算了，不欠她钱。|back_hall
+
+[answer_knocks]
+?hid_knocks he|{暗}下。你别以为背对着你我就看不见了，你也不看看这船上有多少块玻璃。
+?mark_three&!same_count @clue|return
+?!same_count @set|knock_split
+@clue|knock
+?!hid_knocks he|{明}下。你另一只手没动吧？
+?same_count n|你上面敲了{明}下，下面也弹了{暗}下。她看见和听见的一个样，这趟问不出来。
+?same_count&first.win teacher|换只手啊。两头你都敲这么多下，她就算蒙对了，咱们哪儿知道她蒙的哪边？
+?!same_count&hid_knocks hero|你没数桌上的。你听见了桌子底下那{暗}下。
+?!same_count&!hid_knocks hero|我问你听见几下，你却把看见的{明}下报给我听了。
+?!same_count&!hid_knocks he|你还好意思说。你把手举那么高，不就想叫我看吗？
+?!same_count&hid_knocks he|那当然啦。你信不信，我都能听出来你刚剪过指甲。
+?mark_three&!same_count n|冰凉的指头在你腕子上轻轻捏了四下。你半个笑还挂在嘴边，胳膊上的汗毛已经全立起来了。
+>换只手，接着玩。|cup_again
+>“这回真不玩了。”|back_hall
+
+[guest]
+?!+request @goto|gather_guest
+n|礼金簿合上了。压在上面那对喜糖里有一颗包得很松，你把糖纸拧开，里头裹着枚一毛钱。
+@clue|coin
+?secret n|糖纸上写着“{化名}，我没告诉别人”。这位守口如瓶的朋友还在旁边按了个油手印。
+?!secret n|你问了问，桌上的人都听过“{化名}”。谁也没见过这么个人。
+?!filed >翻开底下夹着的两张单子。|bill
+?count>0 >叫唐俏过来，一起掀开红帘。|showtime
+>收好那一毛钱。|back_hall
+
+[bill]
+n|上边一张是今晚的演员表。何鹭是戏里的角色，后面留了个空，等人来演。
+n|下边一张是七年前的。有人填反了。左边写着何鹭，是演员，右边空着，等人告诉她今天演谁。
+n|一张蓝色复写纸夹在中间。你伸手一摸，沾了一指头的蓝。
+?guard guard|她要是看过这两张纸，就知道怎么把你的名字一下写到七年前去了。
+@play|leave
+
+[leave_none]
+@set|filed,blank
+n|你把复写纸抽出来，谁也不替谁签字。两张空白的单子底下，渐渐显出两排小小的铅笔印。
+prompt|临时有事，请台下第一排代劳。
+@clue|bill
+@back
+
+[leave_day]
+@set|filed,as_he
+n|今晚你演何鹭。你把那张纸拿给邵白看，他没看名字，先说了一句不行。
+groom|你俩走路不像。她走路不看路，老爱抬着头，踩着我脚了先来捂我的嘴，叫我别喊。
+n|你很有兴趣地问他，要不要现在试试。邵白坐远了点儿。
+@clue|bill
+@back
+
+[leave_night]
+@set|filed,as_me
+n|七年前，何鹭演你。你刚把那张单子搁到一旁，她就把你的眼镜摘过去，架在自己鼻梁上。
+he|你这人怎么回事啊？没度数的也戴？
+you|你戴上，去找人借两百块试试。然后你再摘了去借。
+@clue|bill
+@back
+
+[leave_trade]
+@set|filed,as_he,as_me
+n|你只写了一次名字。复写纸上头，你扮何鹭。底下，何鹭扮你。
+he|那干脆你替我结婚得了。新郎我给你留着。你那个一天二百八的活儿，我去干。
+hero|成啊。我提醒你一声，我那个活儿，也得天天死。
+n|她撕下签好的单子，笑眯眯地伸手跟你换了个位置。你回头，满桌的人都冲你喊了声新娘子。
+@clue|bill
+@back
+
+[after_hall]
+@music|ashore
+@back
+
+[after_sound]
+@music|set
+@back
+
+[after_deck]
+@music|ashore
+@back
+
+[after_galley]
+@music|set
+@back

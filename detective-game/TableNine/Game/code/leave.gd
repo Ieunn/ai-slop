@@ -85,6 +85,7 @@ func leave_sheet(origin,under,active):
 	draw_set_transform(origin)
 	skew(-16,12,746,266,TAR,8,-5)
 	skew(-24,0,746,266,paper,8,-5)
+	lay("38",Rect2(-22,-2,745,266),Color(paper,.88),true)
 	for j in range(17):
 		blob(Vector2(-3,13+j*15),3.5,Color(TAR,0.6))
 	text_at(ui.head[i],24,14,41,fg,BRUSH)
