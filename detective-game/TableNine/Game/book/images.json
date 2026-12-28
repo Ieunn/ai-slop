@@ -1,0 +1,22 @@
+{
+  "hero": "ink/hero.png",
+  "runner": "ink/runner.png",
+  "bride": "ink/bride.png",
+  "pair1": "ink/pair1.png",
+  "pair2": "ink/pair2.png",
+  "keeper": "ink/keeper.png",
+  "deck": "ink/deck.png",
+  "cast": "ink/cast.png",
+  "walk": "ink/walk.png",
+  "hall": "ink/hall.png",
+  "sound": "ink/sound.png",
+  "galley": "ink/galley.png",
+  "deep": "ink/deep.png",
+  "fish": "ink/fish.png",
+  "wrist": "ink/wrist.png",
+  "wares": "ink/wares.png",
+  "exchange": "ink/exchange.png",
+  "aftermath": "ink/aftermath.png",
+  "wagers": "ink/wagers.png",
+  "print": "ink/print.png"
+}

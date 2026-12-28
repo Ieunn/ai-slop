@@ -1,0 +1,8 @@
+Game/.godot/
+Game/.mono/
+Game/*.csproj
+Game/export_credentials.cfg
+Game/.idea/
+Build/
+Thumbs.db
+*.log

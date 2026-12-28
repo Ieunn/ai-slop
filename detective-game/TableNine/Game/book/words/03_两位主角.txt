@@ -1,0 +1,379 @@
+[bride_speak]
+?act=1 @goto|before_bride
+?lost=bride&!self_bride @goto|stranger_bride
+?lost=groom&!rage_done @goto|anger
+?lost=you&!who_runner @goto|bride_runner
+?rage_done&!little_boy&!bride_rest @set|bride_rest
+?bride_rest&!let_breathe bride|我本来想哭一会儿。你一走，邵白把纸巾给我送来了。
+?bride_rest&!let_breathe you|你还记得他？
+?bride_rest&!let_breathe bride|记得啊。哭够了，脸一擦干净，那张脸就又长大了。我就说我认得出来。
+?bride_rest&!let_breathe @set|let_breathe
+?stance=kin&!kin_bride @goto|bride_kin
+?+knife&!ask_blade @goto|bride_stand
+?bride_helped @goto|after_bride
+bride|你能不能帮我挡一会儿？我把这个拆下来。别叫邵白看见，他见了血要晕。
+n|她指了指别在发髻上的白花。花心里渗出来一线淡淡的红。
+>替她摘花。|remove_flower
+>隔着头纱看看她的左耳朵。|earring
+>「那两只鞋，能让我再看看吗？」|left_shoes
+>先走开。|stop
+
+[before_bride]
+bride|刚才在底下我想过，万一我记错了呢，万一该转的是鱼尾巴呢？
+n|她急得把两只手搓热，贴到脸上。
+bride|尾巴转了，头不也转了嘛。你看我这脑子。
+@back
+
+[stranger_bride]
+@set|self_bride
+n|唐俏正在把一杯茶往自己脸上倒。她拿袖子擦了擦，蜡黄的粉底下头，露出一小块晒得很深的皮肤。
+bride|他让我证明我是我。那我就给他看。我这儿有颗痣，照片上修掉了他也知道。
+n|你递出纸巾。她抬眼看你，茶水顺着睫毛一滴一滴往下掉。
+bride|是你转过来的。你干吗呀？
+>「我想看看，你敢不敢真打他。」|slap
+>「我在底下看见你了。想请你把她认出来。」|lie_bride
+>把你工牌上那张大头贴撕下来，给她别上。|give_badge
+
+[slap]
+bride|我敢。我把手抬起来，他还往前凑。他以为我会把耳光借过去。
+you|你原本打算怎么办？
+bride|我亲过他一次。那回他连着三天没找着北。你看，你也以为我要打他。
+@set|hit_kiss
+@back
+
+[lie_bride]
+bride|好啊。她是不是有颗痣？
+you|左边。
+bride|我这边才是左边。你们撒谎之前能不能先照一下镜子。
+n|她起来就走，走了两步又拐回来，把那张没湿的纸巾留给你擦眼镜。
+@set|caught_lie
+@back
+
+[give_badge]
+@set|badge
+bride|我要是小祝，那你做什么去？
+hero|去做坏事。让他们抓你的时候你千万别认。
+bride|行啊。我先去领你那份饭。
+n|她掖好工牌，走过去跟刚才喊她拖地的那个人借了把伞。回来时伞尖湿了半尺。她说，她找到船底了。
+@clue|umbrella
+@back
+
+[anger]
+@set|rage_done
+bride|你答应我什么来着？
+you|我什么也没答应。
+bride|对。你还真没有。
+n|唐俏一屁股坐在地上，把腿伸到椅子底下。等你也坐下来，她才侧过脸。
+bride|我知道这个人每回去我家都坐哪儿，筷子摆哪儿。我现在看着他，我知道这些事。可我要想他长什么样，我脑子里一直是个小男孩。
+?drift son|妈，你别看我。你数学考三十九那会儿我还没生呢。
+>问她那个小男孩手上有没有东西。|boy
+>跟她说你看邵白也这样。|two_boys
+>让她一个人待一会儿。|stop
+
+[boy]
+bride|塑料袋。袋子里装着一条金鱼。我们从码头走到家，他就跟在后边哭了一路。我干吗跟你说这个啊……
+n|她伸手去擦脸，手一碰到脸就哭出了声。
+bride|他爸生前最后一场戏演卖鱼的。收工他把鱼领回去了。是这么回事，我才想起来。
+@set|little_boy
+@back
+
+[two_boys]
+?drift you|他还找我签家长回执。我以前可混账了，他的名字都写错过两次。
+?!drift you|我知道。脸圆圆的，手里还提着个东西，是吧？
+bride|你也给他家打过工？
+n|你点了点头。这下轮到她舒口气了。
+bride|我还以为我跟他妈都是假的呢。
+@set|little_boy
+@back
+
+[bride_runner]
+@set|who_runner
+bride|我晓得你想问什么。你一穿上这身衣裳，谁看你都像个侦探。
+n|她用指头弹弹你黑西装的领子。你低头，扣眼里别着一张刚领的饭票，姓名栏印着「临时」。
+bride|我在电话簿里翻到你那页，想着有朝一日要是丢了谁，绝不要请这位。
+hero|为什么？
+bride|你脸上写着找到了还要再藏一次。
+@set|recognized
+@back
+
+[bride_kin]
+@set|kin_bride
+hero|我跟她很熟。熟到我现在可以从你头上拔一根发卡，拿去给她看。她马上就知道谁不肯见她。
+bride|祝好，你试试。她连我的头发一斤卖多少钱都知道。
+n|她把发卡塞到你手里。齿缝间夹着一根黑线，尾巴上打了个很小很小的蝴蝶结。
+bride|你要真跟她熟，替我问一声，欠我的那半句打算什么时候说完。
+@set|pin_br
+@back
+
+[bride_stand]
+@set|ask_blade
+bride|我得谢谢你啊。你刚才提起那把刀，我一想，终于想起我是怎么掉下去的了。
+n|她把手横到你眼前，摆了个打火的姿势。
+bride|我在栏杆边上借火，借到一个打火机。上面刻着我的名字。我忽然特别想知道，谁把这玩意儿捡起来的。
+bride|你猜我上回见到它是什么时候？我妈出殡。她嘱咐我把它搁在她口袋里。入殓那天，是我亲手摸进去的。
+?lighter hero|你原先跟我讲，是她问你借的火。
+?lighter bride|我妈一辈子从来没跟我借过东西。说是她问我借的，我心里好受点。
+@set|burial
+@back
+
+[remove_flower]
+@set|bride_helped,got_flower
+n|你用食指抵住花托，往上一送，拇指把两根针一掰。唐俏嘶的一声，从口袋里摸出一块糖准备哄自己。
+bride|我小时候去医院打针，我妈说不疼，疼就给糖。打完我说不疼，护士说真乖，叫下一位。我出门才品出不对。
+n|她把糖递给你。你说自己不吃这个。唐俏把糖纸剥开给你看，里头折着张电影票。
+bride|邵白第一次约我看戏，怕丢人，把票藏在这里。纸我没舍得换，糖换了二十几块了。
+@clue|cinema
+@set|old_ticket
+@back
+
+[earring]
+n|唐俏左耳朵里塞着个肉色耳机。你刚俯下身去，里头的人就贴着你耳朵讲了句「离我远点」。
+bride|我演我妈那会儿，她还活着。剧组给她一张椅子，坐这头听。她一觉得不像就开骂。今天这耳机跟她简直一模一样。
+@clue|ear
+@set|bride_ear
+@back
+
+[left_shoes]
+?shoes_checked @goto|shoe_later
+@set|shoes_checked
+n|唐俏把两只鞋排在桌沿。鞋底有一片纸做的商标，一只湿得发软，一只干干爽爽。
+you|你今天穿的哪只？
+bride|看不出来。我穿鞋不看底。你要不试着闻闻？
+?trick >用手指把两只鞋跟上的线拉出来一点。|pull_knot
+>在她面前，往干的那只里也倒点茶。|wet_shoe
+>拿纸巾从鞋尖里面擦过去。|paper_shoe
+>让她收好。|stop
+
+[pull_knot]
+n|手一拉，两个白字一块儿松了。你慢慢地、很小心地，把横在鞋跟中间的那条透明渔线提了起来。
+bride|那天小何问我要了半管线。她说鞋花老掉。
+hero|这下好了。您只要穿上这一只，另一只拴在谁脚上，谁就走不了。
+@set|string_shoe
+@clue|stitch
+@back
+
+[wet_shoe]
+n|唐俏扑过来护鞋，左手食指把鞋里的纸一顶，你看见下面还藏着一层。纸底下露出一枚硬币大的人脸。
+bride|你早说你想看我妈嘛。这是她的戏鞋。她腿断了以后，一场戏拆开来拍，上半身她演，下半身我演。
+@set|old_film
+@clue|scar
+@back
+
+[paper_shoe]
+n|纸巾从湿鞋里出来的时候，带了一层粉。另一张一探进去就破了，有根没敲平的钉子在里面。
+bride|这只给水下穿的，底下灌了铅。脚尖一踮就刮肉，我妈以前为了这个跟人吵过架。
+?soft soft|别问她干什么穿着灌铅的鞋跳海。你先问问她两只脚趾头还在不在。
+@set|heavy_shoe
+@clue|scar
+@back
+
+[shoe_later]
+bride|鞋子我拿去锁起来了。不要笑，我真怕再多出一只来。
+@back
+
+[after_bride]
+bride|挡一下，最后一根针。
+n|你伸手替她挡。她把额头抵在你肩上，挺舒服地打了个嗝。
+?+knife&!ask_blade @goto|bride_stand
+>看看那两只左脚鞋。|left_shoes
+>先走一步。|stop
+
+[groom_speak]
+?act=1 @goto|before_groom
+?lost=groom&!talk_groom @goto|forgot_groom
+?lost=bride&!groom_bride @goto|groom_lie
+?lost=you&!groom_you @goto|groom_you
+?+phone&!groom_phone @goto|groom_call
+?groom_card @goto|groom_late
+@set|talk_groom
+groom|祝小姐，帮个忙。你左手选一张，右手选一张。可别告诉我，藏起来。
+n|你从他摊开的扑克牌里随便往外一抽。两张都厚得离谱，摸着像一沓没结过的账。
+?trick >「原来你真不识数。这儿只有一张牌。」|groom_trick
+>左手给他，右手递给唐俏。|groom_share
+>把牌撕开。|groom_ticket
+>「你是不是在跟我拖时间？」|groom_stall
+
+[before_groom]
+groom|帮我把那条鱼往里面推一推。有人在底下顶桌子，别一会儿整条翻我裤子上。
+n|他伸手把礼金簿垫在桌子脚下面。底下的人又把簿子推了出来。
+@back
+
+[forgot_groom]
+@set|talk_groom
+groom|我可不可以问你一句话？你先把鞋脱了。抱歉，这个要求听着不太规矩。
+>把左脚的鞋脱给他。|show_sole
+>问他为什么。|why_sole
+>叫他先脱。|swap_sole
+
+[show_sole]
+n|他拿走你的鞋，对着灯看了足有十秒。你一只脚站着，另一只脚很想踹他。
+groom|不是你。抱歉。我吃鱼的时候有人在底下，用鞋底在我小腿上蹭了三个字。
+@goto|leg
+
+[why_sole]
+groom|有人踩我。能瞧一眼鞋底吗？
+n|你把脚跟抬给他。邵白跪下，仔细看了看，摇摇头。
+@goto|leg
+
+[swap_sole]
+groom|行。我先。
+n|他脱鞋的时候把裤腿往上一挽。你一把攥住他脚脖子。皮肤上有一块长方形的青印。
+@goto|leg
+
+[leg]
+groom|「别认我」。我拍过盲人戏，人家教过手心里写字。头一回拿小腿读的。
+hero|你倒想认。她先把你忘了。
+groom|她要是真忘了，怎么给我夹的鱼连一根刺都没有？
+@clue|ankle
+@set|leg_msg
+@back
+
+[groom_lie]
+@set|groom_bride
+groom|小祝，我有个不情之请。那位小姐再过来，我要是喊她的名字，你就掐我一下。别掐衣服，日租的。
+you|你认得她。
+groom|我没有说过我不认得。我问她是哪家报纸的。报纸我可真没认出来。
+n|他把胸前的花转过来给你看。花心缝着一枚小镜头，红灯亮着。
+groom|现在咱们俩说的话，有人听得见。她要是知道我还认得唐俏，下一条就得重来。
+@set|button_cam
+@clue|camera
+@back
+
+[groom_you]
+@set|groom_you
+groom|不好意思，能替我递句话吗？刚才坐你这儿的姑娘，戴眼镜那位。她要是回来，麻烦说一声，定金我付过了。
+you|请她做什么？
+groom|保密。我要肯告诉一个陌生人，我花钱请个侦探干吗？
+@set|retainer
+@back
+
+[groom_call]
+@set|groom_phone
+groom|我听你跟人讲电话，喊她小何。我有件事情想托你带个口信。
+you|行。
+groom|你告诉她，那趟船我改到明天了。她听见估计要骂人，你别挂，等她骂完。她要是骂完以后，说随便我……
+n|他把两张船票塞进你手里。相邻的两个座位。一张成人，一张半价。
+groom|你就真替我把票改了吧。多谢。
+@clue|ticket
+@set|passage
+@back
+
+[groom_ticket]
+n|你从牌缝里撕出两张船票。一张成人，一张半价。同一班船，今晚十一点开。
+groom|你就不能在我面前装一回不懂吗？当初学这手，是你跟我说，抽牌的要是笑了，我就成了。
+@clue|ticket
+@set|groom_card,passage
+@back
+
+[groom_trick]
+groom|您收好，以后教我。
+n|你把他的两只手合起来，指头一搓。两张厚牌分成四张，和四张牌一起掉下来的还有两张船票。
+you|一大一小。你打算带谁走？
+groom|一个总跟我说她才十二岁的人。行了吧？
+@clue|ticket
+@set|groom_card,passage,age
+@back
+
+[groom_share]
+n|唐俏单手把纸牌压在杯子底下。她指甲很短，拇指一挑，里面露出半张船票。
+bride|他跟你求婚了？还没啊。那这次算稳住了。
+groom|你别吓唬人。
+bride|我十六岁那年，他给半个戏班子变这个，问有没有人愿意跟他一起跑。就我上当了。
+@clue|ticket
+@set|groom_card,passage,real_lovers
+@back
+
+[groom_stall]
+groom|是。你回头看看。
+n|唐俏已经把两只左脚鞋都收进了包。还剩一只右脚鞋，孤零零躺在凳子上。
+groom|我答应过她，今晚不让人再拍她的脚。我有时候说话还是算数的。
+@set|groom_card,guarded_shoe
+@back
+
+[groom_late]
+groom|找个人对戏。我说我的名字，你就当没听见，好不好？
+n|他还没说，你已经走开了。身后有人很轻地笑了一声。
+@back
+
+[empty]
+?empty_seen @goto|empty_again
+@set|empty_seen
+n|你把空椅拉开，试了试。椅垫是热的。唐俏在那头拎着裙摆看你坐下，一脸幸灾乐祸。
+n|坐垫里有只手机在振。你把手伸进去，掏出来一只还在跳的虾。
+?dine dine|灼虾那道菜还没上。它从厨房过来，要么翻过两道门槛，要么从下面钻上来。要么……
+?dine n|你捏住邵白的袖口，又拎出一只。算你猜中了。
+?!dine groom|你放它走吧。那只我练了很久的。
+>把虾放进茶杯里。|shrimp
+>问邵白，还有什么活物没收好。|stowaway
+
+[shrimp]
+n|虾尾一弹，满桌的人一起往后仰。唐俏护住的偏偏是空位那只杯子。她把手一挪，杯沿上露出一圈缺了口的唇印。
+@clue|red
+@back
+
+[stowaway]
+groom|你得问楼下的。她每回来我这儿拿活虾，说是喂东西，我不晓得她养的什么。
+n|他比画了一下。一开始只有两指宽，慢慢把两臂全撑开了。
+@set|feeding
+@back
+
+[empty_again]
+n|你在坐垫上摁了一下。今天有点热。底下也有人，隔着皮子摁了一下你的手指。
+@back
+
+[tea]
+n|空位前的茶杯印着一圈唇膏，门牙的位置空了一小道。你记得那个穿黄雨衣的姑娘笑起来，缺一小角牙。
+@clue|red
+?first.soft friend|小时候吃冰棍磕掉的。她说牙齿可以长出来，最后那一口分我也行。
+?first.guard aunt|你去抿一口。你瞧，我教你多少回了，用牙碰杯子留不下唇印，别净往自己想看的地方瞎看。
+?audio audio|你试着弹了弹杯壁。装了半杯水，声音低。刚才那三下，至少有一只杯子是空的。
+@back
+
+[guest]
+?guest_mark @goto|read_guest
+n|一张松动的红纸夹在礼金簿里。翻开来，前十页的人每位都随了八万八，字写得各有各的潦草，连「万」字拖出去那条尾巴都一样。
+@clue|ink
+n|后头两行是铅笔写的。一封贺唐俏新婚，另一封贺她生日，各五十块。左边画了两把椅子，隔得老远。
+?trick trick|是左手写的。这个人真会用左手，停笔的时候也把尾巴往里收。前面那些是装的。
+>把自己的名字填进空位。|sign_self
+>写下「新来的」。|sign_new
+>取走其中一封。|cash
+>原样放回去。|stop
+
+[sign_self]
+@set|guest_mark,sign_self
+n|你仔仔细细写上祝好两个字。厨房里有人叫了声祝小姐，问你的鱼要不要走葱。
+you|葱照放。生姜切细些，多谢。
+@back
+
+[sign_new]
+@set|guest_mark,sign_new
+n|你写了三个字。最后一笔还没收回去，背后的人伸手，熟门熟路地替你补了一横。
+coat|来。你每回写到下面，横都少半截。
+@back
+
+[cash]
+@set|guest_mark,stole
+n|你当着镜头把钱装进口袋。五十块，刚够这间酒楼一碟杏仁白糖糕。你要边上那块，焦皮厚，中心还带点酸。
+?guard guard|你在想什么？你连犯了案以后要吃什么都想好了，镜头怎么处理？
+hero|当然要留着。一个剧务，镜头前有足足三秒钟的正脸，多不容易啊。
+@back
+
+[read_guest]
+?sign_self n|「祝好」下面添了个小字。已到。你伸手蹭了一下，手上沾了铅。
+?sign_new n|「新来的」底下有六七个小勾。你数了一遍，又多一个。
+?stole n|红纸里又鼓起一个包。你摸摸自己的口袋，钱倒还在。行，等会儿来买第二碟。
+@back
+
+[lamp]
+n|灯笼底下栓着一张小纸牌。风吹过去，翻到背面，写着「新娘若不见了，请先检查洗手间」。
+groom|去年拍别的戏，她在里面坐着睡了四个钟头。收工找不到人，全组下海去捞。
+?drift drift|她醒来看见一船人浑身湿透为她鼓掌。你忽然特别羡慕她。就有那么一天，整个世界郑重其事地发现她不在。
+@back
+
+[window]
+n|窗玻璃上呵出来一团白气。有人画了只眼睛，你在旁边补一只。
+n|第一只眼睛让人擦掉了。你把脸贴过去，脸颊冰凉，玻璃外面一滴水也没有。
+?+count you|四。宴会厅三扇，门背后一扇。第五扇到底在哪儿？
+?+count @set|counted
+@back
