@@ -1,0 +1,296 @@
+{
+  "parties": [
+    [
+      "light",
+      "钟叔"
+    ],
+    [
+      "costume",
+      "谢蔓"
+    ],
+    [
+      "sound",
+      "阿曲"
+    ],
+    [
+      "bill",
+      "兰姨"
+    ],
+    [
+      "kind",
+      "石榴"
+    ],
+    [
+      "bluff",
+      "甘导"
+    ]
+  ],
+  "extra": [
+    [
+      "overtime_offer",
+      "钟叔"
+    ],
+    [
+      "man/dress",
+      "谢蔓"
+    ],
+    [
+      "qu/hear",
+      "阿曲"
+    ],
+    [
+      "asked/receipt",
+      "兰姨"
+    ],
+    [
+      "metLiu/afraid",
+      "石榴"
+    ],
+    [
+      "gam",
+      "甘导"
+    ]
+  ],
+  "topics": [
+    {
+      "when": "front/case",
+      "item": 4,
+      "name": "钥匙",
+      "ask": "这房间平常归谁用？",
+      "id": "key",
+      "first": [
+        "keyMeet0",
+        "keyMeet1",
+        "keyMeet2",
+        "keyMeet3",
+        "keyMeet4",
+        "keyMeet5"
+      ],
+      "echo": "reply_key"
+    },
+    {
+      "when": "case",
+      "item": 6,
+      "name": "红裙子",
+      "ask": "怎样才算替人演了一场？",
+      "id": "dress",
+      "first": [
+        "dressMeet0",
+        "dressMeet1",
+        "dressMeet2",
+        "dressMeet3",
+        "dressMeet4",
+        "dressMeet5"
+      ],
+      "echo": "reply_dress"
+    },
+    {
+      "when": "strip",
+      "item": 3,
+      "name": "那条片子",
+      "ask": "要是石榴姐早就知道那是自己呢？",
+      "id": "film",
+      "first": [
+        "filmMeet0",
+        "filmMeet1",
+        "filmMeet2",
+        "filmMeet3",
+        "filmMeet4",
+        "filmMeet5"
+      ],
+      "echo": "reply_film"
+    },
+    {
+      "when": "ownpay/rule",
+      "item": 8,
+      "name": "工钱",
+      "ask": "为什么不直接说要多少钱？",
+      "id": "pay",
+      "first": [
+        "payMeet0",
+        "payMeet1",
+        "payMeet2",
+        "payMeet3",
+        "payMeet4",
+        "payMeet5"
+      ],
+      "echo": "reply_pay"
+    },
+    {
+      "when": "drawer",
+      "item": 0,
+      "name": "半个蛋",
+      "ask": "隔着墙吃饭，算不算一起吃？",
+      "id": "rice",
+      "first": [
+        "riceMeet0",
+        "riceMeet1",
+        "riceMeet2",
+        "riceMeet3",
+        "riceMeet4",
+        "riceMeet5"
+      ],
+      "echo": "reply_rice"
+    },
+    {
+      "when": "metLiu",
+      "item": 5,
+      "name": "橘子",
+      "ask": "明天没事忙，我还来吗？",
+      "id": "orange",
+      "first": [
+        "orangeMeet0",
+        "orangeMeet1",
+        "orangeMeet2",
+        "orangeMeet3",
+        "orangeMeet4",
+        "orangeMeet5"
+      ],
+      "echo": "reply_orange"
+    }
+  ],
+  "title": "二〇三",
+  "art": "table",
+  "first": "tableFirst",
+  "topic_hint": "想听谁先说？点人再点东西，也能把东西拖过去。",
+  "remarks": {
+    "兰姨": "我想听她把账再算一遍。",
+    "石榴": "她知道什么话该留到明天。",
+    "钟叔": "我想听他把昨天的事再演一遍。",
+    "阿曲": "他说听得出一句话是对着谁说的。",
+    "谢蔓": "她看你一眼就知道你想装成谁。",
+    "甘导": "他在找一个让我肯开口的借口。"
+  },
+  "places": {
+    "1": [
+      [
+        800,
+        517,
+        329
+      ]
+    ],
+    "2": [
+      [
+        556,
+        534,
+        373
+      ],
+      [
+        1044,
+        534,
+        373
+      ]
+    ],
+    "3": [
+      [
+        761,
+        493,
+        334
+      ],
+      [
+        390,
+        550,
+        352
+      ],
+      [
+        1192,
+        550,
+        348
+      ]
+    ],
+    "4": [
+      [
+        621,
+        491,
+        326
+      ],
+      [
+        981,
+        491,
+        318
+      ],
+      [
+        291,
+        554,
+        318
+      ],
+      [
+        1309,
+        554,
+        318
+      ]
+    ],
+    "5": [
+      [
+        500,
+        512,
+        297
+      ],
+      [
+        1096,
+        512,
+        293
+      ],
+      [
+        809,
+        478,
+        291
+      ],
+      [
+        220,
+        567,
+        302
+      ],
+      [
+        1376,
+        567,
+        303
+      ]
+    ],
+    "6": [
+      [
+        637,
+        482,
+        271
+      ],
+      [
+        926,
+        482,
+        268
+      ],
+      [
+        367,
+        521,
+        273
+      ],
+      [
+        1208,
+        519,
+        281
+      ],
+      [
+        152,
+        579,
+        275
+      ],
+      [
+        1437,
+        579,
+        287
+      ]
+    ]
+  },
+  "board": {
+    "who": "我想先听听",
+    "go": "聊聊",
+    "next": "听听旁边的人",
+    "later": "先放一放",
+    "question": "我也想问你一件事。",
+    "panel": "我再想想",
+    "ask": "聊完这件事，再听听别人的想法。"
+  },
+  "invite": [
+    "!lamp_echo",
+    "meetingLink"
+  ]
+}

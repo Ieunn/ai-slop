@@ -1,0 +1,299 @@
+{
+  "items": [
+    {
+      "when": "case",
+      "item": 6,
+      "name": "石榴姐的电话",
+      "body": "她周五请假看女儿的演出，剧组还是给了她两百四十块。她怕欠了别人的工钱，托我查查是谁穿着红裙子演了她的戏。她还想知道，昨晚兰姨跟谁一起吃饭。",
+      "at": "rain.phone",
+      "kind": "main"
+    },
+    {
+      "when": "front",
+      "item": 8,
+      "name": "前台的签到簿",
+      "body": "兰姨看见我换上红裙子给剧组试灯。昨晚没有人替石榴姐签名。这只能说明谁来过，还不能说明电影里用的谁。",
+      "at": "lobby.ledger",
+      "kind": "main"
+    },
+    {
+      "when": "dated",
+      "item": 8,
+      "name": "换玻璃那天",
+      "body": "周四，前台拆下了有裂纹的整块圆玻璃。周五我才换裙子试灯。要是片子里还能看到裂纹，拍的就不会是周五那一趟。",
+      "at": "lobby.glass",
+      "kind": "main"
+    },
+    {
+      "when": "strip",
+      "item": 3,
+      "name": "两段画面",
+      "body": "剪进电影的那段里，戴红耳环的是石榴姐。身后玻璃有裂缝。试灯那段里我戴着眼镜，身后的玻璃是好的。",
+      "at": "cut.viewer",
+      "kind": "main"
+    },
+    {
+      "when": "can",
+      "item": 3,
+      "name": "片盒上的旧标签",
+      "body": "周三，第六条。石榴姐回头时剥开了一个橘子。贴在上面的是周五的新标签。",
+      "at": "cut.tins",
+      "kind": "main"
+    },
+    {
+      "when": "rule",
+      "item": 8,
+      "name": "合同上的红线",
+      "body": "为了补请假那天的戏，要是用了演员之前拍过的片段，就得照付她那天的工钱。试灯和配音都另外算。",
+      "at": "cut.papers",
+      "kind": "main"
+    },
+    {
+      "when": "money",
+      "item": 5,
+      "name": "这两百四十块",
+      "body": "成片用了旧镜头。石榴姐不用把钱转给任何人。我给她回了电话，她已经买了票。",
+      "at": "pier.liu",
+      "kind": "main"
+    },
+    {
+      "when": "!ownpay&front",
+      "item": 8,
+      "name": "我自己的一个钟头",
+      "body": "昨晚收工后又把我叫去试灯，四十块的加班单还没让钟叔签字。上船前去雨棚找他。",
+      "at": "rain.chung",
+      "kind": "side"
+    },
+    {
+      "when": "ownpay",
+      "item": 8,
+      "name": "我这四十块",
+      "body": "钟叔在我的加班单上签了字。还有两件事不能忘，交给财务以后把存根留着，还有叫他还我那支笔。",
+      "at": "rain.chung",
+      "kind": "side"
+    },
+    {
+      "when": "step",
+      "item": 7,
+      "name": "画外的两步",
+      "body": "石榴姐停下来剥橘子，脚步声还在响。那两步是阿曲后来拿她的鞋在录音间里敲出来的。",
+      "at": "sound.reel",
+      "kind": "side"
+    },
+    {
+      "when": "dress",
+      "item": 6,
+      "name": "两件红裙子",
+      "body": "石榴姐有一件，服装组照着做了一件。昨晚我穿的那件，拿夹子收了腰。可以去剪片房看两段里谁用的夹子。",
+      "at": "wardrobe.dress",
+      "kind": "side"
+    },
+    {
+      "when": "drawer",
+      "item": 0,
+      "name": "半个鸡蛋",
+      "body": "兰姨坐在临时隔板那头，给我递了半个煎蛋。抽屉里还有张单子，周五晚上九点到九点二十，三十块，石榴收。",
+      "at": "meal.slot",
+      "kind": "main"
+    },
+    {
+      "when": "asked",
+      "item": 8,
+      "name": "二十分钟",
+      "body": "石榴每天替兰姨接电话，让她吃饭。兰姨也陪她念台词。你给我三十，我给你三十，谁都肯来。昨晚说好隔着电话念，石榴拨通了，却没开口。",
+      "at": "lobby.lan",
+      "kind": "main"
+    },
+    {
+      "when": "metLiu",
+      "item": 5,
+      "name": "靠岸的人",
+      "body": "石榴姐有点怕明天。戏拍完了，不用对词了，她还能不能来？我约了两位一块儿吃饭。",
+      "at": "pier.liu",
+      "kind": "main"
+    },
+    {
+      "when": "metLiu&!groupCall",
+      "item": 0,
+      "name": "两个电话，接了三回",
+      "body": "石榴姐说昨晚只往旅店打过两回电话。兰姨两回都接了。我在后厨接的又是谁打来的？等她们俩都在二〇三，找张纸排排看。",
+      "at": "@table",
+      "kind": "side"
+    },
+    {
+      "when": "groupCall",
+      "item": 0,
+      "name": "后厨和前台的分机",
+      "body": "第二回电话响的时候，我和兰姨各拿起一只听筒。石榴姐听见两个人一起说「喂」，还是没能把话说出来。",
+      "at": "@table",
+      "kind": "side"
+    },
+    {
+      "when": "packed",
+      "item": 1,
+      "name": "我的那份",
+      "body": "我还没来得及领盒饭，就有人记着我不吃姜。昨天那碗饭，石榴过海之前就让人给我留了。",
+      "at": "meal.boxes",
+      "kind": "main"
+    },
+    {
+      "when": "pairEat",
+      "item": 2,
+      "name": "给她们单独说会儿话",
+      "body": "我在门外吃的。她们俩聊着聊着，就把明天的事定了。",
+      "at": "meal.seats",
+      "kind": "main"
+    },
+    {
+      "when": "allEat",
+      "item": 2,
+      "name": "拼起来的桌子",
+      "body": "最后一顿工作餐，一桌人吃完了一锅粥。我被钟叔拽得差点摔出去，倒正好进了大合影。",
+      "at": "meal.seats",
+      "kind": "main"
+    },
+    {
+      "when": "threeEat",
+      "item": 2,
+      "name": "靠窗的三个座位",
+      "body": "我坐在她们俩中间。明天，兰姨还在前台，石榴还会过来。",
+      "at": "meal.seats",
+      "kind": "main"
+    },
+    {
+      "when": "promised",
+      "item": 3,
+      "name": "船上那场戏",
+      "body": "我答应甘导在船上拍一场挥手。拍完这场，我还该收一百二十块。",
+      "at": "pier.sail",
+      "kind": "side"
+    },
+    {
+      "when": "key",
+      "item": 4,
+      "name": "二〇三的钥匙",
+      "body": "兰姨说楼上的桌子一直摆着。想听几种意见，我可以上去坐一会儿，挑样东西递给想问的那个人。",
+      "at": "@table",
+      "kind": "side"
+    },
+    {
+      "when": "guest",
+      "item": 4,
+      "name": "以前的房客",
+      "body": "二〇三住过一个找猫的侦探。她叫祝好，跟我同名。她试过四次复写纸，写了四个不一样的名字。",
+      "at": "lobby.ledger",
+      "kind": "thought"
+    },
+    {
+      "when": "metCouncil",
+      "item": 4,
+      "name": "坐在靠窗的人",
+      "body": "我爱跟他们说话。至于他们到底有没有一块儿坐在这间房里，得留着下回再问。",
+      "at": "@table",
+      "kind": "thought"
+    },
+    {
+      "when": "seamTold&!seam",
+      "item": 6,
+      "name": "谢蔓说的三针",
+      "body": "她提过替人把袖口折短的事。我想回服装间，当面问问她。",
+      "at": "wardrobe.man",
+      "kind": "thought"
+    },
+    {
+      "when": "seam",
+      "item": 6,
+      "name": "一截红线",
+      "body": "她记得试过三针，后来又拆干净。我的手腕上还拴着一截红棉线。",
+      "at": "wardrobe.mirror",
+      "kind": "thought"
+    },
+    {
+      "when": "wore",
+      "item": 6,
+      "name": "我借的西装",
+      "body": "我穿着黑西装走过去，平时那些喊我帮忙的人，眼睛刚好从我身上滑了过去。",
+      "at": "wardrobe.mirror",
+      "kind": "thought"
+    },
+    {
+      "when": "hearBlank&!blankHeard",
+      "item": 7,
+      "name": "门后的三声响",
+      "body": "二〇三里，阿曲提起一卷本来不该有人声的录音。录音间那台机器，最下面那个按键。",
+      "at": "sound.reel",
+      "kind": "thought"
+    },
+    {
+      "when": "blankHeard",
+      "item": 7,
+      "name": "走廊的录音",
+      "body": "房间里有两下敲门声，远一点又来一下。我也想在饭堂那面隔板上敲敲看。",
+      "at": "meal.slot",
+      "kind": "thought"
+    },
+    {
+      "when": "twoGam",
+      "item": 4,
+      "name": "先来的甘导",
+      "body": "他记得我在房间里跟他说话，也记得自己刚刚推开门，见到我在跟他说话。",
+      "at": "@table",
+      "kind": "thought"
+    },
+    {
+      "when": "tried",
+      "item": 3,
+      "name": "还有谁跟着我走",
+      "body": "按我刚才走的样子，穿黑西装的人又演了一遍。钟叔说是我走了以后她才来。",
+      "at": "rain.mark",
+      "kind": "thought"
+    },
+    {
+      "when": "tin",
+      "item": 0,
+      "name": "两只一样的饭盒",
+      "body": "她们都觉得花色特别，买了两只一模一样的。那天她们为了问清楚谁先买，给了同一个人两份小费。",
+      "at": "meal.green",
+      "kind": "side"
+    },
+    {
+      "when": "photo",
+      "item": 5,
+      "name": "照片边上的半张脸",
+      "body": "兰姨替我挑照片。我老往最边上站，八张照片冲出来都只有半张脸。她一张张看到现在。",
+      "at": "lobby.ledger",
+      "kind": "side"
+    },
+    {
+      "when": "otherShore",
+      "item": 4,
+      "name": "对岸那部电话",
+      "body": "卖票的大叔以为我在他旁边。拿着电话的是位穿黑西装的小姐。她没戴眼镜。",
+      "at": "wardrobe.mirror",
+      "kind": "thought"
+    },
+    {
+      "when": "thread",
+      "item": 4,
+      "name": "猫和那根线",
+      "body": "我顺着袖口的线，在衣架底下找到一只猫。它咬断了线。",
+      "at": "wardrobe.mirror",
+      "kind": "thought"
+    },
+    {
+      "when": "triedSelf",
+      "item": 4,
+      "name": "我想问问我自己",
+      "body": "我把椅子转过去，她终于有机会开口。祝好说的话，得给自己留点余地，明天再想想。",
+      "at": "@table",
+      "kind": "thought"
+    }
+  ],
+  "columns": [
+    "记下来的事",
+    "顺便问问",
+    "还说不清",
+    "剧组的人",
+    "原话"
+  ]
+}

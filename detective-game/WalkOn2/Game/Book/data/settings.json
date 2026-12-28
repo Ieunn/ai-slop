@@ -1,0 +1,117 @@
+{
+  "title": "走个过场",
+  "subtitle": "给我留个座",
+  "episode": "明珠旅店的最后一晚",
+  "tag": "周六　下午六点　／　新九龙",
+  "intro": "小祝，电话找你的！\n我在收灯，你去接一下好吗？",
+  "start": {
+    "place": "rain",
+    "x": 488,
+    "y": 787
+  },
+  "colors": {
+    "INK": "100e22",
+    "PAPER": "fffdf6",
+    "BLUE": "4736dd",
+    "RED": "eb0956",
+    "PINK": "ffadce",
+    "GOLD": "ffde44",
+    "MINT": "9bf2d6",
+    "SMOKE": "cdc9ed",
+    "NIGHT": "28234a"
+  },
+  "defaults": {
+    "help": 1,
+    "motion": 0,
+    "font": 0,
+    "music": 5,
+    "sound": 7,
+    "full": 0,
+    "auto": 0,
+    "speed": 1
+  },
+  "walk": {
+    "near": 152,
+    "automatic_after": 15,
+    "actor": 1.04,
+    "links": 0.36,
+    "rain": 0.6,
+    "overlap": 0.33,
+    "speed": 322,
+    "accel": 2300
+  },
+  "text": {
+    "size": 29,
+    "large": 34,
+    "seconds_per_char": 0.16,
+    "hold": 1.8
+  },
+  "keys": {
+    "interact": [
+      "E",
+      "Enter"
+    ],
+    "map": [
+      "M"
+    ],
+    "notes": [
+      "J"
+    ],
+    "meet": [
+      "C"
+    ],
+    "tips": [
+      "H",
+      "F1"
+    ],
+    "nearby": [
+      "Tab"
+    ],
+    "back": [
+      "Escape"
+    ],
+    "forward": [
+      "D",
+      "Right"
+    ],
+    "previous": [
+      "A",
+      "Left"
+    ],
+    "up": [
+      "W",
+      "Up"
+    ],
+    "down": [
+      "S",
+      "Down"
+    ],
+    "travel": [
+      "G"
+    ],
+    "review": [
+      "Q"
+    ],
+    "rehearse": [
+      "R"
+    ],
+    "quote": [
+      "T"
+    ],
+    "reload": [
+      "F6"
+    ],
+    "editor": [
+      "F10"
+    ],
+    "fullscreen": [
+      "F11"
+    ],
+    "save": [
+      "F5"
+    ],
+    "read": [
+      "F9"
+    ]
+  }
+}

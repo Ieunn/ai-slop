@@ -1,0 +1,79 @@
+{
+  "music": {
+    "home": [
+      "intermission",
+      -17
+    ],
+    "rain": [
+      "yard",
+      -18
+    ],
+    "lobby": [
+      "ebb",
+      -19
+    ],
+    "wardrobe": [
+      "ebb",
+      -19
+    ],
+    "cut": [
+      "night",
+      -20
+    ],
+    "sound": [
+      "night",
+      -20
+    ],
+    "meal": [
+      "caucus",
+      -19
+    ],
+    "pier": [
+      "shore",
+      -18
+    ],
+    "table": [
+      "stairway",
+      -21
+    ],
+    "end": [
+      "shore",
+      -15
+    ]
+  },
+  "loops": {
+    "rain": [
+      "rain",
+      -14
+    ],
+    "pier": [
+      "rain",
+      -19
+    ]
+  },
+  "sfx": {
+    "phone": -10,
+    "bell": -12,
+    "hang": -11,
+    "click": -18,
+    "flip": -15,
+    "key": -13,
+    "latch": -14,
+    "snap": -14,
+    "end": -12,
+    "crack": -14,
+    "shutter": -16,
+    "paper": -16,
+    "spoon": -15,
+    "knock": -14
+  },
+  "step": -19,
+  "wet": -17,
+  "trim": {
+    "music": 12,
+    "loops": 5,
+    "sfx": 8,
+    "under_dialogue": -2.5,
+    "under_menu": -10
+  }
+}

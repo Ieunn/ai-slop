@@ -1,0 +1,580 @@
+{
+  "rain": {
+    "art": "rain",
+    "name": "片场雨棚",
+    "left": "pier",
+    "right": "lobby",
+    "ground": 703,
+    "player": 484,
+    "hint": "旅店门外。黄电话在雨棚中间，钟叔还在收灯。",
+    "spots": [
+      {
+        "id": "chung",
+        "label": "钟叔",
+        "x": 281,
+        "y": 567.4,
+        "act": "chung",
+        "actor": "钟叔",
+        "stand": 766,
+        "facing": 1,
+        "height": 331,
+        "reach": [
+          114,
+          182
+        ],
+        "walk": 422,
+        "scale_x": -1
+      },
+      {
+        "id": "phone",
+        "label": "黄电话",
+        "x": 823,
+        "y": 461,
+        "act": "call",
+        "walk": 795,
+        "feet": 772,
+        "reach": [
+          137,
+          205
+        ],
+        "first": "接电话",
+        "later": "打给石榴姐"
+      },
+      {
+        "id": "case",
+        "label": "借一盏灯",
+        "x": 149,
+        "y": 661,
+        "act": "box",
+        "walk": 137,
+        "reach": [
+          70,
+          50
+        ]
+      },
+      {
+        "id": "harbor",
+        "label": "看一会儿海",
+        "x": 558,
+        "y": 506,
+        "act": "harbor",
+        "walk": 530,
+        "reach": [
+          102,
+          97
+        ]
+      },
+      {
+        "id": "mark",
+        "label": "重走一遍",
+        "x": 1018,
+        "y": 754,
+        "act": "tryWalk",
+        "walk": 1036,
+        "when": "front",
+        "reach": [
+          82,
+          48
+        ]
+      },
+      {
+        "id": "poster",
+        "label": "电影海报",
+        "x": 1210,
+        "y": 444,
+        "act": "printView",
+        "walk": 1149,
+        "reach": [
+          81,
+          125
+        ]
+      },
+      {
+        "id": "entrance",
+        "label": "去前台",
+        "x": 1468,
+        "y": 449,
+        "act": "go:lobby",
+        "walk": 1491,
+        "reach": [
+          105,
+          201
+        ]
+      }
+    ],
+    "aside": "刚才钟叔盯着门口那张海报看了半天，转过头，又看了我一眼。等会儿得问问他。"
+  },
+  "lobby": {
+    "art": "lobby",
+    "name": "旅店前台",
+    "left": "rain",
+    "right": "cut",
+    "ground": 727,
+    "player": 266,
+    "hint": "兰姨在柜台左边。进门往右走，穿过拱门就是剪片房。",
+    "spots": [
+      {
+        "id": "lan",
+        "label": "兰姨",
+        "x": 391,
+        "y": 560.8,
+        "act": "lan",
+        "actor": "兰姨",
+        "stand": 754,
+        "facing": 1,
+        "height": 322,
+        "reach": [
+          114,
+          177
+        ],
+        "walk": 535
+      },
+      {
+        "id": "bell",
+        "label": "按服务铃",
+        "x": 580,
+        "y": 486,
+        "act": "bell",
+        "walk": 549,
+        "reach": [
+          72,
+          75
+        ]
+      },
+      {
+        "id": "ledger",
+        "label": "签到簿",
+        "x": 747,
+        "y": 509,
+        "act": "ledger",
+        "walk": 735,
+        "reach": [
+          96,
+          72
+        ]
+      },
+      {
+        "id": "glass",
+        "label": "圆窗",
+        "x": 1029,
+        "y": 390,
+        "act": "glass",
+        "walk": 988,
+        "reach": [
+          179,
+          177
+        ]
+      },
+      {
+        "id": "keys",
+        "label": "二〇三的钥匙",
+        "x": 648,
+        "y": 356,
+        "act": "keywall",
+        "walk": 631,
+        "reach": [
+          95,
+          48
+        ],
+        "when": "case"
+      },
+      {
+        "id": "board",
+        "label": "去服装间",
+        "x": 1374,
+        "y": 414,
+        "act": "go:wardrobe",
+        "walk": 1307,
+        "reach": [
+          88,
+          111
+        ]
+      },
+      {
+        "id": "camera",
+        "label": "去剪片房",
+        "x": 1534,
+        "y": 452,
+        "act": "go:cut",
+        "walk": 1486,
+        "reach": [
+          65,
+          160
+        ]
+      }
+    ],
+    "aside": "兰姨拿旧本子给我们签到。再往前翻几页，能看到上个月住过的客人。"
+  },
+  "wardrobe": {
+    "art": "wardrobe",
+    "name": "服装间",
+    "left": "sound",
+    "right": "meal",
+    "ground": 688,
+    "player": 246,
+    "hint": "洗衣房临时借给了服装组。谢蔓还没把红裙子装箱。",
+    "spots": [
+      {
+        "id": "wash",
+        "label": "洗衣机",
+        "x": 331,
+        "y": 468,
+        "act": "wash"
+      },
+      {
+        "id": "dress",
+        "label": "红裙子",
+        "x": 595,
+        "y": 488,
+        "act": "dress",
+        "walk": 574,
+        "reach": [
+          93,
+          157
+        ]
+      },
+      {
+        "id": "iron",
+        "label": "熨斗",
+        "x": 958,
+        "y": 524,
+        "act": "iron",
+        "walk": 916
+      },
+      {
+        "id": "man",
+        "label": "谢蔓",
+        "x": 1168,
+        "y": 533,
+        "act": "man",
+        "actor": "谢蔓",
+        "stand": 737,
+        "facing": -1,
+        "height": 340,
+        "reach": [
+          114,
+          187
+        ],
+        "walk": 1043
+      },
+      {
+        "id": "mirror",
+        "label": "照照镜子",
+        "x": 1443,
+        "y": 460,
+        "act": "mirror",
+        "walk": 1328,
+        "reach": [
+          96,
+          192
+        ]
+      },
+      {
+        "id": "tape",
+        "label": "试灯的位置",
+        "x": 680,
+        "y": 777,
+        "act": "tryWalk",
+        "walk": 708,
+        "reach": [
+          91,
+          41
+        ],
+        "when": "front"
+      }
+    ],
+    "aside": "谢蔓在改衣服。我想借她的镜子，看看自己穿黑西装好不好看。"
+  },
+  "sound": {
+    "art": "sound",
+    "name": "录音间",
+    "left": "cut",
+    "right": "wardrobe",
+    "ground": 709,
+    "player": 315,
+    "hint": "阿曲在听昨天录下的声音。桌上那双鞋也是录音用的。",
+    "spots": [
+      {
+        "id": "shell",
+        "label": "贝壳盘",
+        "x": 531,
+        "y": 488,
+        "act": "shells"
+      },
+      {
+        "id": "heels",
+        "label": "红皮鞋",
+        "x": 694,
+        "y": 514,
+        "act": "shoes",
+        "walk": 655,
+        "reach": [
+          89,
+          58
+        ]
+      },
+      {
+        "id": "reel",
+        "label": "录音机",
+        "x": 942,
+        "y": 456,
+        "act": "foley",
+        "walk": 910,
+        "reach": [
+          148,
+          130
+        ]
+      },
+      {
+        "id": "qu",
+        "label": "阿曲",
+        "x": 1239,
+        "y": 561.2,
+        "act": "qu",
+        "actor": "阿曲",
+        "stand": 761,
+        "facing": -1,
+        "height": 333,
+        "reach": [
+          114,
+          183
+        ],
+        "walk": 1115,
+        "scale_x": 1
+      },
+      {
+        "id": "booth",
+        "label": "隔音窗",
+        "x": 1447,
+        "y": 364,
+        "act": "studioWindow",
+        "walk": 1410,
+        "reach": [
+          132,
+          151
+        ]
+      }
+    ],
+    "aside": "阿曲把两只手伸进人家的高跟鞋里，坐着也能演一场赶路的戏。"
+  },
+  "meal": {
+    "art": "meal",
+    "name": "饭堂",
+    "left": "wardrobe",
+    "right": "pier",
+    "ground": 720,
+    "player": 267,
+    "hint": "旅店把后厨借给了剧组。三张凳子，两份饭，一面临时搭的墙。",
+    "spots": [
+      {
+        "id": "soup",
+        "label": "热汤",
+        "x": 176,
+        "y": 456,
+        "act": "soup",
+        "walk": 202
+      },
+      {
+        "id": "boxes",
+        "label": "领盒饭",
+        "x": 460,
+        "y": 492,
+        "act": "food",
+        "walk": 466,
+        "reach": [
+          110,
+          104
+        ]
+      },
+      {
+        "id": "green",
+        "label": "绿色饭盒",
+        "x": 607,
+        "y": 490,
+        "act": "tin",
+        "walk": 612,
+        "reach": [
+          69,
+          105
+        ]
+      },
+      {
+        "id": "slot",
+        "label": "墙上的抽屉",
+        "x": 850,
+        "y": 560,
+        "act": "drawer",
+        "walk": 795,
+        "reach": [
+          112,
+          162
+        ]
+      },
+      {
+        "id": "seats",
+        "label": "靠窗的小桌",
+        "x": 1172,
+        "y": 575,
+        "act": "supper",
+        "walk": 1075,
+        "reach": [
+          177,
+          115
+        ]
+      },
+      {
+        "id": "sea",
+        "label": "去码头",
+        "x": 1490,
+        "y": 483,
+        "act": "go:pier",
+        "walk": 1500,
+        "reach": [
+          85,
+          160
+        ]
+      }
+    ],
+    "aside": "守着汤锅的那个男孩子一边看侦探小说，一边小声地跟谁说话。"
+  },
+  "cut": {
+    "art": "cut",
+    "name": "剪片房",
+    "left": "lobby",
+    "right": "sound",
+    "ground": 705,
+    "player": 267,
+    "hint": "剪片机里有两个版本。甘导坐不住，习惯站着看。",
+    "spots": [
+      {
+        "id": "tins",
+        "label": "片盒",
+        "x": 463,
+        "y": 471,
+        "act": "tins",
+        "walk": 419
+      },
+      {
+        "id": "viewer",
+        "label": "剪片机",
+        "x": 768,
+        "y": 377,
+        "act": "film",
+        "walk": 690,
+        "reach": [
+          211,
+          175
+        ]
+      },
+      {
+        "id": "gam",
+        "label": "甘导",
+        "x": 1043,
+        "y": 562.6,
+        "act": "gam",
+        "actor": "甘导",
+        "stand": 754,
+        "facing": -1,
+        "height": 319,
+        "reach": [
+          114,
+          175
+        ],
+        "walk": 905
+      },
+      {
+        "id": "papers",
+        "label": "合同",
+        "x": 1376,
+        "y": 542,
+        "act": "rule",
+        "walk": 1358,
+        "reach": [
+          99,
+          88
+        ]
+      },
+      {
+        "id": "shade",
+        "label": "看窗外",
+        "x": 1490,
+        "y": 366,
+        "act": "shade",
+        "walk": 1440
+      }
+    ],
+    "aside": "甘导嫌我老捡空片盒。盒子上有拍摄日期，能省我跑好几趟。"
+  },
+  "pier": {
+    "art": "pier",
+    "name": "渡轮码头",
+    "left": "meal",
+    "right": "rain",
+    "ground": 712,
+    "player": 225,
+    "hint": "去对岸的船还没开。沿着码头往左走，就能回饭堂。",
+    "spots": [
+      {
+        "id": "phone",
+        "label": "码头电话",
+        "x": 145,
+        "y": 383,
+        "act": "call",
+        "walk": 174,
+        "reach": [
+          100,
+          154
+        ],
+        "when": "!money",
+        "feet": 744
+      },
+      {
+        "id": "bench",
+        "label": "候船长椅",
+        "x": 338,
+        "y": 609,
+        "act": "bench",
+        "walk": 382
+      },
+      {
+        "id": "boat",
+        "label": "看渡轮",
+        "x": 1181,
+        "y": 378,
+        "act": "ship",
+        "walk": 1161,
+        "reach": [
+          150,
+          131
+        ]
+      },
+      {
+        "id": "liu",
+        "label": "石榴姐",
+        "x": 862,
+        "y": 564.4,
+        "act": "liu",
+        "actor": "石榴",
+        "stand": 757,
+        "facing": -1,
+        "height": 321,
+        "reach": [
+          114,
+          176
+        ],
+        "when": "money",
+        "walk": 718,
+        "scale_x": -1
+      },
+      {
+        "id": "sail",
+        "label": "上船",
+        "x": 1330,
+        "y": 605,
+        "act": "sail",
+        "walk": 1320
+      }
+    ],
+    "aside": "那张长椅有人坐了好久，往木头上刻了艘小船，还给它开了十扇窗。"
+  }
+}
